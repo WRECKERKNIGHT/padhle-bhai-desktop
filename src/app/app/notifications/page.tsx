@@ -1,0 +1,156 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { BellRing, Check, Send, Smartphone, Sparkles } from "lucide-react";
+import { PermissionDialog } from "@/components/mobile/permission-dialog";
+import { isNativeApp } from "@/lib/native/platform";
+import { useMounted } from "@/lib/use-mounted";
+import {
+  funNotifications,
+  getNotificationPermission,
+  requestNotificationPermission,
+  scheduleFunNotifications,
+  sendTestNotification,
+  type NotificationPermission,
+} from "@/lib/native/notifications";
+import { cn } from "@/lib/utils";
+
+export default function NotificationsPage() {
+  const mounted = useMounted();
+  const native = mounted && isNativeApp();
+  const [permission, setPermission] = useState<NotificationPermission>("unsupported");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    void getNotificationPermission().then(setPermission);
+  }, []);
+
+  async function enable() {
+    setBusy(true);
+    setMessage("");
+    const result = await requestNotificationPermission();
+    setPermission(result);
+    setDialogOpen(false);
+    if (result === "granted") {
+      const scheduled = await scheduleFunNotifications();
+      setMessage(scheduled ? "Daily notifications scheduled. Pet is on duty." : "Permission granted, scheduling failed. Try once more.");
+    } else {
+      setMessage("Permission denied. Android settings me jaakar notifications allow kar do.");
+    }
+    setBusy(false);
+  }
+
+  async function test() {
+    setBusy(true);
+    const sent = await sendTestNotification();
+    setMessage(sent ? "Test notification bhej diya. Check notification shade." : "Pehle notification permission allow karo.");
+    setBusy(false);
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="mono-label text-lime">Phone desk</p>
+          <h1 className="display mt-2 text-4xl sm:text-5xl">Notifications with thoda attitude.</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/50">
+            Daily reminders, pet digs aur screen-time warnings. Sab local notifications hain — koi push server, spam ya
+            tracking nahi.
+          </p>
+        </div>
+        <BellRing className="h-10 w-10 text-lime/70" />
+      </div>
+
+      <section className="ink-card mt-6 p-5">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold">Notification access</p>
+            <p className="mt-1 text-xs leading-relaxed text-paper/45">
+              {native ? "Android app me local notifications available hain." : "Ye feature Android APK me kaam karta hai."}
+            </p>
+          </div>
+          <span
+            className={cn(
+              "rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-wider",
+              permission === "granted"
+                ? "border-lime/40 bg-lime/10 text-lime"
+                : "border-line text-paper/40",
+            )}
+          >
+            {permission}
+          </span>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          {permission === "granted" ? (
+            <>
+              <button
+                type="button"
+                onClick={() => void test()}
+                disabled={busy}
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-lime px-5 text-sm font-semibold text-ink transition hover:bg-lime/90 disabled:opacity-60"
+              >
+                <Send className="h-4 w-4" /> Send test
+              </button>
+              <Link
+                href="/app/screen-time"
+                className="inline-flex h-10 items-center rounded-full border border-line px-5 text-sm text-paper/60 transition hover:border-paper/40 hover:text-paper"
+              >
+                Screen time setup
+              </Link>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setDialogOpen(true)}
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-lime px-5 text-sm font-semibold text-ink transition hover:bg-lime/90"
+            >
+              <Smartphone className="h-4 w-4" /> Enable notifications
+            </button>
+          )}
+        </div>
+        {message ? <p className="mt-3 text-xs text-paper/55">{message}</p> : null}
+      </section>
+
+      <section className="mt-8">
+        <div className="flex items-center gap-2">
+          <Sparkles className="h-4 w-4 text-lime" />
+          <h2 className="display text-2xl">Daily lineup</h2>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {funNotifications.map((item) => (
+            <article key={item.id} className="ink-card p-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="mono-label text-lime">
+                  {String(item.hour).padStart(2, "0")}:{String(item.minute).padStart(2, "0")}
+                </p>
+                <Check className="h-4 w-4 text-paper/25" />
+              </div>
+              <h3 className="mt-2 text-sm font-semibold">{item.title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-paper/45">{item.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <PermissionDialog
+        open={dialogOpen}
+        title="Allow study notifications?"
+        body="Android notification permission ke bina pet chup reh jayega. Ye sirf local reminders ke liye hai."
+        bullets={[
+          "Daily 4 study reminders scheduled honge.",
+          "Screen time zyada hone par pet ek dig bolega.",
+          "Android 12+ par exact time ke liye Alarms & reminders prompt bhi aa sakta hai.",
+          "Koi push server ya background tracking nahi hai.",
+        ]}
+        confirmLabel="Allow notifications"
+        busy={busy}
+        onConfirm={() => void enable()}
+        onClose={() => setDialogOpen(false)}
+      />
+    </div>
+  );
+}

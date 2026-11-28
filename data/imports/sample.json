@@ -1,0 +1,29 @@
+{
+  "source": "Sample only — replace with your licensed bank name",
+  "license": "Sample only — replace with the commercial license reference",
+  "examSlugs": ["jee-main"],
+  "questions": [
+    {
+      "id": "phy-9001",
+      "subject": "Physics",
+      "topic": "Rotational Motion",
+      "difficulty": "medium",
+      "prompt": "A solid sphere rolls without slipping down an incline. What fraction of its total kinetic energy is rotational?",
+      "options": ["2/7", "5/7", "1/2", "2/5"],
+      "answer": 0,
+      "explanation": "For a solid sphere, K_rot/K_total = (2/5) / (1 + 2/5) = 2/7. Rolling without slipping links v and omega through v = omega R.",
+      "xp": 45
+    },
+    {
+      "id": "chem-9001",
+      "subject": "Chemistry",
+      "topic": "Chemical Equilibrium",
+      "difficulty": "easy",
+      "prompt": "For an exothermic reversible reaction at equilibrium, what happens when temperature is increased?",
+      "options": ["Equilibrium shifts backwards", "Equilibrium shifts forwards", "No change", "K increases"],
+      "answer": 0,
+      "explanation": "Increasing temperature favours the endothermic direction. For an exothermic forward reaction, the reverse reaction is endothermic, so the equilibrium shifts backwards and K decreases.",
+      "xp": 35
+    }
+  ]
+}

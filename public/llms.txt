@@ -1,0 +1,39 @@
+# PADHLE BHAI
+
+> An independent exam-prep desk for Indian students. Three small daily missions, a mistake bank that remembers every wrong answer, and a pet coach that reacts to your consistency. Built for JEE Main, JEE Advanced, NEET UG, CBSE Classes 10–12, CUET UG, BITSAT, NDA, Olympiads and state CETs.
+
+PADHLE BHAI is not affiliated with the NTA, CBSE, NBE, BITS or any exam-conducting authority. Exam names are used only to describe what a student is preparing for. Exam dates and patterns shown on the site are indicative; always verify with the official body.
+
+## Core pages
+
+- [Home](https://padhlebhai.app/): product overview, the daily loop, pet coach and FAQ.
+- [Exams](https://padhlebhai.app/exams): every exam desk, with subjects and indicative dates.
+- [JEE Main](https://padhlebhai.app/exams/jee-main)
+- [JEE Advanced](https://padhlebhai.app/exams/jee-advanced)
+- [NEET UG](https://padhlebhai.app/exams/neet)
+- [CBSE Class 12](https://padhlebhai.app/exams/cbse-12)
+- [CBSE Class 11](https://padhlebhai.app/exams/cbse-11)
+- [CBSE Class 10](https://padhlebhai.app/exams/cbse-10)
+- [CUET UG](https://padhlebhai.app/exams/cuet)
+- [BITSAT](https://padhlebhai.app/exams/bitsat)
+- [NDA](https://padhlebhai.app/exams/nda)
+- [Olympiads](https://padhlebhai.app/exams/olympiads)
+- [State CETs](https://padhlebhai.app/exams/state-cet)
+
+## Product
+
+- Today's 3: one mistake to fix, one 60-second drill, one recall card.
+- Mistake Bank: every wrong answer returns until it is fixed twice.
+- Exam countdown with a plan that adjusts when a day is missed.
+- A customisable pet that tracks consistency without public shame.
+- Free core loop. No ads inside practice. No behavioural targeting of minors.
+
+## Legal
+
+- [Privacy](https://padhlebhai.app/privacy)
+- [Terms](https://padhlebhai.app/terms)
+- [Disclaimer](https://padhlebhai.app/disclaimer)
+
+## Contact
+
+hello@padhlebhai.app

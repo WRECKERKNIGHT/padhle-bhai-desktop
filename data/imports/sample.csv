@@ -1,0 +1,3 @@
+id,subject,topic,difficulty,prompt,options,answer,explanation,xp
+mat-9001,Mathematics,Limits,easy,"What is the value of lim x->0 (sin x)/x?",1|0|undefined|infinity,A,"The standard limit lim x->0 (sin x)/x equals 1. It follows from the squeeze theorem and is used throughout calculus.",30
+bio-9001,Biology,Cell Biology,medium,"Which organelle is the primary site of ATP synthesis in a eukaryotic cell?",Nucleus|Mitochondrion|Ribosome|Golgi apparatus,B,"Mitochondria produce most of the cell's ATP through oxidative phosphorylation. Ribosomes make proteins; the Golgi packages them.",40

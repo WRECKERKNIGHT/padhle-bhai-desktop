@@ -1,0 +1,61 @@
+"use client";
+
+import Link from "next/link";
+import { Suspense } from "react";
+import { Flame, Gem, Zap } from "lucide-react";
+import { CloudSyncStatus } from "@/components/app/cloud-sync-status";
+import { MobileDrawer } from "@/components/app/mobile-drawer";
+import { Logo } from "@/components/brand/logo";
+import { ProfileAvatar } from "@/components/profile/profile-avatar";
+import { useStore } from "@/lib/store";
+import { useMounted } from "@/lib/use-mounted";
+import { formatNumber } from "@/lib/utils";
+
+export function Topbar() {
+  const mounted = useMounted();
+  const profile = useStore((state) => state.profile);
+  const streak = useStore((state) => state.streak);
+  const xp = useStore((state) => state.xp);
+  const coins = useStore((state) => state.coins);
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-line bg-ink/85 backdrop-blur-md">
+      <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
+        <div className="flex items-center gap-3">
+          <Suspense fallback={<div className="h-9 w-9 lg:hidden" aria-hidden="true" />}>
+            <MobileDrawer />
+          </Suspense>
+          <Link href="/app" className="lg:hidden" aria-label="The Desk">
+            <Logo markClassName="h-8 w-8" />
+          </Link>
+          <div className="hidden lg:block">
+            <p className="text-sm font-medium text-paper/80">
+              {mounted && profile ? profile.name.split(" ")[0] : "Bhai"}
+              <span className="text-paper/30"> / </span>
+              <span className="text-paper/40">The Desk</span>
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <CloudSyncStatus />
+          <span className="flex h-8 items-center gap-1.5 rounded-full border border-line bg-ink-2 px-3 text-xs font-medium text-paper/70">
+            <Flame className="h-3.5 w-3.5 text-lime" />
+            {mounted ? streak : 0}
+          </span>
+          <span className="flex h-8 items-center gap-1.5 rounded-full border border-line bg-ink-2 px-3 text-xs font-medium text-paper/70">
+            <Zap className="h-3.5 w-3.5 text-lime" />
+            {mounted ? formatNumber(xp) : "0"} XP
+          </span>
+          <span className="hidden h-8 items-center gap-1.5 rounded-full border border-line bg-ink-2 px-3 text-xs font-medium text-paper/70 sm:flex">
+            <Gem className="h-3.5 w-3.5 text-lime" />
+            {mounted ? formatNumber(coins) : "0"}
+          </span>
+          <Link href="/app/profile" className="rounded-full" aria-label="Your profile">
+            <ProfileAvatar profile={mounted ? profile : null} size={32} showStatus />
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+}

@@ -1,0 +1,123 @@
+{
+  "brand": "PADHLE BHAI",
+  "generated": "2026-11-28",
+  "description": "Free study-pack PDFs generated for students under 18. No ranks, leaderboards, fake urgency, secrets or paid sources.",
+  "source_policy": "Official and free sources only. No paid coaching, eBook or paid PYQ source is used or implied. Generated questions are labelled PYQ-style practice, not actual PYQs.",
+  "packs": [
+    {
+      "filename": "01-planner-guide.pdf",
+      "title": "PADHLE BHAI Planner Guide",
+      "exam": "All exams in the app: JEE Main, JEE Advanced, NEET UG, CUET UG, NDA, CBSE",
+      "subject": "Study planning and exam preparation system",
+      "source_basis": "src/lib/planner.ts pace and block rules; src/lib/weightage.ts priority signals; src/lib/syllabus.ts chapter lists; src/lib/content.ts exam dates and principles. Official notices from NTA, JEE Advanced, UPSC and CBSE are linked for date verification.",
+      "official_free_urls": [
+        "https://nta.ac.in/Download/Notice/Notice_20260120102259.pdf",
+        "https://jeeadv.ac.in/documents/IBEnglish_2026_1.pdf",
+        "https://www.upsc.gov.in/sites/default/files/Notif-NDA-II-2026-Engl-200526.pdf"
+      ],
+      "questions_label": null,
+      "bytes": 87158,
+      "sha256": "81dc5c97d28b6a3c54c72f8c9c12c9c014634be208eb1c38544da8964c87f4a6",
+      "verified": "PDF header %PDF- and non-trivial size checked at generation time"
+    },
+    {
+      "filename": "02-exam-pattern-cards.pdf",
+      "title": "PADHLE BHAI Exam Pattern Cards",
+      "exam": "JEE Main, JEE Advanced, NEET UG, CUET UG, NDA",
+      "subject": "Exam pattern and marking scheme cards",
+      "source_basis": "src/lib/content.ts examPatterns with official, official-partial and calibrated confidence labels. Official NTA, JEE Advanced and UPSC documents linked per card.",
+      "official_free_urls": [
+        "https://nta.ac.in/Download/Notice/Notice_20260120102259.pdf",
+        "https://jeeadv.ac.in/documents/p1_english.pdf",
+        "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/202602231394640855.pdf",
+        "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/01/202601031633478370.pdf",
+        "https://www.upsc.gov.in/sites/default/files/Notif-NDA-II-2026-Engl-200526.pdf"
+      ],
+      "questions_label": null,
+      "bytes": 90817,
+      "sha256": "098f7ad90297d1c875ce7722243501a3946ee96fc8092cdbc6967e396a93be07",
+      "verified": "PDF header %PDF- and non-trivial size checked at generation time"
+    },
+    {
+      "filename": "03-physics-formulas.pdf",
+      "title": "PADHLE BHAI Physics Formula Sheet",
+      "exam": "JEE Main, JEE Advanced, NEET UG, CUET UG, State CETs, CBSE 11–12",
+      "subject": "Physics formulas and standard results",
+      "source_basis": "src/lib/syllabus.ts Physics chapters and src/lib/weightage.ts priority signals; standard school-level formulas written in-house from public NCERT-level syllabi.",
+      "official_free_urls": [
+        "https://ncert.nic.in/textbook.php",
+        "https://epathshala.nic.in/",
+        "https://openstax.org/subjects/science"
+      ],
+      "questions_label": null,
+      "bytes": 94335,
+      "sha256": "deb8556f20f217b5d76225242be6548125ae33006d588fbd901add7724808a25",
+      "verified": "PDF header %PDF- and non-trivial size checked at generation time"
+    },
+    {
+      "filename": "04-mathematics-formulas.pdf",
+      "title": "PADHLE BHAI Mathematics Formula Sheet",
+      "exam": "JEE Main, JEE Advanced, NDA, CUET UG, CBSE 11–12",
+      "subject": "Mathematics formulas and identities",
+      "source_basis": "src/lib/syllabus.ts Mathematics chapters and src/lib/weightage.ts priority signals; standard school-level identities written in-house from public NCERT-level syllabi.",
+      "official_free_urls": [
+        "https://ncert.nic.in/textbook.php",
+        "https://epathshala.nic.in/",
+        "https://openstax.org/subjects/science"
+      ],
+      "questions_label": null,
+      "bytes": 89429,
+      "sha256": "a08b5613fc3932088ee220c43be5ef612945936e66ad93f668644afc2259caf7",
+      "verified": "PDF header %PDF- and non-trivial size checked at generation time"
+    },
+    {
+      "filename": "05-chemistry-formulas.pdf",
+      "title": "PADHLE BHAI Chemistry Formula Sheet",
+      "exam": "JEE Main, JEE Advanced, NEET UG, CUET UG, CBSE 11–12",
+      "subject": "Chemistry formulas and standard results",
+      "source_basis": "src/lib/syllabus.ts Chemistry chapters and src/lib/weightage.ts priority signals; standard school-level relations written in-house from public NCERT-level syllabi.",
+      "official_free_urls": [
+        "https://ncert.nic.in/textbook.php",
+        "https://epathshala.nic.in/",
+        "https://openstax.org/subjects/science"
+      ],
+      "questions_label": null,
+      "bytes": 90236,
+      "sha256": "16da80951957c150f2014ae409aa3205c6a8687b1a72620fe5cadfc1e610bb47",
+      "verified": "PDF header %PDF- and non-trivial size checked at generation time"
+    },
+    {
+      "filename": "06-biology-quick-revision.pdf",
+      "title": "PADHLE BHAI Biology Quick Revision",
+      "exam": "NEET UG, CUET UG, CBSE 11–12, State CETs",
+      "subject": "Biology chapter-wise quick revision",
+      "source_basis": "src/lib/syllabus.ts Biology chapters, src/lib/content.ts NEET subject split and src/lib/weightage.ts calibrated priority signals; textbook facts written in-house.",
+      "official_free_urls": [
+        "https://ncert.nic.in/textbook.php",
+        "https://epathshala.nic.in/",
+        "https://neet.nta.nic.in/archive/"
+      ],
+      "questions_label": null,
+      "bytes": 87049,
+      "sha256": "9e10800a8b5912721e03cabd0c9845bcca513602291805589e44ce4fe0b603ce",
+      "verified": "PDF header %PDF- and non-trivial size checked at generation time"
+    },
+    {
+      "filename": "07-pyq-style-practice.pdf",
+      "title": "PADHLE BHAI PYQ-Style Practice Pack",
+      "exam": "JEE Main, NEET UG, CUET UG, NDA, CBSE 11–12",
+      "subject": "Original PYQ-style practice MCQs across four subjects",
+      "source_basis": "src/lib/syllabus.ts topics, src/lib/weightage.ts emphasis and docs/question-pipeline.md provenance rules. All 44 questions are original in-house PYQ-style practice items, not actual previous-year questions. Real papers are linked from official NTA, JEE Advanced, UPSC and CBSE archives.",
+      "official_free_urls": [
+        "https://jeeadv.ac.in/archive.html",
+        "https://neet.nta.nic.in/archive/",
+        "https://www.upsc.gov.in/exam-documents/question-papers/",
+        "https://www.cbse.gov.in/cbsenew/question-paper.html"
+      ],
+      "questions_label": "PYQ-style practice — not actual PYQs",
+      "bytes": 101461,
+      "sha256": "02bc939e8c23007c8d530333aa9d3109ce96dcceb147ef394a425f256ac901b7",
+      "verified": "PDF header %PDF- and non-trivial size checked at generation time"
+    }
+  ]
+}

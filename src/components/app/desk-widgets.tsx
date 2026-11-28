@@ -1,0 +1,551 @@
+﻿"use client";
+
+import Link from "next/link";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Brain,
+  Check,
+  Flame,
+  Lightbulb,
+  Snowflake,
+  Sparkles,
+  Target,
+  Zap,
+} from "lucide-react";
+import { Pet } from "@/components/pet/pet";
+import { examBySlug, exams } from "@/lib/content";
+import { petAccessoryFromActivity } from "@/lib/pet-mood";
+import { planForToday } from "@/lib/planner";
+import { publishedQuestionById as questionById } from "@/lib/question-bank";
+import { useStore } from "@/lib/store";
+import { dateKey, daysUntil, formatNumber, percent } from "@/lib/utils";
+import type { PetMood } from "@/lib/types";
+
+const missionDefs = [
+  {
+    id: "fix",
+    title: "Fix 1 mistake",
+    meta: "Return to the question that got you",
+    href: "/app/mistakes",
+    icon: Brain,
+    xp: 40,
+  },
+  {
+    id: "drill",
+    title: "Run a 60-second drill",
+    meta: "Five rapid questions, instant why",
+    href: "/app/practice",
+    icon: Zap,
+    xp: 40,
+  },
+  {
+    id: "recall",
+    title: "Recall one card",
+    meta: "Close the book. Say it out loud.",
+    href: "/app/practice",
+    icon: Lightbulb,
+    xp: 20,
+  },
+];
+
+const targetLabels: Record<string, string> = {
+  "top-1": "Top 1%",
+  "top-5": "Top 5%",
+  "top-10": "Top 10%",
+  "top-20": "Top 20%",
+  improve: "Improve",
+};
+
+export function CareerAnchor() {
+  const profile = useStore((state) => state.profile);
+  const missions = useStore((state) => state.missions);
+  const mistakes = useStore((state) => state.mistakes);
+  const updateProfile = useStore((state) => state.updateProfile);
+  const exam = examBySlug(profile?.exam ?? "jee-main") ?? exams[0];
+  const days = daysUntil(exam.date);
+  const done = missionDefs.filter((mission) => missions[`${dateKey()}:${mission.id}`]).length;
+  const target = profile?.targetPercentile
+    ? (targetLabels[profile.targetPercentile] ?? profile.targetPercentile)
+    : null;
+  const goal = profile?.aspirations?.trim() ?? "";
+
+  const commitGoal = (value: string) => {
+    const next = value.trim().slice(0, 80);
+    if (next !== goal) updateProfile({ aspirations: next });
+  };
+
+  return (
+    <section className="relative overflow-hidden rounded-[1.75rem] border border-lime/25 bg-ink-2 p-5 sm:p-6">
+      <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-lime/10 blur-3xl" />
+      <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="mono-label text-lime">Career anchor</p>
+          <h2 className="display mt-2 max-w-2xl text-3xl text-balance sm:text-4xl">
+            {exam.name} ke {days} din.{" "}
+            <span className="serif italic text-paper/55">Aaj ka step, kal ka option.</span>
+          </h2>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-paper/55">
+            Ye mood app nahi hai. {exam.seats} tak ka raasta har din thoda chhota karta hai. Teen kaam, 25 minute —
+            poore karoge to kal ka pehla question pehle se ready hoga.
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-end">
+          <div className="rounded-2xl border border-lime/30 bg-ink px-5 py-4 text-center">
+            <p className="display text-5xl leading-none text-lime">{days}</p>
+            <p className="mt-1 text-[10px] uppercase tracking-widest text-paper/40">days left</p>
+          </div>
+          <p className="text-[11px] text-paper/40">today {done}/3</p>
+        </div>
+      </div>
+
+      <div className="relative mt-5 grid gap-2 sm:grid-cols-3">
+        <div className="rounded-2xl border border-line bg-ink px-4 py-3">
+          <p className="mono-label text-paper/30">Private goal</p>
+          <input
+            key={goal}
+            id="career-goal"
+            defaultValue={goal}
+            maxLength={80}
+            placeholder="IIT Bombay / AIIMS / DU"
+            onBlur={(event) => commitGoal(event.currentTarget.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") event.currentTarget.blur();
+            }}
+            className="mt-1.5 w-full rounded-lg border border-line bg-ink px-2 py-1 text-sm text-paper outline-none transition placeholder:text-paper/20 focus:border-lime"
+            aria-label="Private career goal. Only visible to you."
+          />
+          <p className="mt-1 text-[10px] text-paper/25">
+            {target ? `${target} · ` : ""}Sirf tum dekh sakte ho.
+          </p>
+        </div>
+        <div className="rounded-2xl border border-line bg-ink px-4 py-3">
+          <p className="mono-label text-paper/30">Aaj ka non-negotiable</p>
+          <p className="mt-1.5 text-sm text-paper/75">
+            {mistakes.length > 0
+              ? `Pehla mistake fix karo. ${mistakes.length} bank me hain.`
+              : "Ek 60-second drill. Bas shuru."}
+          </p>
+          <Link
+            href={mistakes.length > 0 ? "/app/mistakes" : "/app/practice"}
+            className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-lime"
+          >
+            {mistakes.length > 0 ? "Open mistake bank" : "Start drill"} <ArrowRight className="h-3 w-3" />
+          </Link>
+        </div>
+        <div className="rounded-2xl border border-line bg-ink px-4 py-3">
+          <p className="mono-label text-paper/30">Kal ka reason</p>
+          <p className="mt-1.5 text-sm text-paper/75">
+            {mistakes.length > 0
+              ? "Aaj fix kiya to kal wahi question dobara nahi khayega."
+              : "Aaj ka drill kal ke plan ko clear rakhega."}
+          </p>
+          <p className="mt-2 text-[10px] text-paper/30">
+            Serious matlab daantna nahi. Aaj ka step poora karna.
+          </p>
+        </div>
+      </div>
+
+      <div className="relative mt-4 flex items-center gap-2 text-[11px] text-paper/35">
+        <Target className="h-3.5 w-3.5 text-lime" />
+        <span>Goal private hai. Koi leaderboard nahi, koi public comparison nahi.</span>
+      </div>
+    </section>
+  );
+}
+
+export function TodayMissions() {
+  const today = dateKey();
+  const missions = useStore((state) => state.missions);
+  const toggleMission = useStore((state) => state.toggleMission);
+  const mistakes = useStore((state) => state.mistakes);
+
+  const done = missionDefs.filter((mission) => missions[`${today}:${mission.id}`]).length;
+  const allDone = done === missionDefs.length;
+
+  return (
+    <section className="ink-card p-5 sm:p-6">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="mono-label text-paper/35">Today's 3</p>
+          <h2 className="display mt-1 text-2xl">Aaj ka 3-step.</h2>
+        </div>
+        <span className="rounded-full border border-line px-3 py-1 text-xs font-medium text-paper/60">
+          {done}/3 done
+        </span>
+      </div>
+
+      <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-paper/10">
+        <div
+          className="h-full rounded-full bg-lime transition-all duration-500"
+          style={{ width: `${(done / missionDefs.length) * 100}%` }}
+        />
+      </div>
+
+      <ul className="mt-5 space-y-1">
+        {missionDefs.map((mission) => {
+          const checked = Boolean(missions[`${today}:${mission.id}`]);
+          const Icon = mission.icon;
+          return (
+            <li key={mission.id} className="flex items-center gap-3 rounded-2xl px-1 py-3">
+              <button
+                type="button"
+                onClick={() => toggleMission(mission.id)}
+                aria-pressed={checked}
+                aria-label={`Mark ${mission.title} as ${checked ? "not done" : "done"}`}
+                className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition ${
+                  checked ? "border-lime bg-lime text-ink" : "border-paper/25 text-transparent hover:border-lime/60"
+                }`}
+              >
+                <Check className="h-3.5 w-3.5" strokeWidth={3} />
+              </button>
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-paper/5 text-paper/50">
+                <Icon className="h-4 w-4" />
+              </span>
+              <Link href={mission.href} className="min-w-0 flex-1">
+                <span className={`block truncate text-sm font-medium ${checked ? "text-paper/35 line-through" : ""}`}>
+                  {mission.title}
+                </span>
+                <span className="block truncate text-xs text-paper/40">
+                  {mission.id === "fix" && mistakes.length > 0
+                    ? `${mistakes.length} waiting in the bank`
+                    : mission.meta}
+                </span>
+              </Link>
+              <span className="hidden rounded-full border border-line px-2 py-0.5 text-[10px] text-paper/40 sm:block">
+                +{mission.xp} XP
+              </span>
+              <Link href={mission.href} aria-label={`Open ${mission.title}`} className="text-paper/25 hover:text-lime">
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+
+      {allDone ? (
+        <div className="mt-4 flex items-center gap-2 rounded-2xl bg-lime px-4 py-3 text-sm font-medium text-ink">
+          <Sparkles className="h-4 w-4" />
+          Desk clear. Aaj ka 1% done. Kal phir milega.
+        </div>
+      ) : (
+        <p className="mt-4 border-t border-line pt-4 text-xs text-paper/35">
+          Tap a circle to mark it. Countdown reset nahi hota — aaj ka step kal ke kaam ko aasan karta hai.
+        </p>
+      )}
+    </section>
+  );
+}
+
+export function StreakStrip() {
+  const streak = useStore((state) => state.streak);
+  const bestStreak = useStore((state) => state.bestStreak);
+  const lastActive = useStore((state) => state.lastActive);
+
+  const active = new Set<string>();
+  if (lastActive) {
+    const base = new Date(`${lastActive}T12:00:00`);
+    for (let i = 0; i < streak; i += 1) {
+      const day = new Date(base);
+      day.setDate(base.getDate() - i);
+      active.add(dateKey(day));
+    }
+  }
+
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const day = new Date();
+    day.setDate(day.getDate() - (6 - index));
+    return day;
+  });
+
+  return (
+    <section className="ink-card p-5">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Flame className="h-4 w-4 text-lime" />
+          <h2 className="text-sm font-semibold">Streak</h2>
+        </div>
+        <span className="text-xs text-paper/40">best {bestStreak}</span>
+      </div>
+
+      <div className="mt-4 flex items-end justify-between gap-1.5">
+        {days.map((day) => {
+          const key = dateKey(day);
+          const isActive = active.has(key);
+          const isToday = key === dateKey();
+          return (
+            <div key={key} className="flex flex-1 flex-col items-center gap-1.5">
+              <span
+                className={`grid h-8 w-8 place-items-center rounded-full border text-[10px] font-semibold ${
+                  isActive
+                    ? "border-lime bg-lime text-ink"
+                    : isToday
+                      ? "border-lime/40 text-paper/60"
+                      : "border-line text-paper/25"
+                }`}
+              >
+                {day.toLocaleDateString("en-IN", { weekday: "narrow" })}
+              </span>
+              <span className={`text-[9px] ${isToday ? "text-lime" : "text-paper/20"}`}>
+                {day.getDate()}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="mt-4 flex items-center gap-2 rounded-xl bg-paper/5 px-3 py-2 text-[11px] text-paper/40">
+        <Snowflake className="h-3.5 w-3.5 text-lime/70" />
+        1 freeze available. Miss a day, keep the streak.
+      </div>
+    </section>
+  );
+}
+
+export function PetCard() {
+  const profile = useStore((state) => state.profile);
+  const streak = useStore((state) => state.streak);
+  const today = useStore((state) => state.today);
+  const focusSessions = useStore((state) => state.focusSessions);
+  const answeredToday = today.date === dateKey() ? today.answered : 0;
+  const focusMinutesToday = focusSessions
+    .filter((session) => session.startedAt.slice(0, 10) === dateKey())
+    .reduce((sum, session) => sum + session.minutes, 0);
+  const accessory =
+    profile?.petAccessory && profile.petAccessory !== "auto"
+      ? profile.petAccessory
+      : petAccessoryFromActivity({
+          focusMinutesToday,
+          planDoneRatio: Math.min(answeredToday / 3, 1),
+          streak,
+          mistakesOpen: 0,
+          lastMockScore: null,
+        });
+
+  const mood: PetMood =
+    streak === 0 ? "sad" : answeredToday === 0 ? "sleepy" : answeredToday < 3 ? "idle" : "happy";
+  const line =
+    streak === 0
+      ? "Pehla din. Career yahin se shuru."
+      : answeredToday === 0
+        ? "Aaj abhi shuru nahi kiya. Ek drill bas."
+        : answeredToday < 3
+          ? "Theek hai. Thoda aur."
+          : "3 done. Kal ka raasta clear.";
+
+  return (
+    <section className="relative overflow-hidden rounded-[1.5rem] border border-line bg-ink-2 p-5">
+      <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-lime/10 blur-3xl" />
+      <div className="relative flex items-start justify-between gap-3">
+        <div>
+          <p className="mono-label text-paper/35">Your bhai</p>
+          <h2 className="display mt-1 text-xl">{profile?.petName ?? "Bhai"}</h2>
+        </div>
+        <Link
+          href="/app/pet"
+          className="rounded-full border border-line px-3 py-1 text-[11px] text-paper/50 transition hover:border-lime hover:text-lime"
+        >
+          Customise
+        </Link>
+      </div>
+
+      <div className="relative mt-2 flex items-center justify-center">
+        <div className="absolute left-0 top-6 max-w-[130px] rounded-2xl rounded-bl-sm border border-line bg-ink px-3 py-2 text-xs leading-snug text-paper/70">
+          {line}
+        </div>
+        <Pet mood={mood} color={profile?.petColor ?? "lime"} kind={profile?.petKind ?? "blob"} accessory={accessory} name={profile?.petName ?? "Bhai"} size={180} />
+      </div>
+
+      <Link
+        href="/app/practice"
+        className="mt-2 flex h-10 items-center justify-center gap-2 rounded-full bg-lime text-xs font-semibold text-ink transition hover:brightness-105"
+      >
+        Feed me XP
+        <ArrowRight className="h-3.5 w-3.5" />
+      </Link>
+    </section>
+  );
+}
+
+export function ExamCountdown() {
+  const profile = useStore((state) => state.profile);
+  const exam = examBySlug(profile?.exam ?? "jee-main") ?? exams[0];
+  const days = daysUntil(exam.date);
+
+  return (
+    <section className="ink-card flex flex-col justify-between p-5">
+      <div className="flex items-start justify-between">
+        <p className="mono-label text-paper/35">Countdown</p>
+        <span className="rounded-full bg-lime/10 px-2.5 py-1 text-[10px] font-semibold text-lime">
+          {exam.short}
+        </span>
+      </div>
+      <div className="mt-4">
+        <p className="display text-5xl leading-none text-lime">{days}</p>
+        <p className="mt-1 text-xs uppercase tracking-widest text-paper/40">days to {exam.name}</p>
+      </div>
+      <div className="mt-5 flex items-center justify-between border-t border-line pt-3 text-[11px]">
+        <span className="text-paper/40">
+          {new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(
+            new Date(exam.date),
+          )}
+        </span>
+        <Link href="/app/plan" className="font-medium text-lime hover:underline">
+          Open plan
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+export function DeskStats() {
+  const xp = useStore((state) => state.xp);
+  const streak = useStore((state) => state.streak);
+  const answered = useStore((state) => state.answered);
+  const correct = useStore((state) => state.correct);
+  const mistakesFixed = useStore((state) => state.mistakesFixed);
+  const mocks = useStore((state) => state.mockResults);
+
+  const stats = [
+    { label: "XP", value: formatNumber(xp), sub: "earned, not bought" },
+    { label: "Streak", value: `${streak}d`, sub: "current run" },
+    { label: "Accuracy", value: `${percent(correct, answered)}%`, sub: `${answered} answered` },
+    { label: "Fixes", value: formatNumber(mistakesFixed), sub: `${mocks.length} mocks done` },
+  ];
+
+  return (
+    <section className="grid grid-cols-2 gap-2.5">
+      {stats.map((stat) => (
+        <div key={stat.label} className="rounded-2xl border border-line bg-ink-2 p-3.5">
+          <p className="mono-label text-paper/30">{stat.label}</p>
+          <p className="display mt-1.5 text-2xl">{stat.value}</p>
+          <p className="mt-0.5 truncate text-[10px] text-paper/35">{stat.sub}</p>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+export function WeakTopics() {
+  const mistakes = useStore((state) => state.mistakes);
+
+  const counts = mistakes.reduce<Record<string, number>>((acc, id) => {
+    const question = questionById.get(id);
+    if (question) acc[question.subject] = (acc[question.subject] ?? 0) + 1;
+    return acc;
+  }, {});
+  const rows = Object.entries(counts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3);
+  const max = rows[0]?.[1] ?? 1;
+
+  return (
+    <section className="ink-card flex flex-col p-5">
+      <div className="flex items-start justify-between">
+        <p className="mono-label text-paper/35">Weak spots</p>
+        <Link href="/app/mistakes" className="text-[11px] text-lime hover:underline">
+          Bank
+        </Link>
+      </div>
+
+      {rows.length === 0 ? (
+        <div className="flex flex-1 flex-col items-start justify-center py-4">
+          <p className="text-sm text-paper/50">No mistakes logged.</p>
+          <p className="mt-1 text-xs text-paper/30">Abhi data nahi. Ek drill se pata chalega.</p>
+          <Link
+            href="/app/practice"
+            className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-lime"
+          >
+            Find out <ArrowRight className="h-3 w-3" />
+          </Link>
+        </div>
+      ) : (
+        <ul className="mt-4 space-y-3">
+          {rows.map(([subject, count]) => (
+            <li key={subject}>
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-paper/70">{subject}</span>
+                <span className="text-paper/35">{count}</span>
+              </div>
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-paper/10">
+                <div className="h-full rounded-full bg-lime" style={{ width: `${(count / max) * 100}%` }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export function TodayPlan() {
+  const planner = useStore((state) => state.planner);
+  const togglePlanBlock = useStore((state) => state.togglePlanBlock);
+  const today = planForToday(planner);
+
+  if (!planner || !today) {
+    return (
+      <section className="ink-card p-5">
+        <p className="mono-label text-paper/35">Planner</p>
+        <h2 className="display mt-1 text-2xl">Aaj ka plan?</h2>
+        <p className="mt-2 text-sm text-paper/45">Banao pehle. Four questions, seven days, zero colour coding.</p>
+        <Link href="/app/planner/setup" className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-lime">
+          Build my planner <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+      </section>
+    );
+  }
+
+  const done = today.blocks.filter((block) => block.done).length;
+  const total = today.blocks.length;
+
+  return (
+    <section className="ink-card p-5 sm:p-6">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="mono-label text-paper/35">Today's plan</p>
+          <h2 className="display mt-1 text-2xl">{today.label} ka hisaab.</h2>
+        </div>
+        <span className="rounded-full border border-line px-3 py-1 text-[11px] text-paper/50">
+          {done}/{total} done
+        </span>
+      </div>
+      <ul className="mt-4 space-y-2">
+        {today.blocks.map((block) => (
+          <li key={block.id} className="flex items-center gap-2.5 rounded-xl border border-line bg-ink px-3 py-2.5">
+            <button
+              type="button"
+              onClick={() => togglePlanBlock(today.id, block.id)}
+              aria-label={`${block.done ? "Unmark" : "Mark"} ${block.title}`}
+              className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border transition ${
+                block.done ? "border-lime bg-lime text-ink" : "border-paper/25 text-transparent hover:border-lime/60"
+              }`}
+            >
+              <Check className="h-3 w-3" strokeWidth={3} />
+            </button>
+            <div className="min-w-0 flex-1">
+              <p className={`truncate text-xs font-medium ${block.done ? "text-paper/35 line-through" : ""}`}>
+                {block.title}
+              </p>
+              <p className="text-[10px] text-paper/30">
+                {block.minutes} min{block.subject ? ` Â· ${block.subject}` : ""}
+              </p>
+            </div>
+            {block.href ? (
+              <Link href={block.href} className="text-[10px] font-medium text-lime hover:underline">
+                open
+              </Link>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
+        <span className="text-[10px] text-paper/30">{planner.source === "ai" ? "AI-edited plan" : "Your plan"}</span>
+        <Link href="/app/planner" className="inline-flex items-center gap-1 text-[11px] font-medium text-lime">
+          Full week <ArrowRight className="h-3 w-3" />
+        </Link>
+      </div>
+    </section>
+  );
+}
+
