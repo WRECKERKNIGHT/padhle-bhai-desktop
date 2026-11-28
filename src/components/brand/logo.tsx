@@ -34,7 +34,7 @@ export function Logo({
       <LogoMark className={cn("transition-transform duration-300 group-hover:-rotate-6", markClassName)} />
       <span className="display text-[19px] leading-none tracking-[-0.05em]">
         <span className={tone === "dark" ? "text-paper" : "text-ink"}>PADHLE</span>
-        <span className="text-lime"> BHAI</span>
+        <span className="text-lime"> MITTAR</span>
       </span>
     </span>
   );

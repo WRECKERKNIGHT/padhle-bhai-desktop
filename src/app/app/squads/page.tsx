@@ -249,7 +249,7 @@ export default function SquadsPage() {
                 <input
                   value={joinCode}
                   onChange={(event) => setJoinCode(normalizeAddaCode(event.target.value).slice(0, 16))}
-                  placeholder="BHAI-XXXX"
+                  placeholder="MITTAR-XXXX"
                   className="h-11 min-w-0 flex-1 rounded-2xl border border-line bg-ink px-4 font-mono text-sm tracking-wider text-paper outline-none transition placeholder:text-paper/20 focus:border-lime"
                 />
                 <Button
@@ -295,7 +295,7 @@ export default function SquadsPage() {
   const checkedIn = squad.members.filter((member) => member.lastCheckIn === today).length;
   const allIn = checkedIn === squad.members.length;
   const progress = Math.round((checkedIn / Math.max(squad.members.length, 1)) * 100);
-  const callRoom = `PADHLE-BHAI-ADDA-${squad.code.replace(/[^a-zA-Z0-9]/g, "-")}`;
+  const callRoom = `PADHLE-MITTAR-ADDA-${squad.code.replace(/[^a-zA-Z0-9]/g, "-")}`;
   const callUrl = `https://meet.jit.si/${callRoom}`;
   const sessionStarted = squad.sessionStartedAt ? new Date(squad.sessionStartedAt).getTime() : null;
   const sessionMs = (squad.sessionMinutes ?? 50) * 60_000;

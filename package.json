@@ -1,5 +1,6 @@
 {
   "name": "padhle-mittar",
+  "icon": "src/app/icon.svg",
   "version": "0.1.0",
   "private": true,
   "scripts": {

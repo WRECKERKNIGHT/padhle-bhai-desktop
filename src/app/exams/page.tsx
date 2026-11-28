@@ -18,7 +18,7 @@ export default function ExamsPage() {
         <header className="border-b border-line">
           <div className="container-bhai flex h-16 items-center justify-between gap-4">
             <Link href="/" className="display text-lg tracking-tight">
-              PADHLE <span className="text-lime">BHAI</span>
+              PADHLE <span className="text-lime">MITTAR</span>
             </Link>
             <nav className="hidden items-center gap-6 text-sm text-paper/60 md:flex" aria-label="Main navigation">
               <Link href="/exams" className="transition hover:text-paper">

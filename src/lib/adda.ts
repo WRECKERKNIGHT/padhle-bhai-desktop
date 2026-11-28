@@ -28,7 +28,7 @@ export function normalizeAddaCode(code: string) {
 }
 
 export function makeAddaCode() {
-  return `BHAI-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  return `MITTAR-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
 }
 
 function roomFromRow(row: AddaRoomRow): AddaRoom {

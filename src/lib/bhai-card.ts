@@ -119,7 +119,7 @@ export function buildBhaiCardSvg(input: BhaiCardInput) {
 
   <circle cx="86" cy="94" r="9" fill="${palette.body}"/>
   <text x="110" y="103" fill="${paper}" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" letter-spacing="7">PADHLE MITTAR</text>
-  <text x="994" y="101" fill="#7A7B80" font-family="Arial, Helvetica, sans-serif" font-size="22" text-anchor="end" letter-spacing="3">BHAI CARD</text>
+  <text x="994" y="101" fill="#7A7B80" font-family="Arial, Helvetica, sans-serif" font-size="22" text-anchor="end" letter-spacing="3">MITTAR CARD</text>
 
   <text x="540" y="196" fill="#8A8B90" font-family="Arial, Helvetica, sans-serif" font-size="22" text-anchor="middle" letter-spacing="6">${exam} · ${level.toUpperCase()}</text>
 

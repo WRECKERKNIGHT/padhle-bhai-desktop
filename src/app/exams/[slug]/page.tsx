@@ -85,7 +85,7 @@ export default async function ExamPage({ params }: Params) {
       <header className="border-b border-line">
         <div className="container-bhai flex h-16 items-center justify-between">
           <Link href="/" className="display text-lg tracking-tight">
-            PADHLE <span className="text-lime">BHAI</span>
+            PADHLE <span className="text-lime">MITTAR</span>
           </Link>
           <ButtonLink href="/start" size="sm">
             Start free <ArrowRight className="h-3.5 w-3.5" />

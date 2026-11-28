@@ -288,7 +288,7 @@ export default function FriendsPage() {
           <input
             value={code}
             onChange={(event) => setCode(event.target.value.toUpperCase())}
-            placeholder="PB-XXXXXX"
+            placeholder="PM-XXXXXX"
             maxLength={12}
             className="min-w-0 flex-1 rounded-xl border border-line bg-ink px-3 py-3 font-mono text-sm uppercase tracking-widest text-paper outline-none transition placeholder:text-paper/25 focus:border-lime/60 focus:ring-2 focus:ring-lime/15"
           />

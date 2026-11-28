@@ -430,7 +430,7 @@ export const useStore = create<Store>()(
         set((state) => {
           const squad: Squad = {
             name: name.trim() || "The 3AM Club",
-            code: code?.trim().toUpperCase() || `BHAI-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+            code: code?.trim().toUpperCase() || `MITTAR-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
             createdAt: new Date().toISOString(),
             goal: Math.max(1, Math.min(10, goal ?? 3)),
             intent: intent?.trim() || "Open study room",

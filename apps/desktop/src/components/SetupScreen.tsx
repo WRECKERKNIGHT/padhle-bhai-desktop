@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { ArrowRight, ShieldCheck, Target } from "lucide-react";
+import { LogoMark } from "./LogoMark";
 import { exams, subjectsForExam } from "../lib/data";
 import type { Profile } from "../lib/types";
 
@@ -67,7 +68,7 @@ export function SetupScreen({ onStart, onOpenAccount }: SetupScreenProps) {
     <main className="setup-shell">
       <section className="setup-intro">
         <div className="brand-lockup">
-          <span className="brand-mark">PB</span>
+          <span className="brand-mark"><LogoMark /></span>
           <div>
             <p className="eyebrow">Padhle Mittar · desktop desk</p>
             <h1>Study from the first step, not from pressure.</h1>

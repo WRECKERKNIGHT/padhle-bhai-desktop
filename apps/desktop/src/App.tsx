@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BookOpen, CalendarDays, ClipboardList, Cloud, Command, NotebookPen, RotateCcw, ShieldCheck, Sparkles } from "lucide-react";
 import { AccountPanel } from "./components/AccountPanel";
 import { FocusPanel } from "./components/FocusPanel";
+import { LogoMark } from "./components/LogoMark";
 import { NotesView } from "./components/NotesView";
 import { PlannerView } from "./components/PlannerView";
 import { PracticeView } from "./components/PracticeView";
@@ -59,7 +60,7 @@ export default function App() {
   }, []);
 
   if (!desk.hydrated) {
-    return <main className="hydrating"><span className="brand-mark">PB</span><p>Opening your desk...</p></main>;
+    return <main className="hydrating"><span className="brand-mark"><LogoMark /></span><p>Opening your desk...</p></main>;
   }
 
   if (!desk.profile || !desk.planner) {
@@ -128,7 +129,7 @@ export default function App() {
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand-lockup sidebar-brand">
-          <span className="brand-mark">PB</span>
+          <span className="brand-mark"><LogoMark /></span>
           <div>
             <strong>Padhle Mittar</strong>
             <span>Desktop desk</span>

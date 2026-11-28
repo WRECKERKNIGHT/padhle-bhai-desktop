@@ -35,7 +35,7 @@ export default function Image() {
               fontWeight: 800,
             }}
           >
-            PB
+            PM
           </div>
           <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: 4 }}>PADHLE MITTAR</div>
         </div>
