@@ -1515,3 +1515,51 @@ kbd {
     animation-iteration-count: 1 !important;
   }
 }
+
+.account-body {
+  display: grid;
+  min-height: 0;
+  gap: 14px;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.account-copy {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.account-email {
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 800;
+  word-break: break-all;
+}
+
+.account-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.account-message,
+.account-error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.account-message {
+  color: var(--ocean);
+}
+
+.account-error {
+  color: var(--danger);
+}

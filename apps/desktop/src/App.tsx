@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BookOpen, CalendarDays, ClipboardList, Command, NotebookPen, RotateCcw, ShieldCheck, Sparkles } from "lucide-react";
+import { BookOpen, CalendarDays, ClipboardList, Cloud, Command, NotebookPen, RotateCcw, ShieldCheck, Sparkles } from "lucide-react";
+import { AccountPanel } from "./components/AccountPanel";
 import { FocusPanel } from "./components/FocusPanel";
 import { NotesView } from "./components/NotesView";
 import { PlannerView } from "./components/PlannerView";
@@ -11,6 +12,7 @@ import { interpretCommand } from "./lib/assistant";
 import { examBySlug } from "./lib/data";
 import { daysLeft } from "./lib/planner";
 import type { AssistantMessage, Profile, View } from "./lib/types";
+import { useDeskSync } from "./state/useDeskSync";
 import { useStudyDesk } from "./state/useStudyDesk";
 
 const navItems: { view: View; label: string; icon: typeof BookOpen }[] = [
@@ -31,8 +33,10 @@ const welcomeMessage = (): AssistantMessage => ({
 
 export default function App() {
   const desk = useStudyDesk();
+  const sync = useDeskSync(desk);
   const [view, setView] = useState<View>("today");
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [presetMinutes, setPresetMinutes] = useState(25);
   const [messages, setMessages] = useState<AssistantMessage[]>(welcomeMessageArray);
   const assistantTriggerRef = useRef<HTMLButtonElement>(null);
@@ -64,7 +68,12 @@ export default function App() {
       setView("today");
       setMessages([welcomeMessage()]);
     };
-    return <SetupScreen onStart={handleStart} />;
+    return (
+      <>
+        <SetupScreen onStart={handleStart} onOpenAccount={() => setAccountOpen(true)} />
+        <AccountPanel open={accountOpen} onClose={() => setAccountOpen(false)} sync={sync} />
+      </>
+    );
   }
 
   const exam = examBySlug(desk.planner.exam);
@@ -148,6 +157,9 @@ export default function App() {
           <p className="eyebrow">Studying for</p>
           <strong>{exam.name}</strong>
           <span>{desk.profile.name} · {desk.profile.level}</span>
+          <button type="button" className="text-button" onClick={() => setAccountOpen(true)}>
+            <Cloud size={14} /> {sync.session ? sync.session.user.email ?? "Account" : "Account & cloud save"}
+          </button>
           <button type="button" className="text-button" onClick={resetDesk}>
             <RotateCcw size={14} /> Reset local data
           </button>
@@ -163,6 +175,24 @@ export default function App() {
             <span>{desk.focusMinutes} focused minutes</span>
           </div>
           <div className="topbar-actions">
+            <button
+              type="button"
+              className="ghost-button"
+              onClick={() => setAccountOpen(true)}
+              aria-label="Open account and cloud save"
+              title={sync.message ?? "Account and cloud save"}
+            >
+              <Cloud size={15} />
+              {!sync.configured
+                ? "Local"
+                : !sync.session
+                  ? "Sign in"
+                  : sync.status === "saving"
+                    ? "Saving"
+                    : sync.status === "error"
+                      ? "Sync issue"
+                      : "Synced"}
+            </button>
             <button type="button" className="assistant-trigger" onClick={openAssistant} ref={assistantTriggerRef}>
               <Sparkles size={16} />
               <span>Assistant</span>
@@ -202,7 +232,7 @@ export default function App() {
           <ShieldCheck size={18} />
           <div>
             <strong>Private by design</strong>
-            <p>Planner, notes and progress stay in this app's local storage. No account, no telemetry, no screen capture.</p>
+            <p>Planner, notes and progress stay local first. Account sync is optional, and there is no telemetry or screen capture.</p>
           </div>
         </section>
         <section className="rail-card assistant-card">
@@ -215,6 +245,7 @@ export default function App() {
       </aside>
 
       <ToolbarAssistant open={assistantOpen} messages={messages} onClose={closeAssistant} onSend={sendAssistantMessage} />
+      <AccountPanel open={accountOpen} onClose={() => setAccountOpen(false)} sync={sync} />
     </div>
   );
 }

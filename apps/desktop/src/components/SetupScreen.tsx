@@ -13,9 +13,10 @@ const levels = ["Just starting", "Some chapters done", "Revision mode", "Mock-te
 
 type SetupScreenProps = {
   onStart: (profile: Profile) => void;
+  onOpenAccount?: () => void;
 };
 
-export function SetupScreen({ onStart }: SetupScreenProps) {
+export function SetupScreen({ onStart, onOpenAccount }: SetupScreenProps) {
   const [form, setForm] = useState<Profile>(() => ({
     name: "",
     exam: "jee-main",
@@ -73,13 +74,16 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
           </div>
         </div>
         <p className="setup-copy">
-          Tell me where you are starting. I will build a calm weekly sequence around lectures, practice, PYQ-style sets and revision — all saved locally on this Mac.
+          Tell me where you are starting. I will build a calm weekly sequence around lectures, practice, PYQ-style sets and revision — saved locally first, with optional account sync.
         </p>
         <div className="trust-list">
-          <span><ShieldCheck size={16} /> On-device only</span>
+          <span><ShieldCheck size={16} /> Local first</span>
           <span><Target size={16} /> No screen or keystroke capture</span>
           <span><ArrowRight size={16} /> Positive pace, no streak threats</span>
         </div>
+        {onOpenAccount ? (
+          <button type="button" className="text-button" onClick={onOpenAccount}>Sign in to save to your account</button>
+        ) : null}
       </section>
 
       <form className="setup-card" onSubmit={submit}>

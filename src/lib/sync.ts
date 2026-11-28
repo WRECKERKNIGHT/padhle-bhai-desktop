@@ -62,8 +62,19 @@ export type ProgressSnapshot = {
   tourSeenAt: string | null;
 };
 
+export type AppKey = "web" | "desktop" | "mobile";
+
+export type CloudEnvelope = {
+  schema: "padhle-v2";
+  meta: Partial<Record<AppKey, number>>;
+  web?: Partial<ProgressSnapshot>;
+  desktop?: unknown;
+  mobile?: unknown;
+};
+
 export type CloudProgressRecord = {
   progress: Partial<ProgressSnapshot>;
+  envelope: CloudEnvelope;
   updatedAt: string | null;
   friendCode: string | null;
   displayName: string | null;
@@ -77,6 +88,30 @@ export type CloudProgressRecord = {
   petAccessory: string | null;
   targetPercentile: string | null;
 };
+
+function timestamp(value: unknown) {
+  if (typeof value !== "number" || !Number.isFinite(value)) return 0;
+  return value;
+}
+
+function normalizeEnvelope(progress: unknown, updatedAt: string | null): CloudEnvelope {
+  if (progress && typeof progress === "object" && (progress as CloudEnvelope).schema === "padhle-v2") {
+    const value = progress as CloudEnvelope;
+    return {
+      schema: "padhle-v2",
+      meta: value.meta ?? {},
+      web: value.web,
+      desktop: value.desktop,
+      mobile: value.mobile,
+    };
+  }
+  const parsed = updatedAt ? Date.parse(updatedAt) : NaN;
+  return {
+    schema: "padhle-v2",
+    meta: { web: Number.isFinite(parsed) ? parsed : 0 },
+    web: (progress ?? {}) as Partial<ProgressSnapshot>,
+  };
+}
 
 export function snapshotFromStore(): ProgressSnapshot {
   const state = useStore.getState();
@@ -114,7 +149,14 @@ export function snapshotFromStore(): ProgressSnapshot {
   };
 }
 
-function profileRow(snapshot: ProgressSnapshot) {
+function profileRow(snapshot: ProgressSnapshot, envelope?: CloudEnvelope) {
+  const stamp = Date.now();
+  const nextEnvelope: CloudEnvelope = {
+    ...(envelope ?? {}),
+    schema: "padhle-v2",
+    meta: { ...(envelope?.meta ?? {}), web: stamp },
+    web: snapshot,
+  };
   return {
     display_name: snapshot.profile?.name ?? "Bhai",
     class: snapshot.profile?.klass ?? null,
@@ -131,15 +173,18 @@ function profileRow(snapshot: ProgressSnapshot) {
     streak: snapshot.streak,
     best_streak: snapshot.bestStreak,
     last_active: snapshot.lastActive,
-    progress: snapshot,
-    updated_at: new Date().toISOString(),
+    progress: nextEnvelope,
+    updated_at: new Date(stamp).toISOString(),
   };
 }
 
 export async function pushProgress(userId: string) {
   const supabase = getSupabase();
   if (!supabase) throw new Error("Cloud sync is not configured.");
-  const { error } = await supabase.from("profiles").upsert({ id: userId, ...profileRow(snapshotFromStore()) });
+  const current = await getCloudProgress(userId);
+  const { error } = await supabase
+    .from("profiles")
+    .upsert({ id: userId, ...profileRow(snapshotFromStore(), current?.envelope) });
   if (error) throw new Error(error.message);
 }
 
@@ -230,9 +275,12 @@ export async function getCloudProgress(userId: string) {
   if (error) throw new Error(error.message);
   if (!data) return null;
   const text = (value: unknown) => (typeof value === "string" ? value : null);
+  const updatedAt = text(data.updated_at);
+  const envelope = normalizeEnvelope(data.progress, updatedAt);
   return {
-    progress: (data.progress ?? {}) as Partial<ProgressSnapshot>,
-    updatedAt: text(data.updated_at),
+    progress: (envelope.web ?? {}) as Partial<ProgressSnapshot>,
+    envelope,
+    updatedAt,
     friendCode: text(data.friend_code),
     displayName: text(data.display_name),
     klass: text(data.class),
@@ -248,7 +296,7 @@ export async function getCloudProgress(userId: string) {
 }
 
 export function hasCloudProgress(record: CloudProgressRecord | null) {
-  return Boolean(record && Object.keys(record.progress).length > 0);
+  return Boolean(record && Object.keys(record.envelope.web ?? record.progress ?? {}).length > 0);
 }
 
 export async function pullProgress(userId: string) {
@@ -265,8 +313,9 @@ export async function reconcileProgress(userId: string, localUpdatedAt: number) 
   }
 
   const parsed = cloud.updatedAt ? Date.parse(cloud.updatedAt) : 0;
-  const cloudUpdatedAt = Number.isFinite(parsed) ? parsed : 0;
-  if (localUpdatedAt > cloudUpdatedAt) {
+  const fallback = Number.isFinite(parsed) ? parsed : 0;
+  const cloudUpdatedAt = cloud.envelope.meta.web || fallback;
+  if (localUpdatedAt > timestamp(cloudUpdatedAt)) {
     await pushProgress(userId);
     return "pushed-local" as const;
   }
