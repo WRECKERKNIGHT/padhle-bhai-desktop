@@ -59,7 +59,7 @@ const coreQuestions: QuestionRecord[] = questions.map((question, index) => {
     examSlugs: examBySubject[question.subject] ?? ["jee-main"],
     provenance: {
       source: "Original question written in-house from public syllabus and past-paper patterns.",
-      license: "Proprietary — PADHLE BHAI",
+      license: "Proprietary — PADHLE MITTAR",
       author: index % 2 === 0 ? "content-desk" : "subject-desk",
       reviewer: inReview ? "review-queue" : "review-desk",
       reviewedAt: inReview ? null : "2026-11-01",
@@ -74,7 +74,7 @@ const bookRecords: QuestionRecord[] = bookQuestions.map((question) => ({
   examSlugs: examBySubject[question.subject] ?? ["jee-main"],
   provenance: {
     source: "Original book-style question written in-house from public syllabus and past-paper patterns.",
-    license: "Proprietary - PADHLE BHAI",
+    license: "Proprietary - PADHLE MITTAR",
     author: "content-desk",
     reviewer: "review-desk",
     reviewedAt: "2026-11-10",
@@ -107,7 +107,7 @@ const generatedRecords: QuestionRecord[] = examBankQuestions.map((question) => (
   examSlugs: question.examSlugs ?? examBySubject[question.subject] ?? ["jee-main"],
   provenance: {
     source: "Original question generated in-house from public syllabus and past-paper patterns.",
-    license: "Proprietary - PADHLE BHAI",
+    license: "Proprietary - PADHLE MITTAR",
     author: "content-desk",
     reviewer: "review-desk",
     reviewedAt: "2026-11-08",
@@ -121,7 +121,7 @@ const forgedRecords: QuestionRecord[] = forgedQuestions.map((question) => ({
   examSlugs: question.examSlugs ?? examBySubject[question.subject] ?? ["jee-main"],
   provenance: {
     source: "Original exam-pattern question generated in-house from public syllabus and past-paper patterns.",
-    license: "Proprietary - PADHLE BHAI",
+    license: "Proprietary - PADHLE MITTAR",
     author: "question-forge",
     reviewer: "review-desk",
     reviewedAt: "2026-11-15",

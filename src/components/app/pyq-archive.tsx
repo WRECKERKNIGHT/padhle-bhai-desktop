@@ -65,7 +65,7 @@ export function PyqArchive() {
           Real papers. <span className="serif italic text-paper/50">Official links.</span>
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/50">
-          Open the actual question paper on the exam body&apos;s website. PADHLE BHAI does not host or
+          Open the actual question paper on the exam body&apos;s website. PADHLE MITTAR does not host or
           reprint these PDFs — we only index the official links so you spend less time hunting and more
           time solving.
         </p>

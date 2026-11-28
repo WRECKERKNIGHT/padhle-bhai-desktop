@@ -1,4 +1,4 @@
-# PADHLE BHAI — Engagement & Retention Playbook
+# PADHLE MITTAR — Engagement & Retention Playbook
 
 Goal: make a 17–18-year-old *want* to open the app, stay for a session, and come back tomorrow — without dark patterns, fake urgency, or gambling mechanics.
 
@@ -60,7 +60,7 @@ Goal: make a 17–18-year-old *want* to open the app, stay for a session, and co
 
 ---
 
-## 3. The PADHLE BHAI engagement stack
+## 3. The PADHLE MITTAR engagement stack
 
 ### 3.1 The pet coach ("Saathi")
 A named, customizable 2D companion that lives on the dashboard and in sessions.

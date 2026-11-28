@@ -1,12 +1,12 @@
 {
-  "brand": "PADHLE BHAI",
+  "brand": "PADHLE MITTAR",
   "generated": "2026-11-28",
   "description": "Free study-pack PDFs generated for students under 18. No ranks, leaderboards, fake urgency, secrets or paid sources.",
   "source_policy": "Official and free sources only. No paid coaching, eBook or paid PYQ source is used or implied. Generated questions are labelled PYQ-style practice, not actual PYQs.",
   "packs": [
     {
       "filename": "01-planner-guide.pdf",
-      "title": "PADHLE BHAI Planner Guide",
+      "title": "PADHLE MITTAR Planner Guide",
       "exam": "All exams in the app: JEE Main, JEE Advanced, NEET UG, CUET UG, NDA, CBSE",
       "subject": "Study planning and exam preparation system",
       "source_basis": "src/lib/planner.ts pace and block rules; src/lib/weightage.ts priority signals; src/lib/syllabus.ts chapter lists; src/lib/content.ts exam dates and principles. Official notices from NTA, JEE Advanced, UPSC and CBSE are linked for date verification.",
@@ -22,7 +22,7 @@
     },
     {
       "filename": "02-exam-pattern-cards.pdf",
-      "title": "PADHLE BHAI Exam Pattern Cards",
+      "title": "PADHLE MITTAR Exam Pattern Cards",
       "exam": "JEE Main, JEE Advanced, NEET UG, CUET UG, NDA",
       "subject": "Exam pattern and marking scheme cards",
       "source_basis": "src/lib/content.ts examPatterns with official, official-partial and calibrated confidence labels. Official NTA, JEE Advanced and UPSC documents linked per card.",
@@ -40,7 +40,7 @@
     },
     {
       "filename": "03-physics-formulas.pdf",
-      "title": "PADHLE BHAI Physics Formula Sheet",
+      "title": "PADHLE MITTAR Physics Formula Sheet",
       "exam": "JEE Main, JEE Advanced, NEET UG, CUET UG, State CETs, CBSE 11–12",
       "subject": "Physics formulas and standard results",
       "source_basis": "src/lib/syllabus.ts Physics chapters and src/lib/weightage.ts priority signals; standard school-level formulas written in-house from public NCERT-level syllabi.",
@@ -56,7 +56,7 @@
     },
     {
       "filename": "04-mathematics-formulas.pdf",
-      "title": "PADHLE BHAI Mathematics Formula Sheet",
+      "title": "PADHLE MITTAR Mathematics Formula Sheet",
       "exam": "JEE Main, JEE Advanced, NDA, CUET UG, CBSE 11–12",
       "subject": "Mathematics formulas and identities",
       "source_basis": "src/lib/syllabus.ts Mathematics chapters and src/lib/weightage.ts priority signals; standard school-level identities written in-house from public NCERT-level syllabi.",
@@ -72,7 +72,7 @@
     },
     {
       "filename": "05-chemistry-formulas.pdf",
-      "title": "PADHLE BHAI Chemistry Formula Sheet",
+      "title": "PADHLE MITTAR Chemistry Formula Sheet",
       "exam": "JEE Main, JEE Advanced, NEET UG, CUET UG, CBSE 11–12",
       "subject": "Chemistry formulas and standard results",
       "source_basis": "src/lib/syllabus.ts Chemistry chapters and src/lib/weightage.ts priority signals; standard school-level relations written in-house from public NCERT-level syllabi.",
@@ -88,7 +88,7 @@
     },
     {
       "filename": "06-biology-quick-revision.pdf",
-      "title": "PADHLE BHAI Biology Quick Revision",
+      "title": "PADHLE MITTAR Biology Quick Revision",
       "exam": "NEET UG, CUET UG, CBSE 11–12, State CETs",
       "subject": "Biology chapter-wise quick revision",
       "source_basis": "src/lib/syllabus.ts Biology chapters, src/lib/content.ts NEET subject split and src/lib/weightage.ts calibrated priority signals; textbook facts written in-house.",
@@ -104,7 +104,7 @@
     },
     {
       "filename": "07-pyq-style-practice.pdf",
-      "title": "PADHLE BHAI PYQ-Style Practice Pack",
+      "title": "PADHLE MITTAR PYQ-Style Practice Pack",
       "exam": "JEE Main, NEET UG, CUET UG, NDA, CBSE 11–12",
       "subject": "Original PYQ-style practice MCQs across four subjects",
       "source_basis": "src/lib/syllabus.ts topics, src/lib/weightage.ts emphasis and docs/question-pipeline.md provenance rules. All 44 questions are original in-house PYQ-style practice items, not actual previous-year questions. Real papers are linked from official NTA, JEE Advanced, UPSC and CBSE archives.",

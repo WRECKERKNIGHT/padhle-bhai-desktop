@@ -4,7 +4,7 @@ import { LegalShell } from "@/components/legal/legal-shell";
 export const metadata: Metadata = {
   title: "Disclaimer",
   description:
-    "PADHLE BHAI is an independent study tool. Not affiliated with NTA, CBSE, NBE or any exam body.",
+    "PADHLE MITTAR is an independent study tool. Not affiliated with NTA, CBSE, NBE or any exam body.",
   alternates: { canonical: "/disclaimer" },
   robots: { index: true, follow: true },
 };
@@ -13,7 +13,7 @@ export default function DisclaimerPage() {
   return (
     <LegalShell title="Disclaimer" updated="1 November 2026">
       <p>
-        PADHLE BHAI is an independent educational product. This page explains the limits of what we provide,
+        PADHLE MITTAR is an independent educational product. This page explains the limits of what we provide,
         in plain language.
       </p>
 
@@ -43,7 +43,7 @@ export default function DisclaimerPage() {
 
       <h2>No guarantees</h2>
       <p>
-        Using PADHLE BHAI does not guarantee a score, rank, admission or any particular outcome. We provide a
+        Using PADHLE MITTAR does not guarantee a score, rank, admission or any particular outcome. We provide a
         study structure, not a promise.
       </p>
 

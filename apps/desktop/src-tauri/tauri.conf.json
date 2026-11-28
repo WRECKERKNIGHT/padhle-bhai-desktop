@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Padhle Bhai Desk",
+  "productName": "Padhle Mittar Desk",
   "version": "2.0.0",
   "identifier": "app.padhlebhai.desktop",
   "build": {
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Padhle Bhai Desk",
+        "title": "Padhle Mittar Desk",
         "width": 1180,
         "height": 760,
         "minWidth": 900,

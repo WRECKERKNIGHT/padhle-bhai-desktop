@@ -1,4 +1,4 @@
-# PADHLE BHAI
+# PADHLE MITTAR
 
 An independent exam-prep desk for Indian students. Three small missions a day, a mistake bank that remembers every wrong answer, and a pet coach that reacts to your consistency.
 

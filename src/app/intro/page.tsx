@@ -73,7 +73,7 @@ export default function IntroPage() {
       <div className="pointer-events-none absolute -right-32 bottom-0 h-[28rem] w-[28rem] rounded-full bg-paper/5 blur-[120px]" />
 
       <header className="relative z-10 flex items-center justify-between gap-3 px-5 py-5 sm:px-8">
-        <Link href="/" aria-label="PADHLE BHAI home">
+        <Link href="/" aria-label="PADHLE MITTAR home">
           <Logo />
         </Link>
         <div className="flex items-center gap-2">

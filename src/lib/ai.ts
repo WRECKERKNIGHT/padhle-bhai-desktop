@@ -20,7 +20,7 @@ export async function aiChat(messages: AiMessage[], temperature = 0.6, tokenBudg
       Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
       "Content-Type": "application/json",
       "HTTP-Referer": process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-      "X-Title": "PADHLE BHAI",
+      "X-Title": "PADHLE MITTAR",
     },
     body: JSON.stringify({
       model,

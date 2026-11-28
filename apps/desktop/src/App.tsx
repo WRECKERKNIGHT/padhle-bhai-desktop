@@ -130,7 +130,7 @@ export default function App() {
         <div className="brand-lockup sidebar-brand">
           <span className="brand-mark">PB</span>
           <div>
-            <strong>Padhle Bhai</strong>
+            <strong>Padhle Mittar</strong>
             <span>Desktop desk</span>
           </div>
         </div>

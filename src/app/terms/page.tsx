@@ -3,7 +3,7 @@ import { LegalShell } from "@/components/legal/legal-shell";
 
 export const metadata: Metadata = {
   title: "Terms",
-  description: "The rules for using PADHLE BHAI. Independent, educational, no score guarantees.",
+  description: "The rules for using PADHLE MITTAR. Independent, educational, no score guarantees.",
   alternates: { canonical: "/terms" },
   robots: { index: true, follow: true },
 };
@@ -12,13 +12,13 @@ export default function TermsPage() {
   return (
     <LegalShell title="Terms of use" updated="1 November 2026">
       <p>
-        These terms govern your use of PADHLE BHAI. By using the service, you agree to them. If you do not
+        These terms govern your use of PADHLE MITTAR. By using the service, you agree to them. If you do not
         agree, please do not use the service.
       </p>
 
       <h2>1. Who we are</h2>
       <p>
-        PADHLE BHAI is an independent study tool. We are not a coaching institute, school, examination board
+        PADHLE MITTAR is an independent study tool. We are not a coaching institute, school, examination board
         or government body. We are not affiliated with, endorsed by, or sponsored by any exam-conducting
         authority.
       </p>

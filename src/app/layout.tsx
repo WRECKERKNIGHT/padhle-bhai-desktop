@@ -14,12 +14,12 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://padhle-bhai-three.v
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "PADHLE BHAI — Exam prep that actually sticks",
-    template: "%s · PADHLE BHAI",
+    default: "PADHLE MITTAR — Exam prep that actually sticks",
+    template: "%s · PADHLE MITTAR",
   },
   description:
-    "PADHLE BHAI is a free exam-prep desk for JEE, NEET, CBSE and CUET students. Three small missions a day, a mistake bank that remembers, and a pet coach that judges you lovingly.",
-  applicationName: "PADHLE BHAI",
+    "PADHLE MITTAR is a free exam-prep desk for JEE, NEET, CBSE and CUET students. Three small missions a day, a mistake bank that remembers, and a pet coach that judges you lovingly.",
+  applicationName: "PADHLE MITTAR",
   verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
     ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
     : undefined,
@@ -33,12 +33,12 @@ export const metadata: Metadata = {
     "mistake bank",
     "study pet",
   ],
-  authors: [{ name: "PADHLE BHAI" }],
-  creator: "PADHLE BHAI",
-  publisher: "PADHLE BHAI",
+  authors: [{ name: "PADHLE MITTAR" }],
+  creator: "PADHLE MITTAR",
+  publisher: "PADHLE MITTAR",
   manifest: "/manifest.webmanifest",
   formatDetection: { telephone: false },
-  appleWebApp: { capable: true, title: "PADHLE BHAI", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "PADHLE MITTAR", statusBarStyle: "black-translucent" },
   icons: {
     icon: "/icon.svg",
     shortcut: "/icon.svg",
@@ -47,14 +47,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     url: siteUrl,
-    siteName: "PADHLE BHAI",
-    title: "PADHLE BHAI — Exam prep that actually sticks",
+    siteName: "PADHLE MITTAR",
+    title: "PADHLE MITTAR — Exam prep that actually sticks",
     description:
       "Three small missions a day. A mistake bank that remembers. A pet that asks where you were. Free for JEE, NEET, CBSE and CUET.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "PADHLE BHAI — Exam prep that actually sticks",
+    title: "PADHLE MITTAR — Exam prep that actually sticks",
     description:
       "Three small missions a day. A mistake bank that remembers. A pet that asks where you were.",
   },
@@ -72,7 +72,7 @@ const siteJsonLd = {
     {
       "@type": ["Organization", "EducationalOrganization"],
       "@id": `${siteUrl}/#organization`,
-      name: "PADHLE BHAI",
+      name: "PADHLE MITTAR",
       url: siteUrl,
       description:
         "Independent exam-prep desk for JEE, NEET, CBSE and CUET students with daily missions, notes, planners and a study pet.",
@@ -83,7 +83,7 @@ const siteJsonLd = {
       "@type": "WebSite",
       "@id": `${siteUrl}/#website`,
       url: siteUrl,
-      name: "PADHLE BHAI",
+      name: "PADHLE MITTAR",
       inLanguage: "en-IN",
       publisher: { "@id": `${siteUrl}/#organization` },
     },

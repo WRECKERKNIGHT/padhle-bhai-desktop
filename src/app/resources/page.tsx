@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "PADHLE BHAI verified exam resources",
+  name: "PADHLE MITTAR verified exam resources",
   url: `${siteUrl}/resources`,
   itemListElement: resources.map((resource, index) => ({
     "@type": "ListItem",

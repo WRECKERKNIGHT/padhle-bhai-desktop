@@ -7,7 +7,7 @@ export function SiteHeader() {
   return (
     <header className="border-b border-line">
       <div className="container-bhai flex h-16 items-center justify-between gap-4">
-        <Link href="/" aria-label="PADHLE BHAI home" className="display text-lg tracking-tight">
+        <Link href="/" aria-label="PADHLE MITTAR home" className="display text-lg tracking-tight">
           <Logo />
         </Link>
         <nav className="hidden items-center gap-6 text-sm text-paper/60 md:flex" aria-label="Main navigation">

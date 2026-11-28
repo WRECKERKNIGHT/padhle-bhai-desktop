@@ -227,11 +227,11 @@ export function PaperRunner() {
 
   async function shareResult() {
     if (!result) return;
-    const text = `PADHLE BHAI Paper Mode: ${result.score}/${result.maxScore} (${percent(result.correct, result.attempted)}% accuracy). ${result.correct} correct, ${result.wrong} wrong, ${result.skipped} skipped.`;
+    const text = `PADHLE MITTAR Paper Mode: ${result.score}/${result.maxScore} (${percent(result.correct, result.attempted)}% accuracy). ${result.correct} correct, ${result.wrong} wrong, ${result.skipped} skipped.`;
     const url = `${window.location.origin}/app/test/paper`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: "PADHLE BHAI Paper Mode", text, url });
+        await navigator.share({ title: "PADHLE MITTAR Paper Mode", text, url });
         return;
       } catch {}
     }

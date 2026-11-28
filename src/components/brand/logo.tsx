@@ -5,7 +5,7 @@ export function LogoMark({ className }: { className?: string }) {
     <svg
       viewBox="0 0 64 64"
       role="img"
-      aria-label="PADHLE BHAI logo: a student face-down on a book"
+      aria-label="PADHLE MITTAR logo: a student face-down on a book"
       className={cn("h-10 w-10", className)}
     >
       <rect width="64" height="64" rx="17" fill="#D7FF3E" />

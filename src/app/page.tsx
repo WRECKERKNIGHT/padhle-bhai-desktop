@@ -44,14 +44,14 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "Organization",
-      name: "PADHLE BHAI",
+      name: "PADHLE MITTAR",
       url: siteUrl,
       description:
         "An independent exam-prep desk for JEE, NEET, CBSE and CUET students. Three daily missions, a mistake bank and a pet coach.",
     },
     {
       "@type": "WebSite",
-      name: "PADHLE BHAI",
+      name: "PADHLE MITTAR",
       url: siteUrl,
       inLanguage: "en-IN",
     },
@@ -60,7 +60,7 @@ const jsonLd = {
       mainEntity: [
         {
           "@type": "Question",
-          name: "Is PADHLE BHAI free?",
+          name: "Is PADHLE MITTAR free?",
           acceptedAnswer: {
             "@type": "Answer",
             text: "Yes. The core loop — Today's 3, the Mistake Bank, drills and notes — is free. Partner links are clearly labelled and never appear inside a practice question.",
@@ -68,7 +68,7 @@ const jsonLd = {
         },
         {
           "@type": "Question",
-          name: "Is PADHLE BHAI affiliated with JEE, NEET or CBSE?",
+          name: "Is PADHLE MITTAR affiliated with JEE, NEET or CBSE?",
           acceptedAnswer: {
             "@type": "Answer",
             text: "No. It is an independent study tool. Exam names describe what you are preparing for. Always verify dates and eligibility with the official conducting body.",
@@ -86,7 +86,7 @@ export default function Home() {
 
       <header className="sticky top-0 z-50 border-b border-line/70 bg-ink/85 backdrop-blur-md">
         <div className="container-bhai flex h-16 items-center justify-between gap-4">
-          <Link href="/" aria-label="PADHLE BHAI home">
+          <Link href="/" aria-label="PADHLE MITTAR home">
             <Logo />
           </Link>
           <nav className="hidden items-center gap-7 text-sm text-paper/60 md:flex">
@@ -196,7 +196,7 @@ export default function Home() {
 
             <div className="mt-14 flex flex-col items-start justify-between gap-5 rounded-[1.75rem] bg-ink p-6 text-paper sm:flex-row sm:items-center sm:p-8">
               <p className="max-w-xl text-sm leading-relaxed sm:text-base">
-                <span className="text-lime">PADHLE BHAI</span> replaces the vague guilt with one tiny,
+                <span className="text-lime">PADHLE MITTAR</span> replaces the vague guilt with one tiny,
                 specific instruction. Do that, and tomorrow's instruction gets easier.
               </p>
               <ButtonLink href="/app/practice" size="md" className="shrink-0">
@@ -402,7 +402,7 @@ export default function Home() {
           </div>
 
           <div className="mt-10 flex flex-col gap-3 border-t border-line pt-6 text-[11px] leading-relaxed text-paper/30 sm:flex-row sm:items-center sm:justify-between">
-            <p>© <CurrentYear /> PADHLE BHAI. Made by people who also peaked in Class 11.</p>
+            <p>© <CurrentYear /> PADHLE MITTAR. Made by people who also peaked in Class 11.</p>
             <p className="max-w-lg sm:text-right">{examDisclaimer}</p>
           </div>
         </div>

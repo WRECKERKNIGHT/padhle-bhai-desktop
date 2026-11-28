@@ -69,7 +69,7 @@ export function SetupScreen({ onStart, onOpenAccount }: SetupScreenProps) {
         <div className="brand-lockup">
           <span className="brand-mark">PB</span>
           <div>
-            <p className="eyebrow">Padhle Bhai · desktop desk</p>
+            <p className="eyebrow">Padhle Mittar · desktop desk</p>
             <h1>Study from the first step, not from pressure.</h1>
           </div>
         </div>

@@ -1,12 +1,12 @@
 [package]
-name = "padhle-bhai-desktop"
+name = "padhle-mittar-desktop"
 version = "2.0.0"
-description = "Padhle Bhai desktop study desk"
-authors = ["Padhle Bhai"]
+description = "Padhle Mittar desktop study desk"
+authors = ["Padhle Mittar"]
 edition = "2021"
 
 [lib]
-name = "padhle_bhai_desktop_lib"
+name = "padhle_mittar_desktop_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

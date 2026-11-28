@@ -30,7 +30,7 @@ export async function importProgressBackup(file: File) {
   const progress = (record.progress ?? record) as Partial<ProgressSnapshot>;
   if (!progress || typeof progress !== "object") throw new Error("Backup does not contain progress data.");
   if (!Array.isArray(progress.mistakes) && !progress.profile) {
-    throw new Error("This does not look like a PADHLE BHAI backup.");
+    throw new Error("This does not look like a PADHLE MITTAR backup.");
   }
   applySnapshot(progress, progress.profile ?? null);
   return progress;

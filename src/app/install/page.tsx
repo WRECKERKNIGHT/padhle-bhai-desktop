@@ -9,9 +9,9 @@ import { installVersions, studyPackDownloads } from "@/lib/downloads";
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://padhle-bhai-three.vercel.app";
 
 export const metadata: Metadata = {
-  title: "Install PADHLE BHAI on Android, macOS or the web",
+  title: "Install PADHLE MITTAR on Android, macOS or the web",
   description:
-    "Download the right PADHLE BHAI build for your device: native Android APK, macOS Apple Silicon DMG, macOS Intel DMG, or the browser desk.",
+    "Download the right PADHLE MITTAR build for your device: native Android APK, macOS Apple Silicon DMG, macOS Intel DMG, or the browser desk.",
   alternates: { canonical: "/install" },
 };
 
@@ -25,7 +25,7 @@ const platformIcons: Record<string, LucideIcon> = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "PADHLE BHAI installable apps",
+  name: "PADHLE MITTAR installable apps",
   url: `${siteUrl}/install`,
   itemListElement: installVersions.map((version, index) => ({
     "@type": "ListItem",
@@ -46,8 +46,9 @@ export default function InstallPage() {
           Pick your device. <span className="serif italic text-paper/50">Keep the same desk.</span>
         </h1>
         <p className="mt-5 max-w-2xl text-sm leading-relaxed text-paper/50">
-          The browser desk works everywhere. The Android and macOS builds are native apps. Downloads are
-          direct, versioned and listed with their real file names — no fake store links.
+          The browser desk is the live version for any device. The Android and macOS apps are native v2.0.0
+          builds: pick the file that matches your device. Downloads are direct, versioned and listed with
+          their real file names — no fake store links.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <ButtonLink href="/start" size="sm">
@@ -69,7 +70,7 @@ export default function InstallPage() {
               </h2>
               <p className="mt-2 text-sm text-paper/45">Choose the one that matches your device.</p>
             </div>
-            <p className="mono-label text-paper/30">v2.0.0 · current release</p>
+            <p className="mono-label text-paper/30">Browser: live · Native apps: v2.0.0</p>
           </div>
 
           <div className="mt-6 grid gap-3 lg:grid-cols-2">
@@ -155,8 +156,8 @@ export default function InstallPage() {
               <h2 className="text-sm font-semibold">Sign in once, save everywhere</h2>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-paper/45">
-              Use Google or email inside the web desk. Your profile and progress restore on sign-in and
-              save automatically after that. Guest mode stays on this device.
+              Use Google or email in the web desk, or email OTP in the Android and macOS apps. Your profile
+              and progress restore on sign-in and save automatically after that. Guest mode stays on this device.
             </p>
           </div>
         </section>

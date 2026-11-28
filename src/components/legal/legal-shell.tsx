@@ -15,7 +15,7 @@ export function LegalShell({
     <div className="min-h-dvh">
       <header className="border-b border-line">
         <div className="container-bhai flex h-16 items-center justify-between">
-          <Link href="/" aria-label="PADHLE BHAI home">
+          <Link href="/" aria-label="PADHLE MITTAR home">
             <Logo />
           </Link>
           <Link href="/" className="text-xs text-paper/45 transition hover:text-paper">

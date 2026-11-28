@@ -200,7 +200,7 @@ export function HandwrittenNotes() {
       ) : null}
 
       <p className="mt-6 text-center text-[10px] leading-relaxed text-paper/25">
-        Notes are original PADHLE BHAI study aids, not official exam material. Always cross-check with your
+        Notes are original PADHLE MITTAR study aids, not official exam material. Always cross-check with your
         textbook and syllabus.
       </p>
     </div>

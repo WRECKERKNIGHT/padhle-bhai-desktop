@@ -185,7 +185,7 @@ export default function WelcomePage() {
       <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-tangerine/10 blur-[110px]" />
 
       <header className="relative z-10 container-bhai flex h-16 items-center justify-between">
-        <Link href="/" aria-label="PADHLE BHAI home">
+        <Link href="/" aria-label="PADHLE MITTAR home">
           <Logo />
         </Link>
         <button type="button" onClick={finish} className="text-xs text-paper/40 transition hover:text-paper">

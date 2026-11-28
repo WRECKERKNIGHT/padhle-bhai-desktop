@@ -2,7 +2,7 @@
 
 Audit date: 2026-11-01
 Target: https://examcompass.pages.dev/
-Purpose: reverse-engineer the product surface (not to clone assets) so PADHLE BHAI can ship a better, more engaging product in the same category.
+Purpose: reverse-engineer the product surface (not to clone assets) so PADHLE MITTAR can ship a better, more engaging product in the same category.
 
 > Method: crawled public routes + sitemap + llms.txt + robots.txt + manifest + RSS, fetched prerendered HTML, and inspected all 90 lazy-loaded JS chunks for route names, UI copy, data collections and game mechanics. Anything marked "(inferred)" comes from bundle strings, not from a logged-in session.
 
@@ -361,7 +361,7 @@ Legend: P = public, A = authenticated, AD = admin.
 
 ---
 
-## 7. What PADHLE BHAI should keep, fix, and add
+## 7. What PADHLE MITTAR should keep, fix, and add
 
 ### Keep (mechanics that work)
 - Diagnostic -> adaptive practice -> mock -> analytics loop.

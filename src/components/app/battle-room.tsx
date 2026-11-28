@@ -269,10 +269,10 @@ export function BattleRoomView({ code }: { code: string }) {
   }
 
   async function share() {
-    const text = `1v1 on PADHLE BHAI. Code: ${code}. Open /app/battle and join.`;
+    const text = `1v1 on PADHLE MITTAR. Code: ${code}. Open /app/battle and join.`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: "PADHLE BHAI 1v1", text });
+        await navigator.share({ title: "PADHLE MITTAR 1v1", text });
         return;
       } catch {
         // fall through to copy

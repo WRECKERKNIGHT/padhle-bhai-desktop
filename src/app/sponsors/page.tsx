@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "PADHLE BHAI IMU-CET sponsor desk",
+  name: "PADHLE MITTAR IMU-CET sponsor desk",
   url: `${siteUrl}/sponsors`,
   itemListElement: sponsors.map((sponsor, index) => ({
     "@type": "ListItem",

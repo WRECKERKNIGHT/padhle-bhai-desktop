@@ -17,7 +17,7 @@ export function Sidebar() {
 
   return (
     <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line bg-ink-2/50 px-4 py-5 lg:flex">
-      <Link href="/" className="px-2" aria-label="PADHLE BHAI home">
+      <Link href="/" className="px-2" aria-label="PADHLE MITTAR home">
         <Logo />
       </Link>
 

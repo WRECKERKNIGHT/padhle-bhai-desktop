@@ -213,11 +213,11 @@ export function MockRunner() {
 
   async function shareResult() {
     if (!result) return;
-    const text = `PADHLE BHAI mock: ${result.score}/${result.maxScore} (${percent(result.correct, result.attempted)}% accuracy). ${result.correct} correct, ${result.wrong} wrong, ${result.skipped} skipped.`;
+    const text = `PADHLE MITTAR mock: ${result.score}/${result.maxScore} (${percent(result.correct, result.attempted)}% accuracy). ${result.correct} correct, ${result.wrong} wrong, ${result.skipped} skipped.`;
     const url = `${window.location.origin}/app/test/mock`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: "PADHLE BHAI mock result", text, url });
+        await navigator.share({ title: "PADHLE MITTAR mock result", text, url });
         return;
       } catch {}
     }

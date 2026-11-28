@@ -132,7 +132,7 @@ export function AuthScreen({ mode }: { mode: Mode }) {
           <div className="pointer-events-none absolute inset-0 grid-lines opacity-60" />
           <div className="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-lime/10 blur-[100px]" />
           <div className="relative">
-            <Link href="/" aria-label="PADHLE BHAI home">
+            <Link href="/" aria-label="PADHLE MITTAR home">
               <Logo />
             </Link>
           </div>
@@ -172,12 +172,12 @@ export function AuthScreen({ mode }: { mode: Mode }) {
               ))}
             </ul>
           </div>
-          <p className="relative text-[10px] text-paper/25">PADHLE BHAI / independent exam-prep desk</p>
+          <p className="relative text-[10px] text-paper/25">PADHLE MITTAR / independent exam-prep desk</p>
         </section>
 
         <section className="flex flex-col px-5 py-6 sm:px-10 lg:px-16 lg:py-10">
           <div className="flex items-center justify-between gap-3">
-            <Link href="/" className="lg:hidden" aria-label="PADHLE BHAI home">
+            <Link href="/" className="lg:hidden" aria-label="PADHLE MITTAR home">
               <Logo />
             </Link>
             <Link

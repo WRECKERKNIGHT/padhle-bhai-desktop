@@ -1,6 +1,6 @@
-# PADHLE BHAI — Product & Brand Blueprint
+# PADHLE MITTAR — Product & Brand Blueprint
 
-Working name: **PADHLE BHAI**
+Working name: **PADHLE MITTAR**
 Slogan: **EXAM TO TUJHE HI DENE H BHAI!!!**
 Vibe: premium but unserious — a study app a 17–18-year-old would actually keep on their home screen.
 Rule: dual-tone UI, 3 colors max, 2D sticker/doodle art, no AI-slop, no copyright cloning.
@@ -25,7 +25,7 @@ Rule: dual-tone UI, 3 colors max, 2D sticker/doodle art, no AI-slop, no copyrigh
 ## 2. Brand
 
 ### 2.1 Name & voice
-- **PADHLE BHAI** — Hinglish, affectionate, slightly self-roasting.
+- **PADHLE MITTAR** — Hinglish, affectionate, slightly self-roasting.
 - Voice: older sibling who topped the exam but still memes. Short lines. No corporate speak.
 - Microcopy examples:
   - Empty state: "Kuch nahi padha aaj? Chalo 3 sawaal. Bas."
@@ -245,7 +245,7 @@ Each question/note carries: source, year, exam, license, author, reviewer, revie
 - DPDP Act 2023: parental consent for under-18, data minimization, deletion, grievance officer.
 - No behavioral ads to minors; contextual ads or ad-free paid tier.
 - Terms, privacy, refund, community guidelines, DMCA/takedown, moderation.
-- Trademark search for "PADHLE BHAI" before launch.
+- Trademark search for "PADHLE MITTAR" before launch.
 - Content license audit; attribution page.
 - Security: RLS, rate limits, audit logs, secrets in env only.
 

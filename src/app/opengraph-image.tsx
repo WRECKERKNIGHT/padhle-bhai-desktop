@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "PADHLE BHAI — exam prep that actually sticks";
+export const alt = "PADHLE MITTAR — exam prep that actually sticks";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -37,7 +37,7 @@ export default function Image() {
           >
             PB
           </div>
-          <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: 4 }}>PADHLE BHAI</div>
+          <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: 4 }}>PADHLE MITTAR</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>

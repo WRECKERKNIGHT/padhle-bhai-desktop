@@ -19,10 +19,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!exam) return { title: "Exam not found" };
   return {
     title: exam.name,
-    description: `${exam.name} prep on PADHLE BHAI: daily missions, a mistake bank, ${exam.subjects.join(", ")} drills and a countdown to ${new Date(exam.date).getFullYear()}.`,
+    description: `${exam.name} prep on PADHLE MITTAR: daily missions, a mistake bank, ${exam.subjects.join(", ")} drills and a countdown to ${new Date(exam.date).getFullYear()}.`,
     alternates: { canonical: `/exams/${exam.slug}` },
     openGraph: {
-      title: `${exam.name} · PADHLE BHAI`,
+      title: `${exam.name} · PADHLE MITTAR`,
       description: exam.blurb,
       url: `/exams/${exam.slug}`,
     },
@@ -75,7 +75,7 @@ export default async function ExamPage({ params }: Params) {
     name: `${exam.name} preparation`,
     description: exam.blurb,
     about: { "@type": "Thing", name: exam.name },
-    isPartOf: { "@type": "WebSite", name: "PADHLE BHAI" },
+    isPartOf: { "@type": "WebSite", name: "PADHLE MITTAR" },
   };
 
   return (
@@ -371,7 +371,7 @@ export default async function ExamPage({ params }: Params) {
               },
               {
                 q: "Is this official?",
-                a: `No. PADHLE BHAI is independent and not affiliated with ${exam.name} or its conducting body. Exam names describe what you're preparing for.`,
+                a: `No. PADHLE MITTAR is independent and not affiliated with ${exam.name} or its conducting body. Exam names describe what you're preparing for.`,
               },
             ].map((item) => (
               <details key={item.q} className="group py-4">

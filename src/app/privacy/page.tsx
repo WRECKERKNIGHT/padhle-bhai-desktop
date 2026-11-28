@@ -3,7 +3,7 @@ import { LegalShell } from "@/components/legal/legal-shell";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "How PADHLE BHAI handles student data: local-first, minimal, and no behavioural ads.",
+  description: "How PADHLE MITTAR handles student data: local-first, minimal, and no behavioural ads.",
   alternates: { canonical: "/privacy" },
   robots: { index: true, follow: true },
 };
@@ -12,7 +12,7 @@ export default function PrivacyPage() {
   return (
     <LegalShell title="Privacy" updated="27 November 2026">
       <p>
-        PADHLE BHAI is a study tool for students. This policy explains what we collect, why, and what you can
+        PADHLE MITTAR is a study tool for students. This policy explains what we collect, why, and what you can
         do about it. It is written to be read, not to be survived.
       </p>
 
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
 
       <h2>Children and consent</h2>
       <p>
-        Many of our users are under 18. If you are under 18, please use PADHLE BHAI with the knowledge of a
+        Many of our users are under 18. If you are under 18, please use PADHLE MITTAR with the knowledge of a
         parent or guardian. When accounts and cloud sync launch, we will require verifiable parental consent
         for users under 18 in line with India's Digital Personal Data Protection Act, 2023, and we will not
         knowingly collect personal data from a child without it.

@@ -200,7 +200,7 @@ function OnboardingForm() {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="container-bhai flex h-16 items-center justify-between">
-        <Link href="/" aria-label="PADHLE BHAI home">
+        <Link href="/" aria-label="PADHLE MITTAR home">
           <Logo />
         </Link>
         {profile ? (
