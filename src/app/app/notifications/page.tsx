@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BellRing, Check, Send, Smartphone, Sparkles } from "lucide-react";
 import { PermissionDialog } from "@/components/mobile/permission-dialog";
-import { isNativeApp } from "@/lib/native/platform";
+import { nativePlatform } from "@/lib/native/platform";
 import { useMounted } from "@/lib/use-mounted";
 import {
+  ensureDesktopReminders,
   funNotifications,
   getNotificationPermission,
   requestNotificationPermission,
@@ -18,7 +19,9 @@ import { cn } from "@/lib/utils";
 
 export default function NotificationsPage() {
   const mounted = useMounted();
-  const native = mounted && isNativeApp();
+  const platform = mounted ? nativePlatform() : "web";
+  const native = platform !== "web";
+  const deviceLabel = platform === "desktop" ? "Mac app" : platform === "android" ? "Android app" : "Native app";
   const [permission, setPermission] = useState<NotificationPermission>("unsupported");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -26,6 +29,7 @@ export default function NotificationsPage() {
 
   useEffect(() => {
     void getNotificationPermission().then(setPermission);
+    ensureDesktopReminders();
   }, []);
 
   async function enable() {
@@ -38,7 +42,7 @@ export default function NotificationsPage() {
       const scheduled = await scheduleFunNotifications();
       setMessage(scheduled ? "Daily notifications scheduled. Pet is on duty." : "Permission granted, scheduling failed. Try once more.");
     } else {
-      setMessage("Permission denied. Android settings me jaakar notifications allow kar do.");
+      setMessage("Permission denied. App settings me jaakar notifications allow kar do.");
     }
     setBusy(false);
   }
@@ -54,7 +58,7 @@ export default function NotificationsPage() {
     <div className="mx-auto max-w-4xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="mono-label text-lime">Phone desk</p>
+          <p className="mono-label text-lime">{native ? deviceLabel : "Native desk"}</p>
           <h1 className="display mt-2 text-4xl sm:text-5xl">Notifications with thoda attitude.</h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/50">
             Daily reminders, pet digs aur screen-time warnings. Sab local notifications hain — koi push server, spam ya
@@ -69,7 +73,9 @@ export default function NotificationsPage() {
           <div>
             <p className="text-sm font-semibold">Notification access</p>
             <p className="mt-1 text-xs leading-relaxed text-paper/45">
-              {native ? "Android app me local notifications available hain." : "Ye feature Android APK me kaam karta hai."}
+              {native
+                ? `${deviceLabel} me local notifications available hain.`
+                : "Ye feature desktop aur Android apps me kaam karta hai."}
             </p>
           </div>
           <span
@@ -139,11 +145,11 @@ export default function NotificationsPage() {
       <PermissionDialog
         open={dialogOpen}
         title="Allow study notifications?"
-        body="Android notification permission ke bina pet chup reh jayega. Ye sirf local reminders ke liye hai."
+        body="Notification permission ke bina pet chup reh jayega. Ye sirf local reminders ke liye hai."
         bullets={[
-          "Daily 4 study reminders scheduled honge.",
+          "Daily study reminders chalenge.",
           "Screen time zyada hone par pet ek dig bolega.",
-          "Android 12+ par exact time ke liye Alarms & reminders prompt bhi aa sakta hai.",
+          "Desktop menu se bhi test reminder bhej sakte ho.",
           "Koi push server ya background tracking nahi hai.",
         ]}
         confirmLabel="Allow notifications"

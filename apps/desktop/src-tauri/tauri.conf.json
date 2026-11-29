@@ -13,6 +13,7 @@
     "windows": [
       {
         "label": "main",
+        "url": "https://padhle-bhai-three.vercel.app/start",
         "title": "Padhle Mittar Desk",
         "width": 1180,
         "height": 760,
@@ -25,7 +26,8 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' asset: http://asset.localhost data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost https://*.supabase.co wss://*.supabase.co"
+      "withGlobalTauri": true,
+      "csp": "default-src 'self' https://padhle-bhai-three.vercel.app; img-src 'self' asset: http://asset.localhost blob: data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' blob: https://padhle-bhai-three.vercel.app; worker-src 'self' blob:; connect-src 'self' ipc: http://ipc.localhost https://padhle-bhai-three.vercel.app https://*.supabase.co wss://*.supabase.co https://openrouter.ai https://www.googleapis.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://meet.jit.si; media-src 'self' blob: https:"
     }
   },
   "bundle": {

@@ -53,7 +53,7 @@ export const installVersions: InstallVersion[] = [
     version: "2.0.0",
     href: apkDownloadUrl,
     filename: "padhle-bhai-v2.0.0-native-debug.apk",
-    note: "33 MB · debug-signed",
+    note: "Native shell · debug-signed",
     detail: "Use this on Android 7.0+ phones and tablets. This is the v2.0.0 native APK, debug-signed; allow unknown apps for your file manager when installing.",
   },
   {
