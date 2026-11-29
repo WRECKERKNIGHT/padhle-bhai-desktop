@@ -5,35 +5,101 @@ import { useSession } from "@/components/auth/session-provider";
 import { useStore } from "@/lib/store";
 import { pushProgress, reconcileProgress, snapshotFromStore } from "@/lib/sync";
 
-type Status = "idle" | "saving" | "saved" | "error";
-
 type CloudSyncValue = {
   ready: boolean;
-  status: Status;
-  message: string | null;
-  syncNow: () => Promise<void>;
 };
 
-const CloudSyncContext = createContext<CloudSyncValue>({
-  ready: true,
-  status: "idle",
-  message: null,
-  syncNow: async () => undefined,
-});
+const CloudSyncContext = createContext<CloudSyncValue>({ ready: true });
 
 const localUpdatedAtKey = "padhle:local-updated-at";
+const retryBaseDelay = 1500;
+const retryMaxDelay = 30000;
 
 export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
   const { ready: sessionReady, session, supabase } = useSession();
   const userId = session?.user.id ?? null;
   const [reconciledUser, setReconciledUser] = useState<string | null>(null);
-  const [status, setStatus] = useState<Status>("idle");
-  const [message, setMessage] = useState<string | null>(null);
   const reconciled = useRef<string | null>(null);
+  const canAutoSave = useRef(false);
   const suppressing = useRef(false);
-  const timer = useRef<number | null>(null);
-  const lastSynced = useRef<string>("");
+  const saveTimer = useRef<number | null>(null);
+  const retryTimer = useRef<number | null>(null);
+  const retryAttempts = useRef(0);
+  const retryAction = useRef<(() => Promise<void>) | null>(null);
+  const lastSynced = useRef("");
+  const saveNowRef = useRef<(id: string, force?: boolean) => Promise<void>>(async () => undefined);
+  const reconcileRef = useRef<(id: string) => Promise<void>>(async () => undefined);
   const ready = !sessionReady || !userId || !supabase || reconciledUser === userId;
+
+  const clearRetry = useCallback(() => {
+    if (retryTimer.current !== null) window.clearTimeout(retryTimer.current);
+    retryTimer.current = null;
+    retryAction.current = null;
+    retryAttempts.current = 0;
+  }, []);
+
+  const scheduleRetry = useCallback((action: () => Promise<void>) => {
+    if (retryTimer.current !== null) window.clearTimeout(retryTimer.current);
+    retryAction.current = action;
+    const delay = Math.min(retryMaxDelay, retryBaseDelay * 2 ** retryAttempts.current);
+    retryAttempts.current += 1;
+    retryTimer.current = window.setTimeout(() => {
+      retryTimer.current = null;
+      const next = retryAction.current;
+      retryAction.current = null;
+      if (next) void next();
+    }, delay);
+  }, []);
+
+  const saveNow = useCallback(
+    async (id: string, force = false) => {
+      if (reconciled.current !== id || !canAutoSave.current) return;
+      const serialized = JSON.stringify(snapshotFromStore());
+      if (!force && serialized === lastSynced.current) return;
+
+      suppressing.current = true;
+      try {
+        await pushProgress(id);
+        lastSynced.current = serialized;
+        window.localStorage.setItem(localUpdatedAtKey, String(Date.now()));
+        clearRetry();
+      } catch {
+        if (reconciled.current === id) scheduleRetry(() => saveNowRef.current(id, true));
+      } finally {
+        suppressing.current = false;
+      }
+    },
+    [clearRetry, scheduleRetry],
+  );
+
+  const reconcile = useCallback(
+    async (id: string) => {
+      if (reconciled.current !== id) return;
+
+      suppressing.current = true;
+      try {
+        const stored = Number(window.localStorage.getItem(localUpdatedAtKey) ?? 0);
+        const localUpdatedAt = Number.isFinite(stored) ? stored : 0;
+        await reconcileProgress(id, localUpdatedAt);
+        lastSynced.current = JSON.stringify(snapshotFromStore());
+        canAutoSave.current = true;
+        clearRetry();
+        setReconciledUser(id);
+      } catch {
+        canAutoSave.current = false;
+        setReconciledUser(id);
+        if (reconciled.current === id) scheduleRetry(() => reconcileRef.current(id));
+      } finally {
+        suppressing.current = false;
+      }
+    },
+    [clearRetry, scheduleRetry],
+  );
+
+  useEffect(() => {
+    saveNowRef.current = saveNow;
+    reconcileRef.current = reconcile;
+  }, [saveNow, reconcile]);
 
   useEffect(() => {
     const unsubscribe = useStore.subscribe(() => {
@@ -43,88 +109,48 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     return unsubscribe;
   }, []);
 
-  const saveNow = useCallback(async (id: string, force = false) => {
-    const serialized = JSON.stringify(snapshotFromStore());
-    if (!force && serialized === lastSynced.current) {
-      setStatus("saved");
+  useEffect(() => {
+    if (!sessionReady || !userId || !supabase) {
+      if (!userId) {
+        reconciled.current = null;
+        canAutoSave.current = false;
+        clearRetry();
+      }
       return;
     }
-
-    suppressing.current = true;
-    setStatus("saving");
-    try {
-      await pushProgress(id);
-      lastSynced.current = serialized;
-      window.localStorage.setItem(localUpdatedAtKey, String(Date.now()));
-      setMessage(null);
-      setStatus("saved");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Auto-save could not finish. Local save is still here.");
-      setStatus("error");
-    } finally {
-      suppressing.current = false;
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!sessionReady || !userId || !supabase) return;
     if (reconciled.current === userId) return;
+
     reconciled.current = userId;
-    suppressing.current = true;
-    let cancelled = false;
-
-    void (async () => {
-      setStatus("saving");
-      try {
-        const stored = Number(window.localStorage.getItem(localUpdatedAtKey) ?? 0);
-        const localUpdatedAt = Number.isFinite(stored) ? stored : 0;
-        const result = await reconcileProgress(userId, localUpdatedAt);
-        lastSynced.current = JSON.stringify(snapshotFromStore());
-        setMessage(
-          result === "pushed-local"
-            ? "This device's save went to your account."
-            : "Your account's save was restored here.",
-        );
-      } catch (error) {
-        setMessage(error instanceof Error ? error.message : "Auto-sync could not finish. Local save is still here.");
-        setStatus("error");
-      } finally {
-        suppressing.current = false;
-        if (!cancelled) {
-          setStatus((current) => (current === "error" ? "error" : "saved"));
-          setReconciledUser(userId);
-        }
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [sessionReady, userId, supabase]);
+    canAutoSave.current = false;
+    clearRetry();
+    void reconcile(userId);
+  }, [sessionReady, userId, supabase, reconcile, clearRetry]);
 
   useEffect(() => {
     if (!ready || !userId || !supabase) return;
 
     const unsubscribe = useStore.subscribe(() => {
-      if (suppressing.current || reconciled.current !== userId) return;
-      if (timer.current) window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => {
+      if (suppressing.current || !canAutoSave.current || reconciled.current !== userId) return;
+      if (saveTimer.current !== null) window.clearTimeout(saveTimer.current);
+      saveTimer.current = window.setTimeout(() => {
         void saveNow(userId);
-      }, 1200);
+      }, 800);
     });
 
     return () => {
       unsubscribe();
-      if (timer.current) window.clearTimeout(timer.current);
+      if (saveTimer.current !== null) window.clearTimeout(saveTimer.current);
     };
   }, [ready, userId, supabase, saveNow]);
 
-  const syncNow = useCallback(async () => {
-    if (!userId) return;
-    await saveNow(userId, true);
-  }, [userId, saveNow]);
+  useEffect(() => {
+    return () => {
+      if (saveTimer.current !== null) window.clearTimeout(saveTimer.current);
+      if (retryTimer.current !== null) window.clearTimeout(retryTimer.current);
+    };
+  }, []);
 
-  const value = useMemo(() => ({ ready, status, message, syncNow }), [ready, status, message, syncNow]);
+  const value = useMemo(() => ({ ready }), [ready]);
 
   return <CloudSyncContext.Provider value={value}>{children}</CloudSyncContext.Provider>;
 }

@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowRight, Cloud, Download, LogOut, Mail, RefreshCw, RotateCcw, ShieldCheck, Upload } from "lucide-react";
+import { AlertTriangle, ArrowRight, Cloud, Download, LogOut, Mail, RotateCcw, Upload } from "lucide-react";
 import { GoogleAuthButton } from "@/components/auth/google-button";
-import { useCloudSync } from "@/components/auth/cloud-sync-provider";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { exportProgressBackup, importProgressBackup } from "@/lib/backup";
 import { useStore } from "@/lib/store";
@@ -30,7 +29,6 @@ export default function AccountPage() {
   const [error, setError] = useState<string | null>(null);
 
   const supabase = getSupabase();
-  const { status: syncStatus, message: syncMessage, syncNow } = useCloudSync();
 
   useEffect(() => {
     if (!supabase) return;
@@ -84,7 +82,7 @@ export default function AccountPage() {
         setError(verifyError.message);
         return;
       }
-      setMessage("Signed in. Your save will restore or upload automatically.");
+      setMessage("Signed in. Your progress will keep itself up to date.");
       setToken("");
     } catch (verifyFailure) {
       setError(verifyFailure instanceof Error ? verifyFailure.message : "Could not verify the code.");
@@ -130,9 +128,6 @@ export default function AccountPage() {
     }
   }
 
-  const visibleError = error ?? (syncStatus === "error" ? syncMessage : null);
-  const visibleMessage = syncStatus === "error" ? null : syncMessage ?? message;
-
   return (
     <div className="mx-auto max-w-3xl">
       <p className="mono-label text-lime">Account</p>
@@ -140,8 +135,8 @@ export default function AccountPage() {
         Your progress. <span className="serif italic text-paper/50">Wherever you are.</span>
       </h1>
       <p className="mt-3 max-w-xl text-sm leading-relaxed text-paper/50">
-        Local-first stays the default until you sign in. Google and email both work, and your save restores
-        and updates automatically while signed in. No phone number, no ads, no public profile.
+        Sign in once and your progress keeps itself up to date everywhere. Google and email both work. No
+        sync buttons, no phone number, no ads, no public profile.
       </p>
 
       <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -165,65 +160,29 @@ export default function AccountPage() {
               <Cloud className="h-4 w-4" />
             </span>
             <div>
-              <h2 className="text-sm font-semibold">Cloud sync is not configured</h2>
+              <h2 className="text-sm font-semibold">Offline mode</h2>
               <p className="mt-1 text-xs leading-relaxed text-paper/45">
-                The app is running in local-only mode. Everything works; the save lives in this browser.
+                Everything works normally. Your progress stays on this device until sign-in becomes available.
               </p>
             </div>
-          </div>
-
-          <div className="mt-5 rounded-2xl border border-line bg-ink p-4">
-            <p className="mono-label text-paper/30">To turn it on</p>
-            <ol className="mt-3 space-y-2 text-xs leading-relaxed text-paper/50">
-              <li>1. Create a Supabase project and run `supabase/schema.sql`.</li>
-              <li>2. Copy `.env.example` to `.env.local` and fill the URL + anon key.</li>
-              <li>3. Set `NEXT_PUBLIC_ENABLE_CLOUD_SYNC=1` and restart the dev server.</li>
-              <li>4. Enable email auth in Supabase Authentication → Providers.</li>
-            </ol>
-          </div>
-
-          <div className="mt-4 flex items-start gap-2 rounded-2xl border border-line px-4 py-3 text-[11px] text-paper/35">
-            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-lime/70" />
-            RLS is on: a user can only read and write their own row.
           </div>
         </section>
       ) : sessionEmail ? (
         <section className="mt-6 ink-card p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Cloud className="h-4 w-4 text-lime" />
-              <p className="text-sm font-semibold">{sessionEmail}</p>
-            </div>
-            <span className="rounded-full border border-lime/30 bg-lime/10 px-3 py-1 text-[10px] font-semibold text-lime">
-              connected
-            </span>
+          <div className="flex items-center gap-2">
+            <Cloud className="h-4 w-4 text-lime" />
+            <p className="truncate text-sm font-semibold">{sessionEmail}</p>
           </div>
 
           <p className="mt-3 text-xs leading-relaxed text-paper/45">
-            Signed in. The newer of this device's save and your account's save is chosen when you sign in.
-            Every change after that saves automatically. Guest mode stays local.
+            Your progress saves in the background. Nothing to manage here.
           </p>
-
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            <Button
-              onClick={() => void syncNow()}
-              disabled={busy !== "idle" || syncStatus === "saving"}
-              variant="outline"
-              size="sm"
-            >
-              <RefreshCw className={syncStatus === "saving" ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
-              {syncStatus === "saving" ? "Saving..." : "Sync now"}
-            </Button>
-            <span className="rounded-full border border-lime/30 bg-lime/10 px-3 py-1 text-[10px] font-semibold text-lime">
-              {syncStatus === "error" ? "Retry" : syncStatus === "saving" ? "Saving" : "Auto-save on"}
-            </span>
-          </div>
 
           <button
             type="button"
             onClick={signOut}
             disabled={busy !== "idle"}
-            className="mt-4 inline-flex items-center gap-1.5 text-xs text-paper/40 transition hover:text-paper"
+            className="mt-5 inline-flex items-center gap-1.5 text-xs text-paper/40 transition hover:text-paper"
           >
             <LogOut className="h-3.5 w-3.5" />
             Sign out
@@ -233,10 +192,10 @@ export default function AccountPage() {
         <section className="mt-6 ink-card p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <Cloud className="h-4 w-4 text-lime" />
-            <h2 className="text-sm font-semibold">Sign in to sync</h2>
+            <h2 className="text-sm font-semibold">Keep your progress everywhere</h2>
           </div>
           <p className="mt-1.5 text-xs leading-relaxed text-paper/45">
-            Google or email. No phone number, no public profile, no ads.
+            Google or email. Once you sign in, everything saves in the background.
           </p>
           <div className="mt-4">
             <GoogleAuthButton redirectPath="/app/account" onError={setError} />
@@ -298,13 +257,13 @@ export default function AccountPage() {
         </section>
       )}
 
-      {visibleMessage ? (
-        <p className="mt-4 rounded-2xl border border-lime/30 bg-lime/10 px-4 py-3 text-xs text-lime">{visibleMessage}</p>
+      {message ? (
+        <p className="mt-4 rounded-2xl border border-lime/30 bg-lime/10 px-4 py-3 text-xs text-lime">{message}</p>
       ) : null}
-      {visibleError ? (
+      {error ? (
         <p className="mt-4 flex items-start gap-2 rounded-2xl border border-paper/20 bg-paper/5 px-4 py-3 text-xs text-paper/60">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          {visibleError}
+          {error}
         </p>
       ) : null}
 

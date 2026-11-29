@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Flame, Gem, Zap } from "lucide-react";
-import { CloudSyncStatus } from "@/components/app/cloud-sync-status";
 import { MobileDrawer } from "@/components/app/mobile-drawer";
 import { Logo } from "@/components/brand/logo";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
@@ -38,7 +37,6 @@ export function Topbar() {
         </div>
 
         <div className="flex items-center gap-2">
-          <CloudSyncStatus />
           <span className="flex h-8 items-center gap-1.5 rounded-full border border-line bg-ink-2 px-3 text-xs font-medium text-paper/70">
             <Flame className="h-3.5 w-3.5 text-lime" />
             {mounted ? streak : 0}

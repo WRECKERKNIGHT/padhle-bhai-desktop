@@ -155,14 +155,14 @@ export function AuthScreen({ mode }: { mode: Mode }) {
             </h1>
             <p className="mt-5 max-w-md text-[15px] leading-relaxed text-paper/50">
               {isSignup
-                ? "Ek account banao so progress, mistakes aur notes samne wale device par bhi milein. Ya guest ban ke sirf is device par chalao."
-                : "Tumhara progress, mistakes, notes aur pet — sab wahi milega. Sign in sirf sync, 1v1 aur doubt history ke liye hai."}
+                  ? "Account banao to progress, mistakes aur notes har device par apne aap milein. Pehle try bhi kar sakte ho."
+                  : "Tumhara progress, mistakes, notes aur pet — sab wahi milega. Sign in karte hi sab background mein save hota hai."}
             </p>
             <ul className="mt-7 space-y-2.5">
               {[
                 "Email-only, no password to forget",
                 "6-digit code in-app; magic link optional",
-                "Local-first: guest mode bhi chalta hai",
+                "Pehle try karo, account baad mein",
                 "No phone number, no public profile",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2 text-xs text-paper/50">
@@ -231,7 +231,7 @@ export function AuthScreen({ mode }: { mode: Mode }) {
                   <div className="mt-6 rounded-3xl border border-line bg-ink-2 p-4">
                     <p className="text-sm font-semibold">This device already has progress.</p>
                     <p className="mt-1 text-xs text-paper/45">
-                      {profile.name} · {profile.klass}. Sign in only if you want cloud sync.
+                      {profile.name} · {profile.klass}. Sign in karo to yahi progress har device par apne aap milega.
                     </p>
                     <Button onClick={continueOnDevice} variant="outline" size="sm" className="mt-3">
                       Continue on this device <ArrowRight className="h-3.5 w-3.5" />
@@ -317,11 +317,11 @@ export function AuthScreen({ mode }: { mode: Mode }) {
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-paper/55 transition hover:text-lime"
                   >
                     <Sparkles className="h-3.5 w-3.5" />
-                    Continue as guest (local-only)
+                    Continue without an account
                     <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                   <p className="mt-2 text-[10px] leading-relaxed text-paper/25">
-                    Guest progress is device-only. You can link an account later from Account &amp; sync.
+                    Try karke dekho. Account banate hi tumhara progress apne aap transfer ho jayega.
                   </p>
                 </div>
               </>
@@ -355,7 +355,7 @@ export function AuthScreen({ mode }: { mode: Mode }) {
           <p className="text-center text-[10px] text-paper/20 lg:text-left">
             Try first without an account.{" "}
             <button type="button" onClick={continueAsGuest} className="text-paper/40 hover:text-lime">
-              Start in guest mode
+              Start without an account
             </button>
           </p>
         </section>
