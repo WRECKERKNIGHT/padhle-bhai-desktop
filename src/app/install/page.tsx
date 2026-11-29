@@ -156,7 +156,7 @@ export default function InstallPage() {
               <h2 className="text-sm font-semibold">Sign in once, save everywhere</h2>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-paper/45">
-              Use Google or email in the web desk, or email OTP in the Android and macOS apps. Your profile
+              Use Google or email in the web and desktop desks, or email OTP in the Android app. Your profile
               and progress restore on sign-in and save automatically after that. Guest mode stays on this device.
             </p>
           </div>
