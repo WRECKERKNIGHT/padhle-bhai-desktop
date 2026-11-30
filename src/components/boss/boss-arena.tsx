@@ -82,6 +82,8 @@ export function BossArena() {
   const bossResults = useStore((state) => state.bossResults);
   const recordBoss = useStore((state) => state.recordBoss);
   const recordAnswer = useStore((state) => state.recordAnswer);
+  const rewindTokens = useStore((state) => state.rewindTokens);
+  const consumeRewind = useStore((state) => state.consumeRewind);
 
   const exam = profile?.exam ?? "jee-main";
   const subjects = syllabusSubjects(exam);
@@ -102,6 +104,7 @@ export function BossArena() {
   const [result, setResult] = useState<BossResult | null>(null);
   const stats = useRef({ correct: 0, wrong: 0, answered: 0, bossHp: 100, lives: 3 });
   const finished = useRef(false);
+  const questionStartedAt = useRef(0);
 
   const chapters = useMemo(() => chaptersFor(exam, subject), [exam, subject]);
   const tierConfig = tiers.find((item) => item.id === tier) ?? tiers[1];
@@ -180,6 +183,7 @@ export function BossArena() {
     setCorrectCount(0);
     setWrongAnswers([]);
     setResult(null);
+    questionStartedAt.current = Date.now();
     setPhase("active");
   }
 
@@ -187,6 +191,7 @@ export function BossArena() {
     const question = session[index];
     if (!question || selected === null || submitted) return;
     const correct = selected === question.answer;
+    const durationSec = Math.max(1, Math.round((Date.now() - questionStartedAt.current) / 1000));
     const damage = Math.ceil(100 / Math.max(session.length, 1));
     const nextHp = correct ? Math.max(0, stats.current.bossHp - damage) : stats.current.bossHp;
     const nextLives = correct ? stats.current.lives : Math.max(0, stats.current.lives - 1);
@@ -208,7 +213,8 @@ export function BossArena() {
       subject: question.subject,
       topic: question.topic,
       difficulty: question.difficulty,
-      mode: "practice",
+      durationSec,
+        mode: "battle",
     });
     setSubmitted(true);
   }
@@ -222,6 +228,7 @@ export function BossArena() {
     setIndex((current) => current + 1);
     setSelected(null);
     setSubmitted(false);
+    questionStartedAt.current = Date.now();
   }
 
   if (!mounted) {
@@ -406,6 +413,17 @@ export function BossArena() {
             <Button onClick={() => setPhase("setup")} size="md">
               <RotateCcw className="h-4 w-4" /> Fight again
             </Button>
+            {rewindTokens > 0 ? (
+              <Button
+                onClick={() => {
+                  if (consumeRewind()) begin();
+                }}
+                variant="outline"
+                size="md"
+              >
+                <RotateCcw className="h-4 w-4" /> Boss Rewind ({rewindTokens})
+              </Button>
+            ) : null}
             <ButtonLink href={`/app/practice?subject=${encodeURIComponent(result.subject)}&chapter=${encodeURIComponent(result.chapter)}`} variant="outline" size="md">
               Practice this chapter <ArrowRight className="h-4 w-4" />
             </ButtonLink>

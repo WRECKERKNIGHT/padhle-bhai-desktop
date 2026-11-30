@@ -72,7 +72,7 @@ export const navGroups: NavGroup[] = [
     label: "You",
     items: [
       { href: "/app/profile", label: "My Profile", icon: UserRound },
-      { href: "/app/shop", label: "Credits Shop", icon: Gem },
+      { href: "/app/shop", label: "Credit Lab", icon: Gem },
       { href: "/app/friends", label: "Friends", icon: UserPlus },
     ],
   },

@@ -112,6 +112,7 @@ export function buildSession(input: {
   difficulty?: Difficulty | "All";
   pyqOnly?: boolean;
   targetPercentile?: string;
+  spotlightTopic?: string;
 }) {
   const count = input.count ?? 6;
   const mistakes = input.mistakes ?? [];
@@ -138,7 +139,12 @@ export function buildSession(input: {
           input.chapter!.toLowerCase().includes(question.topic.toLowerCase()),
       )
     : bySubject;
-  const pool = chapterPool.length > 0 ? chapterPool : bySubject;
+  const basePool = chapterPool.length > 0 ? chapterPool : bySubject;
+  const spotlightTopic = input.spotlightTopic?.toLowerCase().trim();
+  const spotlitPool = spotlightTopic
+    ? basePool.filter((question) => question.topic.toLowerCase().includes(spotlightTopic))
+    : [];
+  const pool = spotlitPool.length > 0 ? spotlitPool : basePool;
 
   if (input.mode === "mistakes") {
     const mistakePool = pool.filter((question) => mistakes.includes(question.id));

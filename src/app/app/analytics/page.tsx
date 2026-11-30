@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { ArrowRight, Download, Flame, Target, Zap } from "lucide-react";
+import { ArrowRight, Download, Flame, Gauge, Target, Zap } from "lucide-react";
 import { MockHistory } from "@/components/test/mock-history";
 import { ButtonLink } from "@/components/ui/button";
 import {
@@ -13,6 +13,7 @@ import {
 } from "@/lib/analytics";
 import { exportProgressBackup } from "@/lib/backup";
 import { publishedQuestionById as questionById } from "@/lib/question-bank";
+import { ratingPerDifficulty, ratingStats } from "@/lib/rating";
 import { useStore } from "@/lib/store";
 import { useMounted } from "@/lib/use-mounted";
 import { formatNumber, percent } from "@/lib/utils";
@@ -20,6 +21,7 @@ import { formatNumber, percent } from "@/lib/utils";
 export default function AnalyticsPage() {
   const mounted = useMounted();
   const xp = useStore((state) => state.xp);
+  const rating = useStore((state) => state.rating);
   const bestStreak = useStore((state) => state.bestStreak);
   const answered = useStore((state) => state.answered);
   const correct = useStore((state) => state.correct);
@@ -55,6 +57,8 @@ export default function AnalyticsPage() {
   const weak = weakTopics(answerLog);
   const weakest = weak[0];
   const weekAccuracy = recentAccuracy(answerLog, 7);
+  const ratingForm = ratingStats(answerLog);
+  const ratingByDifficulty = ratingPerDifficulty(answerLog);
   const activeDays = studyDays(answerLog, 14).filter(Boolean).length;
   const nextMove = weakest
     ? {
@@ -121,6 +125,38 @@ export default function AnalyticsPage() {
             <ButtonLink href={nextMove.href} size="md" className="shrink-0">
               {nextMove.cta} <ArrowRight className="h-4 w-4" />
             </ButtonLink>
+          </section>
+
+          <section className="ink-card p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-lime/10 text-lime">
+                  <Gauge className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="mono-label text-paper/35">Practice rating</p>
+                  <p className="display mt-1 text-3xl text-lime">{formatNumber(rating)}</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-paper/45">
+                    Earned from difficulty, accuracy, pace, streaks and comeback wins. Never bought, never ranked against others.
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-full border border-lime/30 bg-lime/10 px-3 py-1 text-[10px] font-semibold text-lime">
+                {ratingForm.form} · +{ratingForm.earned} this week
+              </span>
+            </div>
+            <div className="mt-4 grid gap-2 sm:grid-cols-3">
+              {(["easy", "medium", "hard"] as const).map((difficulty) => {
+                const row = ratingByDifficulty[difficulty];
+                return (
+                  <div key={difficulty} className="rounded-2xl border border-line bg-ink px-4 py-3">
+                    <p className="mono-label text-paper/30">{difficulty}</p>
+                    <p className="mt-1 text-lg font-semibold">+{row.earned}</p>
+                    <p className="text-[10px] text-paper/30">{row.count} attempts</p>
+                  </div>
+                );
+              })}
+            </div>
           </section>
 
           <section className="ink-card p-5">

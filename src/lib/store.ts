@@ -4,7 +4,9 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { dateKey } from "./utils";
 import { profileEffects } from "./profile-data";
+import { ratingDeltaForAnswer } from "./rating";
 import { stickerRules, type StickerId } from "./stickers";
+import { upgradeById, type FocusAura, type UpgradeId } from "./upgrades";
 import type {
   AnswerLogEntry,
   AttemptStat,
@@ -46,11 +48,23 @@ type DraftPet = {
   accessory?: PetAccessory;
 };
 
+type Spotlight = {
+  topic: string;
+  uses: number;
+  at: string;
+};
+
 type Store = {
   profile: Profile | null;
   draftPet: DraftPet | null;
   xp: number;
   coins: number;
+  rating: number;
+  ownedUpgrades: UpgradeId[];
+  focusAura: FocusAura;
+  spotlightCharges: number;
+  spotlight: Spotlight | null;
+  rewindTokens: number;
   streak: number;
   bestStreak: number;
   lastActive: string | null;
@@ -88,6 +102,12 @@ type Store = {
   updateProfile: (patch: Partial<Profile>) => void;
   buyEffect: (id: ProfileEffect) => boolean;
   equipEffect: (id: ProfileEffect) => void;
+  buyUpgrade: (id: UpgradeId) => boolean;
+  setFocusAura: (aura: FocusAura) => boolean;
+  setDeskTitle: (title: string) => void;
+  activateSpotlight: (topic: string) => boolean;
+  consumeSpotlight: () => void;
+  consumeRewind: () => boolean;
   recordAnswer: (input: {
     questionId: string;
     correct: boolean;
@@ -95,6 +115,7 @@ type Store = {
     subject?: Subject;
     topic?: string;
     difficulty?: Difficulty;
+    durationSec?: number;
     mode?: AnswerLogEntry["mode"];
   }) => void;
   clearMistake: (questionId: string) => void;
@@ -152,6 +173,12 @@ const initialData = () => ({
   draftPet: null,
   xp: 0,
   coins: 0,
+  rating: 0,
+  ownedUpgrades: [] as UpgradeId[],
+  focusAura: "ink" as FocusAura,
+  spotlightCharges: 0,
+  spotlight: null as Spotlight | null,
+  rewindTokens: 0,
   streak: 0,
   bestStreak: 0,
   lastActive: null,
@@ -257,7 +284,71 @@ export const useStore = create<Store>()(
           return { profile: { ...state.profile, equippedEffect: id } };
         }),
 
-      recordAnswer: ({ questionId, correct, xp, subject, topic, difficulty, mode }) => {
+      buyUpgrade: (id) => {
+        const upgrade = upgradeById(id);
+        if (!upgrade) return false;
+        let bought = false;
+        set((state) => {
+          if (state.ownedUpgrades.includes(id) || state.coins < upgrade.price) return state;
+          bought = true;
+          return {
+            coins: state.coins - upgrade.price,
+            ownedUpgrades: [...state.ownedUpgrades, id],
+            spotlightCharges: id === "spotlight" ? state.spotlightCharges + 3 : state.spotlightCharges,
+            rewindTokens: id === "rewind" ? state.rewindTokens + 1 : state.rewindTokens,
+          };
+        });
+        return bought;
+      },
+
+      setFocusAura: (aura) => {
+        let changed = false;
+        set((state) => {
+          if (aura !== "ink" && !state.ownedUpgrades.includes("focus-aura")) return state;
+          changed = true;
+          return { focusAura: aura };
+        });
+        return changed;
+      },
+
+      setDeskTitle: (title) =>
+        set((state) =>
+          state.profile && state.ownedUpgrades.includes("nameplate")
+            ? { profile: { ...state.profile, deskTitle: title.trim().slice(0, 24) } }
+            : state,
+        ),
+
+      activateSpotlight: (topic) => {
+        let changed = false;
+        set((state) => {
+          if (!state.ownedUpgrades.includes("spotlight") || state.spotlightCharges < 1 || !topic.trim()) return state;
+          changed = true;
+          return {
+            spotlightCharges: state.spotlightCharges - 1,
+            spotlight: { topic: topic.trim().slice(0, 40), uses: 5, at: new Date().toISOString() },
+          };
+        });
+        return changed;
+      },
+
+      consumeSpotlight: () =>
+        set((state) => {
+          if (!state.spotlight) return state;
+          const uses = state.spotlight.uses - 1;
+          return { spotlight: uses > 0 ? { ...state.spotlight, uses } : null };
+        }),
+
+      consumeRewind: () => {
+        let spent = false;
+        set((state) => {
+          if (state.rewindTokens < 1) return state;
+          spent = true;
+          return { rewindTokens: state.rewindTokens - 1 };
+        });
+        return spent;
+      },
+
+      recordAnswer: ({ questionId, correct, xp, subject, topic, difficulty, durationSec, mode }) => {
         const state = get();
         const today = dateKey();
         const earnedXp = correct ? xp : 10;
@@ -270,6 +361,7 @@ export const useStore = create<Store>()(
           correct,
           xp: earnedXp,
           at: new Date().toISOString(),
+          durationSec,
           mode: mode ?? "practice",
         };
         const isNewDay = state.lastActive !== today;
@@ -293,6 +385,16 @@ export const useStore = create<Store>()(
           lastCorrect: false,
           streak: 0,
         };
+        const ratingGain = ratingDeltaForAnswer({
+          difficulty: entry.difficulty,
+          correct,
+          durationSec,
+          mode: entry.mode,
+          wasMistake,
+          questionStreak: correct ? previousAttempt.streak + 1 : 0,
+        });
+        entry.ratingDelta = ratingGain;
+
         const attempts = {
           ...state.attempts,
           [questionId]: {
@@ -315,6 +417,7 @@ export const useStore = create<Store>()(
         set({
           xp: state.xp + earnedXp,
           coins: state.coins + (correct ? 5 : 1),
+          rating: state.rating + ratingGain,
           streak,
           bestStreak: Math.max(state.bestStreak, streak),
           lastActive: today,
@@ -754,20 +857,23 @@ export const useStore = create<Store>()(
       recordFocus: (session) =>
         set((state) => {
           const focusSessions = [session, ...state.focusSessions].slice(0, 100);
+          const cometTrail = session.completed && state.ownedUpgrades.includes("pet-comet");
           const memory: PetMemory = {
             id: `mem-focus-${session.id}`,
             key: `focus-${session.id}`,
             kind: "focus",
-            text: session.completed
-              ? `${session.minutes} min focus: ${session.task}`
-              : `Tried ${session.minutes} min on ${session.task}. Phir se.`,
+            text: cometTrail
+              ? `Comet trail lit after ${session.minutes} min focus: ${session.task}`
+              : session.completed
+                ? `${session.minutes} min focus: ${session.task}`
+                : `Tried ${session.minutes} min on ${session.task}. Phir se.`,
             at: new Date().toISOString(),
           };
           return {
             focusSessions,
             xp: state.xp + (session.completed ? Math.round(session.minutes * 2) : 0),
             coins: state.coins + (session.completed ? Math.max(2, Math.round(session.minutes / 5)) : 0),
-            petBond: Math.min(999, state.petBond + (session.completed ? 2 : 0)),
+            petBond: Math.min(999, state.petBond + (session.completed ? (cometTrail ? 4 : 2) : 0)),
             petMemories: withMemory(state.petMemories, memory),
             stickers: withUnlockedStickers({
               answered: state.answered,
@@ -863,11 +969,17 @@ export const useStore = create<Store>()(
     }),
     {
       name: "padhle-bhai-v1",
-      version: 4,
+      version: 5,
       migrate: (persistedState) => {
         const persisted = (persistedState ?? {}) as Partial<Store>;
         return {
           ...persisted,
+          rating: typeof persisted.rating === "number" ? persisted.rating : 0,
+          ownedUpgrades: Array.isArray(persisted.ownedUpgrades) ? persisted.ownedUpgrades : [],
+          focusAura: persisted.focusAura ?? "ink",
+          spotlightCharges: typeof persisted.spotlightCharges === "number" ? persisted.spotlightCharges : 0,
+          spotlight: persisted.spotlight ?? null,
+          rewindTokens: typeof persisted.rewindTokens === "number" ? persisted.rewindTokens : 0,
           squadMessages: Array.isArray(persisted.squadMessages) ? persisted.squadMessages : [],
         } as Store;
       },

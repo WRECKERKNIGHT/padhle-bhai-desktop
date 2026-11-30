@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { prepareImage } from "@/lib/image";
+import { useStore } from "@/lib/store";
+import { coachPrompts } from "@/lib/upgrades";
 import { cn } from "@/lib/utils";
 
 type DoubtSolution = {
@@ -46,6 +48,7 @@ export function DoubtSolver({ variant = "text" }: { variant?: "text" | "lens" })
   const [reading, setReading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const hasCoachCards = useStore((state) => state.ownedUpgrades.includes("coach-cards"));
 
   const lens = variant === "lens";
 
@@ -208,6 +211,24 @@ export function DoubtSolver({ variant = "text" }: { variant?: "text" | "lens" })
             className="mt-1.5 w-full resize-none rounded-2xl border border-line bg-ink px-4 py-3 text-sm leading-relaxed text-paper outline-none transition placeholder:text-paper/20 focus:border-lime"
           />
         </label>
+
+        {hasCoachCards ? (
+          <div className="mt-3 rounded-2xl border border-lime/25 bg-lime/[0.05] p-3">
+            <p className="mono-label text-lime">Coach cards</p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {coachPrompts.map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  onClick={() => setQuestion(prompt)}
+                  className="rounded-full border border-line bg-ink px-3 py-1.5 text-left text-[10px] text-paper/55 transition hover:border-lime/50 hover:text-lime"
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
 
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           {subjects.map((item) => (

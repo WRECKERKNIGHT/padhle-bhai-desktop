@@ -49,8 +49,24 @@ export default async function ExamPage({ params }: Params) {
     month: "long",
     year: "numeric",
   }).format(new Date(exam.date));
-  const others = exams.filter((item) => item.slug !== exam.slug).slice(0, 3);
+  const others = exams.filter((item) => item.slug !== exam.slug);
   const pattern = examPattern(exam.slug);
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://padhle-bhai-three.vercel.app";
+  const pageUrl = `${siteUrl}/exams/${exam.slug}`;
+  const faqs = [
+    {
+      q: `When is ${exam.name} in 2027?`,
+      a: `The indicative date on this page is ${dateLabel}. Official dates can shift; confirm with the conducting body before you plan travel or leave.`,
+    },
+    {
+      q: `Which subjects does ${exam.name} test?`,
+      a: `${exam.subjects.join(", ")}. The desk weights daily missions using the public syllabus, not a random rotation.`,
+    },
+    {
+      q: "Is this official?",
+      a: `No. PADHLE MITTAR is independent and not affiliated with ${exam.name} or its conducting body. Exam names describe what you're preparing for.`,
+    },
+  ];
   const sectionTotal = Math.max(
     1,
     pattern.sections.reduce((sum, section) => sum + section.questions, 0),
@@ -71,11 +87,33 @@ export default async function ExamPage({ params }: Params) {
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "WebPage",
-    name: `${exam.name} preparation`,
-    description: exam.blurb,
-    about: { "@type": "Thing", name: exam.name },
-    isPartOf: { "@type": "WebSite", name: "PADHLE MITTAR" },
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: `${exam.name} preparation`,
+        description: exam.blurb,
+        about: { "@type": "Thing", name: exam.name },
+        isPartOf: { "@type": "WebSite", name: "PADHLE MITTAR", url: siteUrl },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+          { "@type": "ListItem", position: 2, name: "Exams", item: `${siteUrl}/exams` },
+          { "@type": "ListItem", position: 3, name: exam.name, item: pageUrl },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: faqs.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: { "@type": "Answer", text: item.a },
+        })),
+      },
+    ],
   };
 
   return (
@@ -360,20 +398,7 @@ export default async function ExamPage({ params }: Params) {
           <p className="mono-label text-lime">FAQ</p>
           <h2 className="display mt-2 text-3xl">Before you commit.</h2>
           <div className="mt-5 divide-y divide-line border-y border-line">
-            {[
-              {
-                q: `When is ${exam.name} in 2027?`,
-                a: `The indicative date on this page is ${dateLabel}. Official dates can shift; confirm with the conducting body before you plan travel or leave.`,
-              },
-              {
-                q: `Which subjects does ${exam.name} test?`,
-                a: `${exam.subjects.join(", ")}. The desk weights daily missions using the public syllabus, not a random rotation.`,
-              },
-              {
-                q: "Is this official?",
-                a: `No. PADHLE MITTAR is independent and not affiliated with ${exam.name} or its conducting body. Exam names describe what you're preparing for.`,
-              },
-            ].map((item) => (
+            {faqs.map((item) => (
               <details key={item.q} className="group py-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium [&::-webkit-details-marker]:hidden">
                   {item.q}
@@ -392,7 +417,7 @@ export default async function ExamPage({ params }: Params) {
               All exams <ExternalLink className="h-3 w-3" />
             </Link>
           </div>
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          <div className="mt-5 grid gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {others.map((item) => (
               <Link
                 key={item.slug}

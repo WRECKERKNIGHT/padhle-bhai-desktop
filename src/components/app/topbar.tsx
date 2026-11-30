@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Suspense } from "react";
-import { Flame, Gem, Zap } from "lucide-react";
+import { Flame, Gauge, Gem, Zap } from "lucide-react";
 import { MobileDrawer } from "@/components/app/mobile-drawer";
 import { Logo } from "@/components/brand/logo";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
@@ -16,6 +16,7 @@ export function Topbar() {
   const streak = useStore((state) => state.streak);
   const xp = useStore((state) => state.xp);
   const coins = useStore((state) => state.coins);
+  const rating = useStore((state) => state.rating);
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-ink/85 backdrop-blur-md">
@@ -30,6 +31,7 @@ export function Topbar() {
           <div className="hidden lg:block">
             <p className="text-sm font-medium text-paper/80">
               {mounted && profile ? profile.name.split(" ")[0] : "Bhai"}
+              {mounted && profile?.deskTitle ? <span className="ml-2 text-[10px] text-lime">{profile.deskTitle}</span> : null}
               <span className="text-paper/30"> / </span>
               <span className="text-paper/40">The Desk</span>
             </p>
@@ -45,6 +47,10 @@ export function Topbar() {
             <Zap className="h-3.5 w-3.5 text-lime" />
             {mounted ? formatNumber(xp) : "0"} XP
           </span>
+          <Link href="/app/analytics" className="hidden h-8 items-center gap-1.5 rounded-full border border-lime/25 bg-lime/5 px-3 text-xs font-medium text-lime md:flex">
+            <Gauge className="h-3.5 w-3.5" />
+            {mounted ? formatNumber(rating) : "0"} rating
+          </Link>
           <span className="hidden h-8 items-center gap-1.5 rounded-full border border-line bg-ink-2 px-3 text-xs font-medium text-paper/70 sm:flex">
             <Gem className="h-3.5 w-3.5 text-lime" />
             {mounted ? formatNumber(coins) : "0"}

@@ -103,6 +103,8 @@ export type AnswerLogEntry = {
   correct: boolean;
   xp: number;
   at: string;
+  durationSec?: number;
+  ratingDelta?: number;
   mode: "practice" | "mock" | "pyq" | "mistake" | "battle";
 };
 
@@ -197,6 +199,7 @@ export type Profile = {
   aspirations?: string;
   ownedEffects?: ProfileEffect[];
   equippedEffect?: ProfileEffect | null;
+  deskTitle?: string;
   friendCode?: string;
 };
 

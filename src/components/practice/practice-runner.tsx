@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Clock, RotateCcw, SlidersHorizontal, Sparkles, X, Zap } from "lucide-react";
 import { MemeSticker } from "@/components/brand/meme-stickers";
@@ -81,6 +81,8 @@ export function PracticeRunner() {
   const attempts = useStore((state) => state.attempts);
   const targetPercentile = useStore((state) => state.profile?.targetPercentile);
   const profileExam = useStore((state) => state.profile?.exam ?? "jee-main");
+  const spotlight = useStore((state) => state.spotlight);
+  const consumeSpotlight = useStore((state) => state.consumeSpotlight);
 
   const initialDifficulty: Difficulty | "All" =
     difficultyParam === "easy" || difficultyParam === "medium" || difficultyParam === "hard"
@@ -106,6 +108,8 @@ export function PracticeRunner() {
   const [finished, setFinished] = useState(false);
   const [reaction, setReaction] = useState<string>("");
   const [remaining, setRemaining] = useState(0);
+  const [sessionSpotlight, setSessionSpotlight] = useState<string | null>(null);
+  const questionStartedAt = useRef(0);
 
   const start = useCallback(
     (nextMode: PracticeMode, nextConfig = config) => {
@@ -120,7 +124,14 @@ export function PracticeRunner() {
         difficulty: nextConfig.difficulty,
         pyqOnly: nextConfig.pyqOnly,
         targetPercentile,
+        spotlightTopic: spotlight?.topic,
       });
+      if (spotlight && spotlight.uses > 0) {
+        setSessionSpotlight(spotlight.topic);
+        consumeSpotlight();
+      } else {
+        setSessionSpotlight(null);
+      }
       setConfig(nextConfig);
       setMode(nextMode);
       setSession(built);
@@ -131,9 +142,10 @@ export function PracticeRunner() {
       setFinished(false);
       setReaction("");
       setRemaining(nextConfig.minutes * 60);
+      questionStartedAt.current = Date.now();
       setPhase("active");
     },
-    [attempts, config, mistakes, targetPercentile],
+    [attempts, config, consumeSpotlight, mistakes, spotlight, targetPercentile],
   );
 
   useEffect(() => {
@@ -163,6 +175,7 @@ export function PracticeRunner() {
   const submit = useCallback(() => {
     if (!question || selected === null || submitted) return;
     const correct = selected === question.answer;
+    const durationSec = Math.max(1, Math.round((Date.now() - questionStartedAt.current) / 1000));
     recordAnswer({
       questionId: question.id,
       correct,
@@ -170,6 +183,7 @@ export function PracticeRunner() {
       subject: question.subject,
       topic: question.topic,
       difficulty: question.difficulty,
+      durationSec,
       mode: config.pyqOnly ? "pyq" : "practice",
     });
     setResults((current) => [...current, { id: question.id, correct }]);
@@ -186,6 +200,7 @@ export function PracticeRunner() {
     setSelected(null);
     setSubmitted(false);
     setReaction("");
+    questionStartedAt.current = Date.now();
   }, [index, total]);
 
   useEffect(() => {
@@ -577,6 +592,13 @@ export function PracticeRunner() {
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-paper/10">
         <div className="h-full rounded-full bg-lime transition-all duration-300" style={{ width: `${progress}%` }} />
       </div>
+
+      {sessionSpotlight ? (
+        <div className="mt-3 flex items-center gap-2 rounded-2xl border border-lime/30 bg-lime/10 px-3 py-2 text-[11px] text-lime">
+          <Sparkles className="h-3.5 w-3.5" />
+          Spotlight active: {sessionSpotlight}
+        </div>
+      ) : null}
 
       <div className="paper-card mt-6 p-5 sm:p-8">
         <div className="flex flex-wrap items-center gap-2">

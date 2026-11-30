@@ -8,6 +8,7 @@ import {
   Camera,
   Check,
   Flame,
+  Gauge,
   Gem,
   Palette,
   Sparkles,
@@ -29,6 +30,7 @@ import {
   totalFocusMinutes,
   type ProfileStatsInput,
 } from "@/lib/profile-data";
+import { ratingStats } from "@/lib/rating";
 import { useStore } from "@/lib/store";
 import type { Profile, ProfileEffect, ProfileTheme } from "@/lib/types";
 import { useMounted } from "@/lib/use-mounted";
@@ -71,6 +73,7 @@ export default function ProfilePage() {
   const updateProfile = useStore((state) => state.updateProfile);
   const xp = useStore((state) => state.xp);
   const coins = useStore((state) => state.coins);
+  const rating = useStore((state) => state.rating);
   const streak = useStore((state) => state.streak);
   const bestStreak = useStore((state) => state.bestStreak);
   const answered = useStore((state) => state.answered);
@@ -169,6 +172,13 @@ export default function ProfilePage() {
   const badges = useMemo(() => deriveBadges(stats), [stats]);
   const feed = useMemo(() => activityFeed(stats), [stats]);
   const focusMinutes = useMemo(() => totalFocusMinutes(stats), [stats]);
+  const form = useMemo(
+    () =>
+      mounted
+        ? ratingStats(answerLog)
+        : { earned: 0, count: 0, accuracy: null, avgSeconds: null, form: "Building" as const },
+    [answerLog, mounted],
+  );
   const theme = themeFor(banner);
   const effect = effectFor(equippedEffect);
   const owned = useMemo(() => new Set<ProfileEffect>(profile?.ownedEffects ?? ["none"]), [profile?.ownedEffects]);
@@ -274,8 +284,9 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-7">
             {[
+              { icon: Gauge, label: "Rating", value: formatNumber(rating) },
               { icon: Zap, label: "XP", value: formatNumber(xp) },
               { icon: Gem, label: "Credits", value: formatNumber(coins) },
               { icon: Flame, label: "Streak", value: `${streak}d` },
@@ -291,6 +302,11 @@ export default function ProfilePage() {
               </div>
             ))}
           </div>
+
+          <p className="mt-3 text-[11px] text-paper/35">
+            Rating = difficulty + accuracy + pace + comeback. Last 7 days: +{form.earned} · {form.form}
+            {form.avgSeconds ? ` · ${form.avgSeconds}s average` : ""}
+          </p>
 
           {profile?.aspirations ? (
             <p className="mt-5 rounded-2xl border border-line bg-ink/60 p-4 text-sm italic leading-relaxed text-paper/65">

@@ -123,6 +123,7 @@ export function MockRunner() {
           subject: question.subject,
           topic: question.topic,
           difficulty: question.difficulty,
+          durationSec: Math.max(1, Math.round(elapsedSec / Math.max(attempted.length, 1))),
           mode: "mock",
         });
       });

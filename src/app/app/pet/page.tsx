@@ -80,6 +80,7 @@ export default function PetPage() {
   const answered = useStore((state) => state.answered);
   const mistakesFixed = useStore((state) => state.mistakesFixed);
   const stickers = useStore((state) => state.stickers);
+  const ownedUpgrades = useStore((state) => state.ownedUpgrades);
   const petBond = useStore((state) => state.petBond);
   const petMemories = useStore((state) => state.petMemories);
   const playWithPet = useStore((state) => state.playWithPet);
@@ -176,6 +177,7 @@ export default function PetPage() {
   }, {});
   const topSubject =
     Object.entries(subjectCounts).sort((left, right) => right[1] - left[1])[0]?.[0] ?? "All subjects";
+  const hasCometPet = ownedUpgrades.includes("pet-comet");
   const bondLevel = Math.floor(petBond / 10);
   const bondLabel =
     petBond >= 100 ? "Family" : petBond >= 50 ? "Best friend" : petBond >= 20 ? "Partner" : "Naya bhai";
@@ -251,22 +253,29 @@ export default function PetPage() {
             <div className="mt-5">
               <span className="mono-label text-paper/40">Species</span>
               <div className="mt-2 grid grid-cols-2 gap-1.5">
-                {petKinds.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setKind(item.id)}
-                    className={cn(
-                      "rounded-xl border px-3 py-2 text-left transition",
-                      kind === item.id ? "border-lime bg-lime/10" : "border-line hover:border-paper/35",
-                    )}
-                    aria-pressed={kind === item.id}
-                    title={item.line}
-                  >
-                    <span className="block text-[11px] font-medium">{item.label}</span>
-                    <span className="mt-0.5 block truncate text-[9px] text-paper/30">{item.line}</span>
-                  </button>
-                ))}
+                {petKinds.map((item) => {
+                  const locked = item.id === "comet" && !hasCometPet;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      disabled={locked}
+                      onClick={() => setKind(item.id)}
+                      className={cn(
+                        "rounded-xl border px-3 py-2 text-left transition",
+                        kind === item.id ? "border-lime bg-lime/10" : "border-line hover:border-paper/35",
+                        locked && "cursor-not-allowed opacity-40",
+                      )}
+                      aria-pressed={kind === item.id}
+                      title={locked ? "Unlock Comet Pet in the Credit Lab" : item.line}
+                    >
+                      <span className="block text-[11px] font-medium">
+                        {locked ? `${item.label} · Locked` : item.label}
+                      </span>
+                      <span className="mt-0.5 block truncate text-[9px] text-paper/30">{item.line}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

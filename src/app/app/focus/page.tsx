@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { pickLine } from "@/lib/memes";
 import { planForToday } from "@/lib/planner";
 import { useStore } from "@/lib/store";
+import { focusAuras } from "@/lib/upgrades";
 import { useMounted } from "@/lib/use-mounted";
 import { cn, dateKey, formatNumber } from "@/lib/utils";
 
@@ -25,6 +26,9 @@ export default function FocusPage() {
   const planner = useStore((state) => state.planner);
   const focusSessions = useStore((state) => state.focusSessions);
   const recordFocus = useStore((state) => state.recordFocus);
+  const focusAura = useStore((state) => state.focusAura);
+  const ownedUpgrades = useStore((state) => state.ownedUpgrades);
+  const setFocusAura = useStore((state) => state.setFocusAura);
 
   const today = mounted ? planForToday(planner) : null;
   const defaultTask = today?.blocks.find((block) => block.kind !== "rest")?.title ?? "One chapter, no phone";
@@ -239,6 +243,7 @@ export default function FocusPage() {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => undefined);
   }
 
+  const aura = focusAuras.find((item) => item.id === focusAura) ?? focusAuras[0];
   const todayKey = mounted ? dateKey() : "";
   const todaySessions = focusSessions.filter((session) => session.startedAt.slice(0, 10) === todayKey);
   const todayMinutes = todaySessions.reduce((sum, session) => sum + session.minutes, 0);
@@ -247,9 +252,10 @@ export default function FocusPage() {
   if (!mounted) return <div className="mx-auto h-96 max-w-4xl animate-pulse rounded-3xl bg-paper/5" />;
 
   return (
-    <div ref={shellRef} className={cn(phase === "running" && "fixed inset-0 z-[70] overflow-y-auto bg-ink px-4 py-6 sm:px-8")}>
+    <div ref={shellRef} className={cn(phase === "running" && "fixed inset-0 z-[70] overflow-y-auto px-4 py-6 sm:px-8", phase === "running" && aura.shell)}>
       {phase === "running" ? (
-        <div className="mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center text-center">
+        <div className="relative mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center text-center">
+          <div className={cn("pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br", aura.glow)} aria-hidden="true" />
           <p className="mono-label text-lime">Focus mode</p>
           <p className="display mt-2 text-7xl tabular-nums sm:text-9xl">{formatClock(remaining)}</p>
           <p className="mt-3 max-w-md text-sm text-paper/55">{task || "One thing. No tabs."}</p>
@@ -357,6 +363,30 @@ export default function FocusPage() {
                   Tab switch, window blur ya dev shortcut dabate hi pet callout karega. Chhupne ki koshish count hoti hai.
                 </p>
               ) : null}
+
+              <div className="mt-4">
+                <p className="mono-label text-paper/35">Focus aura</p>
+                <div className="mt-2 grid grid-cols-4 gap-2">
+                  {focusAuras.map((item) => {
+                    const locked = item.id !== "ink" && !ownedUpgrades.includes("focus-aura");
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        disabled={locked}
+                        onClick={() => setFocusAura(item.id)}
+                        className={cn(
+                          "rounded-xl border px-2 py-2 text-[10px] transition",
+                          focusAura === item.id ? "border-lime bg-lime text-ink font-semibold" : "border-line text-paper/45",
+                          locked && "cursor-not-allowed opacity-35",
+                        )}
+                      >
+                        {locked ? `Lock · ${item.label}` : item.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
               <Button onClick={start} size="lg" className="mt-5 w-full">
                 <Maximize2 className="h-4 w-4" /> Start {minutes}-minute focus

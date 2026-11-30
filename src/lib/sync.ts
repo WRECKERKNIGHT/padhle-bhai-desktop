@@ -1,6 +1,7 @@
 import { getSupabase } from "./supabase";
 import type { StickerId } from "./stickers";
 import { useStore } from "./store";
+import type { FocusAura, UpgradeId } from "./upgrades";
 import type {
   AnswerLogEntry,
   AttemptStat,
@@ -33,6 +34,12 @@ export type ProgressSnapshot = {
   profile: Profile | null;
   xp: number;
   coins: number;
+  rating: number;
+  ownedUpgrades: UpgradeId[];
+  focusAura: FocusAura;
+  spotlightCharges: number;
+  spotlight: { topic: string; uses: number; at: string } | null;
+  rewindTokens: number;
   streak: number;
   bestStreak: number;
   lastActive: string | null;
@@ -119,6 +126,12 @@ export function snapshotFromStore(): ProgressSnapshot {
     profile: state.profile,
     xp: state.xp,
     coins: state.coins,
+    rating: state.rating,
+    ownedUpgrades: state.ownedUpgrades,
+    focusAura: state.focusAura,
+    spotlightCharges: state.spotlightCharges,
+    spotlight: state.spotlight,
+    rewindTokens: state.rewindTokens,
     streak: state.streak,
     bestStreak: state.bestStreak,
     lastActive: state.lastActive,
@@ -193,6 +206,12 @@ export function applySnapshot(snapshot: Partial<ProgressSnapshot>, profileOverri
     profile: profileOverride !== undefined ? profileOverride : snapshot.profile ?? null,
     xp: snapshot.xp ?? 0,
     coins: snapshot.coins ?? 0,
+    rating: snapshot.rating ?? 0,
+    ownedUpgrades: snapshot.ownedUpgrades ?? [],
+    focusAura: snapshot.focusAura ?? "ink",
+    spotlightCharges: snapshot.spotlightCharges ?? 0,
+    spotlight: snapshot.spotlight ?? null,
+    rewindTokens: snapshot.rewindTokens ?? 0,
     streak: snapshot.streak ?? 0,
     bestStreak: snapshot.bestStreak ?? 0,
     lastActive: snapshot.lastActive ?? null,
