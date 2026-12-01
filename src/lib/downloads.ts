@@ -1,26 +1,26 @@
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://padhle-bhai-three.vercel.app";
-const macReleaseBase = "https://github.com/WRECKERKNIGHT/padhle-bhai-desktop/releases/download/v2.0.0";
+const macReleaseBase = "https://github.com/WRECKERKNIGHT/padhle-bhai-desktop/releases/download/v2.0.1";
 
 export const apkDownloadUrl =
-  process.env.NEXT_PUBLIC_APK_DOWNLOAD_URL?.trim() || "/downloads/padhle-bhai-v2.0.0-native-debug.apk";
+  process.env.NEXT_PUBLIC_APK_DOWNLOAD_URL?.trim() || "/downloads/padhle-bhai-v2.0.1-native-debug.apk";
 
 export const webAppUrl = `${siteUrl}/start`;
 
 export const macAppleSiliconDmgUrl =
   process.env.NEXT_PUBLIC_MACOS_AARCH64_DMG_URL?.trim() ||
-  `${macReleaseBase}/Padhle.Bhai.Desk_2.0.0_aarch64.dmg`;
+  `${macReleaseBase}/Padhle.Bhai.Desk_2.0.1_aarch64.dmg`;
 
 export const macAppleSiliconChecksumUrl =
   process.env.NEXT_PUBLIC_MACOS_AARCH64_CHECKSUM_URL?.trim() ||
-  `${macReleaseBase}/Padhle.Bhai.Desk_2.0.0_aarch64.dmg.sha256`;
+  `${macReleaseBase}/Padhle.Bhai.Desk_2.0.1_aarch64.dmg.sha256`;
 
 export const macIntelDmgUrl =
   process.env.NEXT_PUBLIC_MACOS_X64_DMG_URL?.trim() ||
-  `${macReleaseBase}/Padhle.Bhai.Desk_2.0.0_x64.dmg`;
+  `${macReleaseBase}/Padhle.Bhai.Desk_2.0.1_x64.dmg`;
 
 export const macIntelChecksumUrl =
   process.env.NEXT_PUBLIC_MACOS_X64_CHECKSUM_URL?.trim() ||
-  `${macReleaseBase}/Padhle.Bhai.Desk_2.0.0_x64.dmg.sha256`;
+  `${macReleaseBase}/Padhle.Bhai.Desk_2.0.1_x64.dmg.sha256`;
 
 export const studyPacksManifestUrl = `${siteUrl}/downloads/study-packs/manifest.json`;
 
@@ -50,33 +50,33 @@ export const installVersions: InstallVersion[] = [
     id: "android",
     platform: "Android",
     title: "Native Android app",
-    version: "2.0.0",
+    version: "2.0.1",
     href: apkDownloadUrl,
-    filename: "padhle-bhai-v2.0.0-native-debug.apk",
+    filename: "padhle-bhai-v2.0.1-native-debug.apk",
     note: "Native shell · debug-signed",
-    detail: "Use this on Android 7.0+ phones and tablets. This is the v2.0.0 native APK, debug-signed; allow unknown apps for your file manager when installing.",
+    detail: "Use this on Android 7.0+ phones and tablets. This is the v2.0.1 native APK, debug-signed; allow unknown apps for your file manager when installing.",
   },
   {
     id: "macos-arm",
     platform: "macOS · Apple Silicon",
     title: "Padhle Mittar Desk",
-    version: "2.0.0 · M1/M2/M3/M4",
+    version: "2.0.1 · M1/M2/M3/M4",
     href: macAppleSiliconDmgUrl,
-    filename: "Padhle.Bhai.Desk_2.0.0_aarch64.dmg",
+    filename: "Padhle.Bhai.Desk_2.0.1_aarch64.dmg",
     checksumHref: macAppleSiliconChecksumUrl,
     note: "Tauri native app · DMG",
-    detail: "Use this on Apple silicon Macs (M1/M2/M3/M4). This is the v2.0.0 aarch64 DMG; Intel Macs should use the x64 build. Right-click the app and choose Open the first time.",
+    detail: "Use this on Apple silicon Macs (M1/M2/M3/M4). This is the v2.0.1 aarch64 DMG; Intel Macs should use the x64 build. Right-click the app and choose Open the first time.",
   },
   {
     id: "macos-intel",
     platform: "macOS · Intel",
     title: "Padhle Mittar Desk",
-    version: "2.0.0 · Intel",
+    version: "2.0.1 · Intel",
     href: macIntelDmgUrl,
-    filename: "Padhle.Bhai.Desk_2.0.0_x64.dmg",
+    filename: "Padhle.Bhai.Desk_2.0.1_x64.dmg",
     checksumHref: macIntelChecksumUrl,
     note: "Tauri native app · DMG",
-    detail: "Use this on Intel Macs. This is the v2.0.0 x64 DMG; Apple silicon Macs should use the aarch64 build. Right-click the app and choose Open the first time.",
+    detail: "Use this on Intel Macs. This is the v2.0.1 x64 DMG; Apple silicon Macs should use the aarch64 build. Right-click the app and choose Open the first time.",
   },
 ];
 

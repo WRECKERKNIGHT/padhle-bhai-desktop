@@ -24,8 +24,10 @@ jobs:
         include:
           - arch: apple-silicon
             target: aarch64-apple-darwin
+            dmg_arch: aarch64
           - arch: intel
             target: x86_64-apple-darwin
+            dmg_arch: x64
 
     steps:
       - name: Checkout
@@ -63,16 +65,21 @@ jobs:
           includeUpdaterJson: false
           args: --target ${{ matrix.target }}
 
-      - name: Verify DMG and write checksum
+      - name: Normalize DMG name and write checksum
         shell: bash
         run: |
           set -euo pipefail
           bundle_dir="apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle"
+          version=$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")
           dmg=$(find "$bundle_dir/dmg" -name '*.dmg' -print -quit)
           test -n "$dmg"
           test -f "$dmg"
-          shasum -a 256 "$dmg" > "$dmg.sha256"
-          cat "$dmg.sha256"
+          normalized="$bundle_dir/dmg/Padhle.Bhai.Desk_${version}_${{ matrix.dmg_arch }}.dmg"
+          if [ "$dmg" != "$normalized" ]; then
+            mv "$dmg" "$normalized"
+          fi
+          shasum -a 256 "$normalized" > "$normalized.sha256"
+          cat "$normalized.sha256"
 
       - name: Upload macOS artifacts
         uses: actions/upload-artifact@v4
