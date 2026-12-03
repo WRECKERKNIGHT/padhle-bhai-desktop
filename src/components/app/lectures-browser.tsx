@@ -40,10 +40,13 @@ export function LecturesBrowser() {
   const profile = useStore((state) => state.profile);
   const lectures = useStore((state) => state.lectures);
   const recordLecture = useStore((state) => state.recordLecture);
+  const updateLectureProgress = useStore((state) => state.updateLectureProgress);
   const upsertNote = useStore((state) => state.upsertNote);
 
+  const resumeId = params.get("resume");
+  const resumeLecture = resumeId ? lectures.find((lecture) => lecture.videoId === resumeId) : undefined;
   const subjects = syllabusSubjects(profile?.exam ?? "jee-main");
-  const initialSubject = params.get("subject") ?? subjects[0] ?? "Physics";
+  const initialSubject = params.get("subject") ?? resumeLecture?.subject ?? subjects[0] ?? "Physics";
   const [subject, setSubject] = useState(initialSubject);
   const [query, setQuery] = useState(params.get("q") ?? "");
   const [submitted, setSubmitted] = useState(params.get("q") ?? "");
@@ -53,7 +56,8 @@ export function LecturesBrowser() {
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
   const [lockOpen, setLockOpen] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
+  const [currentTime, setCurrentTime] = useState(resumeLecture?.watchedSec ?? 0);
+  const [startSec, setStartSec] = useState(resumeLecture?.watchedSec ?? 0);
   const [noteText, setNoteText] = useState("");
   const [noteSaved, setNoteSaved] = useState<string | null>(null);
   const [playerOrigin] = useState(() =>
@@ -61,6 +65,9 @@ export function LecturesBrowser() {
   );
   const playerRef = useRef<HTMLIFrameElement>(null);
   const playerShellRef = useRef<HTMLElement>(null);
+  const lastProgressSave = useRef(0);
+  const resumeRef = useRef(resumeLecture);
+  const resumeSelection = useRef(Boolean(resumeLecture));
   const [playerFullscreen, setPlayerFullscreen] = useState(false);
 
   useEffect(() => {
@@ -88,6 +95,23 @@ export function LecturesBrowser() {
     document.addEventListener("fullscreenchange", onFullscreenChange);
     return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
   }, []);
+
+  useEffect(() => {
+    if (!selected?.videoId || currentTime <= 0) return;
+    if (Date.now() - lastProgressSave.current < 15_000) return;
+    lastProgressSave.current = Date.now();
+    const existing = lectures.find((lecture) => lecture.videoId === selected.videoId);
+    updateLectureProgress({
+      videoId: selected.videoId,
+      title: selected.title,
+      channel: selected.channel,
+      subject,
+      chapter: submitted || existing?.chapter,
+      watchedSec: Math.max(existing?.watchedSec ?? 0, Math.floor(currentTime)),
+      completed: Boolean(existing?.completed),
+      updatedAt: new Date().toISOString(),
+    });
+  }, [currentTime, lectures, selected, subject, submitted, updateLectureProgress]);
 
   useEffect(() => {
     if (!selected?.videoId) return;
@@ -119,8 +143,27 @@ export function LecturesBrowser() {
         const data = (await response.json()) as Payload;
         if (cancelled) return;
         setPayload(data);
-        setSelected(data.results[0] ?? null);
-        setCurrentTime(0);
+        const stored = resumeRef.current;
+        const resumeResult = resumeSelection.current
+          ? data.results.find((result) => result.videoId === resumeId) ??
+            (stored
+              ? {
+                  videoId: stored.videoId,
+                  title: stored.title,
+                  channel: stored.channel,
+                  description: "",
+                  thumbnail: null,
+                  url: `https://www.youtube.com/watch?v=${stored.videoId}`,
+                  publishedAt: null,
+                }
+              : null)
+          : null;
+        const next = resumeResult ?? data.results[0] ?? null;
+        const nextStart = resumeSelection.current && next?.videoId === resumeId ? (stored?.watchedSec ?? 0) : 0;
+        resumeSelection.current = false;
+        setSelected(next);
+        setStartSec(nextStart);
+        setCurrentTime(nextStart);
         setNoteText("");
         setNoteSaved(null);
       } catch {
@@ -131,7 +174,7 @@ export function LecturesBrowser() {
     return () => {
       cancelled = true;
     };
-  }, [subject, submitted]);
+  }, [resumeId, subject, submitted]);
 
   async function askPet(asked = "") {
     if (!selected) return;
@@ -171,16 +214,34 @@ export function LecturesBrowser() {
 
   function markWatched() {
     if (!selected?.videoId) return;
+    const existing = lectures.find((lecture) => lecture.videoId === selected.videoId);
     recordLecture({
       videoId: selected.videoId,
       title: selected.title,
       channel: selected.channel,
       subject,
-      chapter: submitted || undefined,
-      watchedSec: 0,
+      chapter: submitted || existing?.chapter,
+      watchedSec: Math.max(existing?.watchedSec ?? 0, Math.floor(currentTime)),
       completed: true,
       updatedAt: new Date().toISOString(),
     });
+  }
+
+  function openStoredLecture(lecture: (typeof lectures)[number]) {
+    setSubject(lecture.subject);
+    setSelected({
+      videoId: lecture.videoId,
+      title: lecture.title,
+      channel: lecture.channel,
+      description: "",
+      thumbnail: null,
+      url: `https://www.youtube.com/watch?v=${lecture.videoId}`,
+      publishedAt: null,
+    });
+    setStartSec(lecture.watchedSec);
+    setCurrentTime(lecture.watchedSec);
+    lastProgressSave.current = 0;
+    setExplain(null);
   }
 
   async function togglePlayerFullscreen() {
@@ -304,11 +365,11 @@ export function LecturesBrowser() {
               )}
             >
               <iframe
-                key={selected.videoId}
+                key={`${selected.videoId}-${Math.floor(startSec)}`}
                 ref={playerRef}
                 src={`https://www.youtube-nocookie.com/embed/${selected.videoId}?enablejsapi=1${
-                  playerOrigin ? `&origin=${encodeURIComponent(playerOrigin)}` : ""
-                }`}
+                  startSec > 0 ? `&start=${Math.floor(startSec)}` : ""
+                }${playerOrigin ? `&origin=${encodeURIComponent(playerOrigin)}` : ""}`}
                 title={selected.title}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 className="h-full w-full"
@@ -465,7 +526,9 @@ export function LecturesBrowser() {
                       onClick={() => {
                         setSelected(result);
                         setExplain(null);
+                        setStartSec(0);
                         setCurrentTime(0);
+                        lastProgressSave.current = 0;
                         setNoteText("");
                         setNoteSaved(null);
                       }}
@@ -493,12 +556,31 @@ export function LecturesBrowser() {
             {lectures.length === 0 ? (
               <p className="mt-3 text-xs text-paper/30">Nothing yet. Mark a lecture watched.</p>
             ) : (
-              <ul className="mt-3 space-y-2">
-                {lectures.slice(0, 5).map((lecture) => (
-                  <li key={lecture.videoId} className="truncate text-[11px] text-paper/55">
-                    <span className="text-lime">✓</span> {lecture.title}
-                  </li>
-                ))}
+              <ul className="mt-3 space-y-1">
+                {lectures.slice(0, 5).map((lecture) => {
+                  const pct = lecture.completed
+                    ? 100
+                    : Math.min(95, Math.round((lecture.watchedSec / 2700) * 100));
+                  return (
+                    <li key={lecture.videoId}>
+                      <button
+                        type="button"
+                        onClick={() => openStoredLecture(lecture)}
+                        className="flex w-full items-center gap-2 rounded-xl px-1.5 py-2 text-left transition hover:bg-paper/5"
+                      >
+                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-paper/5 text-lime">
+                          <Play className="h-3 w-3" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[11px] font-medium text-paper/65">{lecture.title}</span>
+                          <span className="block truncate text-[10px] text-paper/30">
+                            {lecture.subject} · {lecture.completed ? "completed" : `${pct}% · ${formatTimestamp(lecture.watchedSec)}`}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>

@@ -140,6 +140,13 @@ export default function NotificationsPage() {
             </article>
           ))}
         </div>
+        <div className="ink-card mt-3 flex items-start gap-3 p-4">
+          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-lime" />
+          <p className="text-xs leading-relaxed text-paper/45">
+            <span className="font-semibold text-paper/70">Wins bhi bolte hain.</span> Focus finish, lecture lock
+            clear ya sticker unlock hote hi ek short local ping aayega. Koi streak threat nahi.
+          </p>
+        </div>
       </section>
 
       <PermissionDialog

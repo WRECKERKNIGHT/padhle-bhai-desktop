@@ -42,6 +42,8 @@ export type ProgressSnapshot = {
   rewindTokens: number;
   streak: number;
   bestStreak: number;
+  streakFreezes?: number;
+  lastFreezeAt?: string | null;
   lastActive: string | null;
   answered: number;
   correct: number;
@@ -52,6 +54,7 @@ export type ProgressSnapshot = {
   attempts: Record<string, AttemptStat>;
   answerLog: AnswerLogEntry[];
   missions: Record<string, boolean>;
+  missionClaims?: Record<string, boolean>;
   mockResults: MockResult[];
   bossResults: BossResult[];
   stickers: StickerId[];
@@ -134,6 +137,8 @@ export function snapshotFromStore(): ProgressSnapshot {
     rewindTokens: state.rewindTokens,
     streak: state.streak,
     bestStreak: state.bestStreak,
+    streakFreezes: state.streakFreezes,
+    lastFreezeAt: state.lastFreezeAt,
     lastActive: state.lastActive,
     answered: state.answered,
     correct: state.correct,
@@ -144,6 +149,7 @@ export function snapshotFromStore(): ProgressSnapshot {
     attempts: state.attempts,
     answerLog: state.answerLog,
     missions: state.missions,
+    missionClaims: state.missionClaims,
     mockResults: state.mockResults,
     bossResults: state.bossResults,
     stickers: state.stickers,
@@ -214,6 +220,8 @@ export function applySnapshot(snapshot: Partial<ProgressSnapshot>, profileOverri
     rewindTokens: snapshot.rewindTokens ?? 0,
     streak: snapshot.streak ?? 0,
     bestStreak: snapshot.bestStreak ?? 0,
+    streakFreezes: snapshot.streakFreezes ?? 1,
+    lastFreezeAt: snapshot.lastFreezeAt ?? null,
     lastActive: snapshot.lastActive ?? null,
     answered: snapshot.answered ?? 0,
     correct: snapshot.correct ?? 0,
@@ -224,6 +232,7 @@ export function applySnapshot(snapshot: Partial<ProgressSnapshot>, profileOverri
     attempts: snapshot.attempts ?? {},
     answerLog: snapshot.answerLog ?? [],
     missions: snapshot.missions ?? {},
+    missionClaims: snapshot.missionClaims ?? {},
     mockResults: snapshot.mockResults ?? [],
     bossResults: snapshot.bossResults ?? [],
     stickers: snapshot.stickers ?? [],

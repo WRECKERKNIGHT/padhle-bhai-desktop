@@ -20,6 +20,7 @@ import { Pet } from "@/components/pet/pet";
 import { Button } from "@/components/ui/button";
 import { MathText } from "@/components/ui/math-text";
 import { lectureBreakQuestions, lectureFocusDefaults } from "@/lib/lecture-focus";
+import { sendStudyWin } from "@/lib/native/notifications";
 import { useStore } from "@/lib/store";
 import { useFocusGuard } from "@/lib/use-focus-guard";
 import type { LectureFocusSession, Question } from "@/lib/types";
@@ -160,6 +161,7 @@ export function LectureFocus({ lecture, onClose }: Props) {
       completed: true,
       updatedAt: new Date().toISOString(),
     });
+    void sendStudyWin("Lecture lock cleared", `${lecture.title} done. Break is earned.`);
   }, [breakSeconds, focusSeconds, lecture, recordLecture]);
 
   const handleViolation = useCallback(

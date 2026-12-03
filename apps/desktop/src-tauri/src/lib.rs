@@ -29,7 +29,7 @@ fn open_mini(app: &AppHandle) {
         return;
     }
 
-    let url = match site_path("/app/focus?mini=1").parse() {
+    let url = match site_path("/mini").parse() {
         Ok(url) => url,
         Err(_) => return,
     };

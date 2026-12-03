@@ -79,7 +79,7 @@ export function PetChat() {
   const planDone = todayBlocks.filter((block) => block.done).length;
   const planDoneRatio = todayBlocks.length ? planDone / todayBlocks.length : 0;
   const focusMinutesToday = focusSessions
-    .filter((session) => session.startedAt.slice(0, 10) === (mounted ? dateKey() : ""))
+    .filter((session) => (mounted ? dateKey(new Date(session.startedAt)) === dateKey() : false))
     .reduce((sum, session) => sum + session.minutes, 0);
   const mood = petMoodFromActivity({
     focusMinutesToday,

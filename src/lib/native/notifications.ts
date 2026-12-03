@@ -151,6 +151,25 @@ export async function sendTestNotification() {
   return true;
 }
 
+export async function sendStudyWin(title: string, body: string) {
+  if (isTauriDesktop()) return tauriNotify(title, body);
+  if (!isNativeApp()) return false;
+  const permission = await getNotificationPermission();
+  if (permission !== "granted") return false;
+
+  await LocalNotifications.schedule({
+    notifications: [
+      {
+        id: 4400 + (Date.now() % 5000),
+        title,
+        body,
+        schedule: { at: new Date(Date.now() + 1200) },
+      },
+    ],
+  });
+  return true;
+}
+
 export async function sendScreenTimeNag(appLabel: string, minutes: number) {
   const body = `${appLabel} me ${minutes} minute gaye. Pet ne kal ke bhai ko message kar diya.`;
   if (isTauriDesktop()) return tauriNotify("Screen time police yahan hai", body);

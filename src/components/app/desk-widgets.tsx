@@ -8,13 +8,16 @@ import {
   Check,
   Flame,
   Lightbulb,
+  Play,
   Snowflake,
   Sparkles,
   Target,
+  Video,
   Zap,
 } from "lucide-react";
 import { Pet } from "@/components/pet/pet";
 import { examBySlug, exams } from "@/lib/content";
+import { missionBonus, missionDefs } from "@/lib/missions";
 import { petAccessoryFromActivity } from "@/lib/pet-mood";
 import { planForToday } from "@/lib/planner";
 import { publishedQuestionById as questionById } from "@/lib/question-bank";
@@ -22,32 +25,11 @@ import { useStore } from "@/lib/store";
 import { dateKey, daysUntil, formatNumber, percent } from "@/lib/utils";
 import type { PetMood } from "@/lib/types";
 
-const missionDefs = [
-  {
-    id: "fix",
-    title: "Fix 1 mistake",
-    meta: "Return to the question that got you",
-    href: "/app/mistakes",
-    icon: Brain,
-    xp: 40,
-  },
-  {
-    id: "drill",
-    title: "Run a 60-second drill",
-    meta: "Five rapid questions, instant why",
-    href: "/app/practice",
-    icon: Zap,
-    xp: 40,
-  },
-  {
-    id: "recall",
-    title: "Recall one card",
-    meta: "Close the book. Say it out loud.",
-    href: "/app/practice",
-    icon: Lightbulb,
-    xp: 20,
-  },
-];
+const missionIcons = {
+  fix: Brain,
+  drill: Zap,
+  recall: Lightbulb,
+} as const;
 
 const targetLabels: Record<string, string> = {
   "top-1": "Top 1%",
@@ -157,11 +139,13 @@ export function CareerAnchor() {
 export function TodayMissions() {
   const today = dateKey();
   const missions = useStore((state) => state.missions);
+  const missionClaims = useStore((state) => state.missionClaims);
   const toggleMission = useStore((state) => state.toggleMission);
   const mistakes = useStore((state) => state.mistakes);
 
   const done = missionDefs.filter((mission) => missions[`${today}:${mission.id}`]).length;
   const allDone = done === missionDefs.length;
+  const bonusClaimed = Boolean(missionClaims[`${today}:all`]);
 
   return (
     <section className="ink-card p-5 sm:p-6">
@@ -185,7 +169,8 @@ export function TodayMissions() {
       <ul className="mt-5 space-y-1">
         {missionDefs.map((mission) => {
           const checked = Boolean(missions[`${today}:${mission.id}`]);
-          const Icon = mission.icon;
+          const claimed = Boolean(missionClaims[`${today}:${mission.id}`]);
+          const Icon = missionIcons[mission.id];
           return (
             <li key={mission.id} className="flex items-center gap-3 rounded-2xl px-1 py-3">
               <button
@@ -207,13 +192,15 @@ export function TodayMissions() {
                   {mission.title}
                 </span>
                 <span className="block truncate text-xs text-paper/40">
-                  {mission.id === "fix" && mistakes.length > 0
-                    ? `${mistakes.length} waiting in the bank`
-                    : mission.meta}
+                  {claimed
+                    ? "Reward claimed. Good."
+                    : mission.id === "fix" && mistakes.length > 0
+                      ? `${mistakes.length} waiting in the bank`
+                      : mission.meta}
                 </span>
               </Link>
               <span className="hidden rounded-full border border-line px-2 py-0.5 text-[10px] text-paper/40 sm:block">
-                +{mission.xp} XP
+                +{mission.xp} XP · {mission.coins} coins
               </span>
               <Link href={mission.href} aria-label={`Open ${mission.title}`} className="text-paper/25 hover:text-lime">
                 <ArrowUpRight className="h-4 w-4" />
@@ -224,14 +211,87 @@ export function TodayMissions() {
       </ul>
 
       {allDone ? (
-        <div className="mt-4 flex items-center gap-2 rounded-2xl bg-lime px-4 py-3 text-sm font-medium text-ink">
-          <Sparkles className="h-4 w-4" />
-          Desk clear. Aaj ka 1% done. Kal phir milega.
+        <div className="mt-4 rounded-2xl bg-lime px-4 py-3 text-ink">
+          <p className="flex items-center gap-2 text-sm font-semibold">
+            <Sparkles className="h-4 w-4" />
+            Desk clear. Aaj ka 1% done.
+          </p>
+          <p className="mt-1 text-[11px] font-medium text-ink/60">
+            {bonusClaimed
+              ? `${missionBonus.label} claimed: +${missionBonus.xp} XP, +${missionBonus.coins} coins.`
+              : "Bonus is adding to your desk now."}
+          </p>
         </div>
       ) : (
-        <p className="mt-4 border-t border-line pt-4 text-xs text-paper/35">
-          Tap a circle to mark it. Countdown reset nahi hota — aaj ka step kal ke kaam ko aasan karta hai.
-        </p>
+        <div className="mt-4 flex flex-col gap-1 border-t border-line pt-4 text-xs text-paper/35 sm:flex-row sm:items-center sm:justify-between">
+          <span>Tap a circle to mark it. Countdown reset nahi hota.</span>
+          <span className="text-paper/25">
+            All 3: +{missionBonus.xp} XP · +{missionBonus.coins} coins
+          </span>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function LastLecture() {
+  const lectures = useStore((state) => state.lectures);
+  const latest = [...lectures]
+    .filter((lecture) => lecture.watchedSec > 0 || lecture.completed)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+  const watched = latest
+    ? latest.completed
+      ? 100
+      : Math.min(95, Math.round((latest.watchedSec / 2700) * 100))
+    : 0;
+
+  return (
+    <section className="ink-card overflow-hidden p-5">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Video className="h-4 w-4 text-lime" />
+          <h2 className="text-sm font-semibold">Last lecture</h2>
+        </div>
+        <Link href="/app/lectures" className="text-[11px] text-paper/35 transition hover:text-lime">
+          All lectures
+        </Link>
+      </div>
+
+      {latest ? (
+        <>
+          <p className="mt-3 line-clamp-2 text-sm font-medium leading-snug">{latest.title}</p>
+          <p className="mt-1 text-[11px] text-paper/40">
+            {latest.subject} · {latest.channel}
+          </p>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-paper/10">
+            <div className="h-full rounded-full bg-lime" style={{ width: `${watched}%` }} />
+          </div>
+          <div className="mt-2 flex items-center justify-between text-[10px] text-paper/35">
+            <span>{latest.completed ? "Completed" : `${watched}% of 45m`}</span>
+            <span>{Math.round(latest.watchedSec / 60)} min logged</span>
+          </div>
+          <Link
+            href={`/app/lectures?resume=${encodeURIComponent(latest.videoId)}`}
+            className="mt-4 flex h-10 items-center justify-center gap-2 rounded-full bg-lime text-xs font-semibold text-ink transition hover:brightness-105"
+          >
+            <Play className="h-3.5 w-3.5" />
+            {latest.completed ? "Watch next one" : "Pick up where you left"}
+          </Link>
+        </>
+      ) : (
+        <div className="mt-3">
+          <p className="text-sm text-paper/60">Lecture shelf is still closed.</p>
+          <p className="mt-1 text-xs leading-relaxed text-paper/35">
+            Open one chapter, watch ten minutes, and it will wait here for you tomorrow.
+          </p>
+          <Link
+            href="/app/lectures"
+            className="mt-4 flex h-10 items-center justify-center gap-2 rounded-full border border-line text-xs font-semibold text-paper/70 transition hover:border-lime hover:text-lime"
+          >
+            Find first lecture
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       )}
     </section>
   );
@@ -240,6 +300,8 @@ export function TodayMissions() {
 export function StreakStrip() {
   const streak = useStore((state) => state.streak);
   const bestStreak = useStore((state) => state.bestStreak);
+  const streakFreezes = useStore((state) => state.streakFreezes);
+  const lastFreezeAt = useStore((state) => state.lastFreezeAt);
   const lastActive = useStore((state) => state.lastActive);
 
   const active = new Set<string>();
@@ -295,8 +357,12 @@ export function StreakStrip() {
       </div>
 
       <div className="mt-4 flex items-center gap-2 rounded-xl bg-paper/5 px-3 py-2 text-[11px] text-paper/40">
-        <Snowflake className="h-3.5 w-3.5 text-lime/70" />
-        1 freeze available. Miss a day, keep the streak.
+        <Snowflake className="h-3.5 w-3.5 shrink-0 text-lime/70" />
+        {streakFreezes > 0
+          ? `${streakFreezes} freeze ${streakFreezes === 1 ? "is" : "are"} ready. Miss one day, streak stays.`
+          : lastFreezeAt
+            ? `Freeze used on ${lastFreezeAt.slice(8, 10)}/${lastFreezeAt.slice(5, 7)}. Show up today.`
+            : "No freeze left. One small session keeps it alive."}
       </div>
     </section>
   );
@@ -309,7 +375,7 @@ export function PetCard() {
   const focusSessions = useStore((state) => state.focusSessions);
   const answeredToday = today.date === dateKey() ? today.answered : 0;
   const focusMinutesToday = focusSessions
-    .filter((session) => session.startedAt.slice(0, 10) === dateKey())
+    .filter((session) => dateKey(new Date(session.startedAt)) === dateKey())
     .reduce((sum, session) => sum + session.minutes, 0);
   const accessory =
     profile?.petAccessory && profile.petAccessory !== "auto"

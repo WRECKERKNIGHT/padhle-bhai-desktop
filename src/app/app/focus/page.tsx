@@ -6,6 +6,7 @@ import { AlertTriangle, Check, Clock, Flame, Maximize2, ShieldCheck, Timer, Zap 
 import { Pet } from "@/components/pet/pet";
 import { Button } from "@/components/ui/button";
 import { pickLine } from "@/lib/memes";
+import { sendStudyWin } from "@/lib/native/notifications";
 import { planForToday } from "@/lib/planner";
 import { useStore } from "@/lib/store";
 import { focusAuras } from "@/lib/upgrades";
@@ -46,6 +47,7 @@ export default function FocusPage() {
   const intentionalExitRef = useRef(false);
   const violationRef = useRef(0);
   const lastAlertRef = useRef(0);
+  const startedAtRef = useRef<string | null>(null);
 
   const reportViolation = useCallback(() => {
     const now = Date.now();
@@ -101,20 +103,29 @@ export default function FocusPage() {
 
   const complete = useCallback(() => {
     intentionalExitRef.current = true;
+    const completed = remaining <= 0;
+    const elapsed = completed ? minutes : Math.max(0, Math.round((minutes * 60 - remaining) / 60));
     const session = {
       id: `focus-${Date.now().toString(36)}`,
-      startedAt: new Date().toISOString(),
-      minutes,
+      startedAt: startedAtRef.current ?? new Date().toISOString(),
+      minutes: elapsed,
       task: task.trim() || "Focus session",
       strict,
-      completed: true,
+      completed,
       violations: violationRef.current,
     };
     recordFocus(session);
-    setLast({ minutes, task: session.task });
+    if (completed) {
+      void sendStudyWin(
+        `${elapsed} minute lock cleared`,
+        `${session.task} done. ${violationRef.current === 0 ? "Zero escapes." : `${violationRef.current} taps, still finished.`}`,
+      );
+    }
+    setLast({ minutes: elapsed, task: session.task });
     setPhase("done");
+    startedAtRef.current = null;
     if (document.fullscreenElement) document.exitFullscreen().catch(() => undefined);
-  }, [minutes, recordFocus, strict, task]);
+  }, [minutes, recordFocus, remaining, strict, task]);
 
   useEffect(() => {
     if (phase !== "running" || remaining > 0) return;
@@ -215,6 +226,7 @@ export default function FocusPage() {
 
   async function start() {
     resetGuard();
+    startedAtRef.current = new Date().toISOString();
     setRemaining(minutes * 60);
     setPhase("running");
     setLast(null);
@@ -230,13 +242,14 @@ export default function FocusPage() {
     if (phase === "running") {
       recordFocus({
         id: `focus-${Date.now().toString(36)}`,
-        startedAt: new Date().toISOString(),
+        startedAt: startedAtRef.current ?? new Date().toISOString(),
         minutes: Math.max(0, Math.round((minutes * 60 - remaining) / 60)),
         task: task.trim() || "Focus session",
         strict,
         completed: false,
         violations: violationRef.current,
       });
+      startedAtRef.current = null;
     }
     setPhase("idle");
     setRemaining(minutes * 60);
@@ -245,7 +258,7 @@ export default function FocusPage() {
 
   const aura = focusAuras.find((item) => item.id === focusAura) ?? focusAuras[0];
   const todayKey = mounted ? dateKey() : "";
-  const todaySessions = focusSessions.filter((session) => session.startedAt.slice(0, 10) === todayKey);
+  const todaySessions = focusSessions.filter((session) => dateKey(new Date(session.startedAt)) === todayKey);
   const todayMinutes = todaySessions.reduce((sum, session) => sum + session.minutes, 0);
   const totalMinutes = focusSessions.reduce((sum, session) => sum + session.minutes, 0);
 
@@ -275,14 +288,14 @@ export default function FocusPage() {
           <div className="mt-7 flex items-center gap-3">
             <Pet mood="focus" color={profile?.petColor ?? "lime"} size={110} className="hidden sm:block" />
             <Button onClick={complete} variant="outline" size="md">
-              <Check className="h-4 w-4" /> Finish early
+              <Check className="h-4 w-4" /> Stop & log
             </Button>
             <Button onClick={stop} variant="ghost" size="md">
               Abort
             </Button>
           </div>
           {fullscreenActive ? (
-            <p className="mt-3 text-[10px] text-paper/30">Fullscreen on · tab, blur aur shortcut pe nazar hai</p>
+            <p className="mt-3 text-[10px] text-paper/30">Fullscreen, tab switch, blur aur shortcuts par nazar hai</p>
           ) : null}
           {showReenter && strict ? (
             <Button

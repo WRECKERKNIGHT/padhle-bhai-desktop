@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { AchievementToast } from "@/components/app/achievement-toast";
 import { AppGate } from "@/components/app/app-gate";
 import { Sidebar } from "@/components/app/sidebar";
 import { Topbar } from "@/components/app/topbar";
@@ -30,6 +31,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </Suspense>
           <Suspense fallback={null}>
             <PetChat />
+          </Suspense>
+          <Suspense fallback={null}>
+            <AchievementToast />
           </Suspense>
         </div>
       </div>

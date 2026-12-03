@@ -6,6 +6,7 @@ import { ButtonLink } from "@/components/ui/button";
 import {
   CareerAnchor,
   DeskStats,
+  LastLecture,
   PetCard,
   StreakStrip,
   TodayMissions,
@@ -84,6 +85,7 @@ export default function DeskPage() {
         <div className="space-y-5">
           <TodayPlan />
           <TodayMissions />
+          <LastLecture />
           <WeakTopics />
           <Link
             href="/app/practice"

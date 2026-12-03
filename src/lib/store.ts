@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { dateKey } from "./utils";
+import { missionBonus, missionById, type MissionId } from "./missions";
 import { profileEffects } from "./profile-data";
 import { ratingDeltaForAnswer } from "./rating";
 import { stickerRules, type StickerId } from "./stickers";
@@ -67,6 +68,8 @@ type Store = {
   rewindTokens: number;
   streak: number;
   bestStreak: number;
+  streakFreezes: number;
+  lastFreezeAt: string | null;
   lastActive: string | null;
   answered: number;
   correct: number;
@@ -77,6 +80,7 @@ type Store = {
   attempts: Record<string, AttemptStat>;
   answerLog: AnswerLogEntry[];
   missions: Record<string, boolean>;
+  missionClaims: Record<string, boolean>;
   mockResults: MockResult[];
   bossResults: BossResult[];
   stickers: StickerId[];
@@ -157,6 +161,7 @@ type Store = {
   upsertNote: (note: Note) => void;
   deleteNote: (id: string) => void;
   recordLecture: (lecture: LectureProgress) => void;
+  updateLectureProgress: (lecture: LectureProgress) => void;
   recordFocus: (session: FocusSession) => void;
   recordLectureFocus: (session: LectureFocusSession) => void;
   recordBattle: (battle: BattleRecord) => void;
@@ -181,6 +186,8 @@ const initialData = () => ({
   rewindTokens: 0,
   streak: 0,
   bestStreak: 0,
+  streakFreezes: 1,
+  lastFreezeAt: null,
   lastActive: null,
   answered: 0,
   correct: 0,
@@ -191,6 +198,7 @@ const initialData = () => ({
   attempts: {} as Record<string, AttemptStat>,
   answerLog: [] as AnswerLogEntry[],
   missions: {} as Record<string, boolean>,
+  missionClaims: {} as Record<string, boolean>,
   mockResults: [] as MockResult[],
   bossResults: [] as BossResult[],
   stickers: [] as StickerId[],
@@ -366,11 +374,17 @@ export const useStore = create<Store>()(
         };
         const isNewDay = state.lastActive !== today;
         const yesterday = dateKey(new Date(Date.now() - 86_400_000));
+        const twoDaysAgo = dateKey(new Date(Date.now() - 2 * 86_400_000));
+        const usedFreeze = isNewDay && state.lastActive === twoDaysAgo && state.streakFreezes > 0;
         const streak = isNewDay
           ? state.lastActive === yesterday
             ? state.streak + 1
-            : 1
+            : usedFreeze
+              ? state.streak + 1
+              : 1
           : state.streak;
+        const streakFreezes = usedFreeze ? state.streakFreezes - 1 : state.streakFreezes;
+        const lastFreezeAt = usedFreeze ? today : state.lastFreezeAt;
         const todayStats = state.today.date === today ? state.today : emptyToday();
         const wasMistake = state.mistakes.includes(questionId);
         const fixCount = (state.fixes[questionId] ?? 0) + (wasMistake && correct ? 1 : 0);
@@ -413,6 +427,15 @@ export const useStore = create<Store>()(
             : correct
               ? state.mistakes
               : Array.from(new Set([...state.mistakes, questionId]));
+        const freezeMemory: PetMemory | null = usedFreeze
+          ? {
+              id: `mem-freeze-${today}`,
+              key: `freeze-${today}`,
+              kind: "streak",
+              text: `Streak freeze used. ${streak} day run still alive.`,
+              at: new Date().toISOString(),
+            }
+          : null;
 
         set({
           xp: state.xp + earnedXp,
@@ -420,6 +443,8 @@ export const useStore = create<Store>()(
           rating: state.rating + ratingGain,
           streak,
           bestStreak: Math.max(state.bestStreak, streak),
+          streakFreezes,
+          lastFreezeAt,
           lastActive: today,
           answered: state.answered + 1,
           correct: state.correct + (correct ? 1 : 0),
@@ -427,13 +452,14 @@ export const useStore = create<Store>()(
             date: today,
             answered: todayStats.answered + 1,
             correct: todayStats.correct + (correct ? 1 : 0),
-            xp: todayStats.xp + xp,
+            xp: todayStats.xp + earnedXp,
           },
           mistakes,
           fixes: nextFixes,
           mistakesFixed,
           attempts,
           answerLog: [entry, ...(state.answerLog ?? [])].slice(0, 2000),
+          petMemories: freezeMemory ? withMemory(state.petMemories, freezeMemory) : state.petMemories,
           stickers: withUnlockedStickers({
             answered: state.answered + 1,
             streak,
@@ -465,8 +491,44 @@ export const useStore = create<Store>()(
         }),
 
       toggleMission: (missionId) => {
-        const key = `${dateKey()}:${missionId}`;
-        set((state) => ({ missions: { ...state.missions, [key]: !state.missions[key] } }));
+        set((state) => {
+          const today = dateKey();
+          const key = `${today}:${missionId}`;
+          const wasDone = Boolean(state.missions[key]);
+          const missions = { ...state.missions, [key]: !wasDone };
+          if (wasDone) return { missions };
+
+          const mission = missionById.get(missionId as MissionId);
+          const todayStats = state.today.date === today ? state.today : emptyToday();
+          const missionClaims = { ...state.missionClaims };
+          let xp = state.xp;
+          let coins = state.coins;
+          let todayXp = todayStats.xp;
+
+          if (mission && !missionClaims[key]) {
+            missionClaims[key] = true;
+            xp += mission.xp;
+            coins += mission.coins;
+            todayXp += mission.xp;
+          }
+
+          const allDone = Array.from(missionById.keys()).every((id) => missions[`${today}:${id}`]);
+          const bonusKey = `${today}:all`;
+          if (allDone && !missionClaims[bonusKey]) {
+            missionClaims[bonusKey] = true;
+            xp += missionBonus.xp;
+            coins += missionBonus.coins;
+            todayXp += missionBonus.xp;
+          }
+
+          return {
+            missions,
+            missionClaims,
+            xp,
+            coins,
+            today: { ...todayStats, xp: todayXp },
+          };
+        });
       },
 
       recordMock: (result) =>
@@ -823,10 +885,15 @@ export const useStore = create<Store>()(
 
       recordLecture: (lecture) =>
         set((state) => {
-          const exists = state.lectures.some((item) => item.videoId === lecture.videoId);
-          const lectures = exists
+          const existing = state.lectures.find((item) => item.videoId === lecture.videoId);
+          const lectures = existing
             ? state.lectures.map((item) => (item.videoId === lecture.videoId ? lecture : item))
             : [lecture, ...state.lectures];
+          const newlyCompleted = lecture.completed && !existing?.completed;
+          const xpGain = newlyCompleted ? 30 : 0;
+          const coinGain = newlyCompleted ? 3 : 0;
+          const today = dateKey();
+          const todayStats = state.today.date === today ? state.today : emptyToday();
           const memory: PetMemory = {
             id: `mem-lecture-${lecture.videoId}-${lecture.updatedAt.slice(0, 10)}`,
             key: `lecture-${lecture.videoId}-${lecture.updatedAt.slice(0, 10)}`,
@@ -836,8 +903,11 @@ export const useStore = create<Store>()(
           };
           return {
             lectures: lectures.slice(0, 60),
-            petBond: Math.min(999, state.petBond + 1),
-            petMemories: withMemory(state.petMemories, memory),
+            xp: state.xp + xpGain,
+            coins: state.coins + coinGain,
+            today: { ...todayStats, xp: todayStats.xp + xpGain },
+            petBond: Math.min(999, state.petBond + (newlyCompleted ? 1 : 0)),
+            petMemories: newlyCompleted ? withMemory(state.petMemories, memory) : state.petMemories,
             stickers: withUnlockedStickers({
               answered: state.answered,
               streak: state.streak,
@@ -854,10 +924,36 @@ export const useStore = create<Store>()(
           };
         }),
 
+      updateLectureProgress: (lecture) =>
+        set((state) => {
+          const existing = state.lectures.find((item) => item.videoId === lecture.videoId);
+          if (!existing) {
+            return { lectures: [lecture, ...state.lectures].slice(0, 60) };
+          }
+          const lectures = state.lectures.map((item) =>
+            item.videoId === lecture.videoId
+              ? {
+                  ...item,
+                  title: lecture.title,
+                  channel: lecture.channel,
+                  subject: lecture.subject,
+                  chapter: lecture.chapter ?? item.chapter,
+                  watchedSec: Math.max(item.watchedSec, lecture.watchedSec),
+                  completed: item.completed || lecture.completed,
+                  updatedAt: lecture.updatedAt,
+                }
+              : item,
+          );
+          return { lectures };
+        }),
+
       recordFocus: (session) =>
         set((state) => {
           const focusSessions = [session, ...state.focusSessions].slice(0, 100);
           const cometTrail = session.completed && state.ownedUpgrades.includes("pet-comet");
+          const earnedXp = session.completed ? Math.round(session.minutes * 2) : 0;
+          const today = dateKey();
+          const todayStats = state.today.date === today ? state.today : emptyToday();
           const memory: PetMemory = {
             id: `mem-focus-${session.id}`,
             key: `focus-${session.id}`,
@@ -871,8 +967,9 @@ export const useStore = create<Store>()(
           };
           return {
             focusSessions,
-            xp: state.xp + (session.completed ? Math.round(session.minutes * 2) : 0),
+            xp: state.xp + earnedXp,
             coins: state.coins + (session.completed ? Math.max(2, Math.round(session.minutes / 5)) : 0),
+            today: { ...todayStats, xp: todayStats.xp + earnedXp },
             petBond: Math.min(999, state.petBond + (session.completed ? (cometTrail ? 4 : 2) : 0)),
             petMemories: withMemory(state.petMemories, memory),
             stickers: withUnlockedStickers({
@@ -907,9 +1004,12 @@ export const useStore = create<Store>()(
           const earnedXp = session.completed
             ? Math.round(session.focusMinutes * 2) + session.quizCorrect * 10
             : 0;
+          const today = dateKey();
+          const todayStats = state.today.date === today ? state.today : emptyToday();
           return {
             lectureFocusSessions,
             xp: state.xp + earnedXp,
+            today: { ...todayStats, xp: todayStats.xp + earnedXp },
             coins:
               state.coins +
               (session.completed ? Math.max(2, Math.round(session.focusMinutes / 5)) + session.quizCorrect * 2 : 0),
@@ -969,7 +1069,7 @@ export const useStore = create<Store>()(
     }),
     {
       name: "padhle-bhai-v1",
-      version: 5,
+      version: 6,
       migrate: (persistedState) => {
         const persisted = (persistedState ?? {}) as Partial<Store>;
         return {
@@ -980,6 +1080,10 @@ export const useStore = create<Store>()(
           spotlightCharges: typeof persisted.spotlightCharges === "number" ? persisted.spotlightCharges : 0,
           spotlight: persisted.spotlight ?? null,
           rewindTokens: typeof persisted.rewindTokens === "number" ? persisted.rewindTokens : 0,
+          streakFreezes: typeof persisted.streakFreezes === "number" ? persisted.streakFreezes : 1,
+          lastFreezeAt: typeof persisted.lastFreezeAt === "string" ? persisted.lastFreezeAt : null,
+          missionClaims:
+            persisted.missionClaims && typeof persisted.missionClaims === "object" ? persisted.missionClaims : {},
           squadMessages: Array.isArray(persisted.squadMessages) ? persisted.squadMessages : [],
         } as Store;
       },

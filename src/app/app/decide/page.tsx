@@ -30,7 +30,7 @@ export default function DecidePage() {
   const today = mounted ? planForToday(planner) : null;
   const dueBlocks = today ? today.blocks.filter((block) => !block.done && block.kind !== "rest").length : 0;
   const focusMinutesToday = focusSessions
-    .filter((session) => session.startedAt.slice(0, 10) === (mounted ? dateKey() : ""))
+    .filter((session) => (mounted ? dateKey(new Date(session.startedAt)) === dateKey() : false))
     .reduce((sum, session) => sum + session.minutes, 0);
   const exam = examBySlug(profile?.exam ?? "jee-main");
   const daysToExam = mounted && exam ? daysUntil(exam.date) : 200;
