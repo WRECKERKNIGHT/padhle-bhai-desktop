@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, ArrowRight, Cloud, Download, LogOut, Mail, RotateCcw, Upload } from "lucide-react";
+import { UpdateStatus } from "@/components/app/update-status";
 import { GoogleAuthButton } from "@/components/auth/google-button";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { exportProgressBackup, importProgressBackup } from "@/lib/backup";
+import { exams } from "@/lib/content";
 import { useStore } from "@/lib/store";
 import { cloudConfigured, getSupabase } from "@/lib/supabase";
 import { formatNumber } from "@/lib/utils";
@@ -19,7 +21,12 @@ export default function AccountPage() {
   const streak = useStore((state) => state.streak);
   const answered = useStore((state) => state.answered);
   const endGuest = useStore((state) => state.endGuest);
+  const updateProfile = useStore((state) => state.updateProfile);
 
+  const [name, setName] = useState(profile?.name ?? "");
+  const [targetExam, setTargetExam] = useState(profile?.exam ?? "jee-main");
+  const [attemptYear, setAttemptYear] = useState(profile?.attemptYear ?? "");
+  const [profileSaved, setProfileSaved] = useState(false);
   const [email, setEmail] = useState("");
   const [token, setToken] = useState("");
   const [sent, setSent] = useState(false);
@@ -40,6 +47,20 @@ export default function AccountPage() {
     });
     return () => data.subscription.unsubscribe();
   }, [supabase]);
+
+  function saveProfile() {
+    const nextName = name.trim().slice(0, 40);
+    if (!nextName) return;
+    updateProfile({
+      name: nextName,
+      exam: targetExam,
+      attemptYear: attemptYear.trim().slice(0, 4),
+    });
+    setName(nextName);
+    setAttemptYear(attemptYear.trim().slice(0, 4));
+    setProfileSaved(true);
+    window.setTimeout(() => setProfileSaved(false), 1800);
+  }
 
   async function sendCode() {
     if (!supabase || !email.trim()) return;
@@ -152,6 +173,60 @@ export default function AccountPage() {
           </div>
         ))}
       </div>
+
+      <section className="mt-6 ink-card p-5 sm:p-6">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="text-sm font-semibold">Your setup</h2>
+            <p className="mt-1 text-xs leading-relaxed text-paper/45">
+              This is the local profile your planner, pet and study shelf read from.
+            </p>
+          </div>
+          <span className="text-[10px] text-paper/25">{profile?.klass ?? "Class not set"}</span>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <label className="block">
+            <span className="text-xs text-paper/45">Display name</span>
+            <input
+              value={name}
+              onChange={(event) => setName(event.target.value.slice(0, 40))}
+              placeholder="Bhai"
+              autoComplete="nickname"
+              className="mt-1.5 h-11 w-full rounded-2xl border border-line bg-ink px-4 text-sm text-paper outline-none transition focus:border-lime"
+            />
+          </label>
+          <label className="block">
+            <span className="text-xs text-paper/45">Target exam</span>
+            <select
+              value={targetExam}
+              onChange={(event) => setTargetExam(event.target.value)}
+              className="mt-1.5 h-11 w-full rounded-2xl border border-line bg-ink px-3 text-sm text-paper outline-none transition focus:border-lime"
+            >
+              {exams.map((exam) => (
+                <option key={exam.slug} value={exam.slug}>
+                  {exam.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="text-xs text-paper/45">Attempt year</span>
+            <input
+              value={attemptYear}
+              onChange={(event) => setAttemptYear(event.target.value.replace(/\D/g, "").slice(0, 4))}
+              inputMode="numeric"
+              placeholder="2027"
+              className="mt-1.5 h-11 w-full rounded-2xl border border-line bg-ink px-4 text-sm text-paper outline-none transition focus:border-lime"
+            />
+          </label>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <Button onClick={saveProfile} disabled={!name.trim()} size="md">
+            Save profile
+          </Button>
+          {profileSaved ? <span className="text-[11px] font-semibold text-lime">Saved</span> : null}
+        </div>
+      </section>
 
       {!cloudConfigured ? (
         <section className="mt-6 ink-card p-5 sm:p-6">
@@ -266,6 +341,8 @@ export default function AccountPage() {
           {error}
         </p>
       ) : null}
+
+      <UpdateStatus />
 
       <div className="mt-6 flex flex-wrap gap-2">
         <button

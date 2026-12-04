@@ -4,9 +4,11 @@ import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
+  BookOpenCheck,
   Brain,
   Check,
   Flame,
+  GraduationCap,
   Lightbulb,
   Play,
   Snowflake,
@@ -22,6 +24,13 @@ import { petAccessoryFromActivity } from "@/lib/pet-mood";
 import { planForToday } from "@/lib/planner";
 import { publishedQuestionById as questionById } from "@/lib/question-bank";
 import { useStore } from "@/lib/store";
+import {
+  patternForSource,
+  sourceById,
+  subjectsForSource,
+  totalChaptersForSource,
+  type StudyClass,
+} from "@/lib/study-library";
 import { dateKey, daysUntil, formatNumber, percent } from "@/lib/utils";
 import type { PetMood } from "@/lib/types";
 
@@ -293,6 +302,85 @@ export function LastLecture() {
           </Link>
         </div>
       )}
+    </section>
+  );
+}
+
+export function StudyShelf() {
+  const profile = useStore((state) => state.profile);
+  const board = sourceById(profile?.studySource ?? profile?.board ?? "cbse");
+  const isExam = board.kind === "exam";
+  const classValue = Number(profile?.studyClass ?? 10);
+  const klass: StudyClass = isExam
+    ? 12
+    : classValue === 9 || classValue === 10 || classValue === 11 || classValue === 12
+      ? classValue
+      : 10;
+  const subjects = subjectsForSource(board.id, klass);
+  const chapters = totalChaptersForSource(board.id, klass);
+  const pattern = patternForSource(board.id, klass);
+
+  return (
+    <section className="relative overflow-hidden rounded-[1.5rem] border border-line bg-ink-2 p-5">
+      <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-tangerine/10 blur-3xl" />
+      <div className="relative flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <BookOpenCheck className="h-4 w-4 text-lime" />
+          <h2 className="text-sm font-semibold">Study shelf</h2>
+        </div>
+        <Link href="/app/study" className="text-[11px] text-paper/35 transition hover:text-lime">
+          Open all
+        </Link>
+      </div>
+
+      <div className="relative mt-3 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="mono-label text-paper/30">{isExam ? "Entrance exam" : board.kind === "national" ? "National board" : "State board"}</p>
+          <h3 className="display mt-1 text-2xl leading-tight">{board.short}</h3>
+          <p className="mt-1 text-[11px] leading-relaxed text-paper/40">
+            {isExam ? "Class 11-12" : `Class ${klass}`} · {board.region}
+          </p>
+        </div>
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-line bg-ink text-lime">
+          <GraduationCap className="h-5 w-5" />
+        </span>
+      </div>
+
+      <div className="relative mt-3 grid grid-cols-3 gap-2 text-center">
+        {[
+          { label: "Subjects", value: String(subjects.length) },
+          { label: "Chapters", value: String(chapters) },
+          { label: "Paper", value: `${pattern.durationMinutes}m` },
+        ].map((item) => (
+          <div key={item.label} className="rounded-xl border border-line bg-ink px-2 py-2">
+            <p className="mono-label text-paper/25">{item.label}</p>
+            <p className="display mt-0.5 text-lg text-paper/80">{item.value}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="relative mt-3 flex flex-wrap gap-1.5">
+        {subjects.slice(0, 4).map((subject) => (
+          <Link
+            key={subject}
+            href={
+              isExam
+                ? `/app/study?source=${board.id}&subject=${encodeURIComponent(subject)}`
+                : `/app/study?board=${board.id}&class=${klass}&subject=${encodeURIComponent(subject)}`
+            }
+            className="rounded-full border border-line px-2.5 py-1 text-[10px] text-paper/40 transition hover:border-lime/35 hover:text-lime"
+          >
+            {subject}
+          </Link>
+        ))}
+      </div>
+
+      <Link
+        href={isExam ? `/app/study?source=${board.id}` : `/app/study?board=${board.id}&class=${klass}`}
+        className="relative mt-4 flex h-10 items-center justify-center gap-2 rounded-full bg-lime text-xs font-semibold text-ink transition hover:brightness-105"
+      >
+        Open chapter shelf <ArrowRight className="h-3.5 w-3.5" />
+      </Link>
     </section>
   );
 }

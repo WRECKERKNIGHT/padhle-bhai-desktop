@@ -9,6 +9,7 @@ import {
   LastLecture,
   PetCard,
   StreakStrip,
+  StudyShelf,
   TodayMissions,
   TodayPlan,
   WeakTopics,
@@ -84,6 +85,7 @@ export default function DeskPage() {
       <div className="mt-5 grid gap-5 lg:grid-cols-[1.5fr_1fr]">
         <div className="space-y-5">
           <TodayPlan />
+          <StudyShelf />
           <TodayMissions />
           <LastLecture />
           <WeakTopics />

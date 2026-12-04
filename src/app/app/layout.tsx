@@ -6,6 +6,7 @@ import { Sidebar } from "@/components/app/sidebar";
 import { Topbar } from "@/components/app/topbar";
 import { BottomTabs } from "@/components/app/bottom-tabs";
 import { PetChat } from "@/components/app/pet-chat";
+import { StudyNotch } from "@/components/app/study-notch";
 
 export const metadata: Metadata = {
   title: "The Desk",
@@ -32,6 +33,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <Suspense fallback={null}>
             <PetChat />
           </Suspense>
+          <StudyNotch />
           <Suspense fallback={null}>
             <AchievementToast />
           </Suspense>

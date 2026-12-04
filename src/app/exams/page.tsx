@@ -3,7 +3,9 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { DaysLeft } from "@/components/countdown";
+import { StateBoardExplorer } from "@/components/study/state-board-explorer";
 import { examDisclaimer, exams } from "@/lib/content";
+import { examSources } from "@/lib/study-library";
 
 export const metadata: Metadata = {
   title: "Exams",
@@ -46,6 +48,37 @@ export default function ExamsPage() {
           Same desk, different syllabus, different countdown. Choose an exam to see what it actually tests,
           how the daily missions change, and where to start.
         </p>
+
+        <StateBoardExplorer />
+
+        <section className="mt-10 rounded-[1.5rem] border border-line bg-ink-2 p-4 sm:p-5">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="mono-label text-lime">Entrance exam shelves</p>
+              <h2 className="display mt-1 text-2xl">Notes, formulas, papers and banks per exam.</h2>
+            </div>
+            <Link href="/app/study" className="text-[11px] font-semibold text-paper/40 transition hover:text-lime">
+              Open study shelf <ArrowRight className="inline h-3 w-3" />
+            </Link>
+          </div>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {examSources
+              .filter((source) => !["cbse-10", "cbse-11", "cbse-12"].includes(source.examSlug ?? ""))
+              .map((source) => (
+                <Link
+                  key={source.id}
+                  href={`/app/study?source=${source.id}`}
+                  className="group flex items-center justify-between gap-3 rounded-xl border border-line bg-ink px-3 py-3 transition hover:border-lime/40 hover:bg-ink-3/50"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-xs font-semibold text-paper/75">{source.name}</span>
+                    <span className="mt-0.5 block truncate text-[10px] text-paper/30">{source.paperLine}</span>
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-paper/25 transition group-hover:text-lime" />
+                </Link>
+              ))}
+          </div>
+        </section>
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {exams.map((exam) => (

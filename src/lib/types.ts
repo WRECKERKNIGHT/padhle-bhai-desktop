@@ -201,6 +201,9 @@ export type Profile = {
   equippedEffect?: ProfileEffect | null;
   deskTitle?: string;
   friendCode?: string;
+  board?: string;
+  studySource?: string;
+  studyClass?: string;
 };
 
 export type Exam = {

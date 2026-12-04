@@ -2,6 +2,7 @@ import {
   BarChart3,
   BellRing,
   BookOpen,
+  BookOpenCheck,
   Brain,
   CalendarDays,
   ClipboardList,
@@ -50,6 +51,7 @@ export const navGroups: NavGroup[] = [
     label: "Prepare",
     items: [
       { href: "/app/planner", label: "Planner", icon: CalendarDays },
+      { href: "/app/study", label: "Study Shelf", icon: BookOpenCheck },
       { href: "/app/syllabus", label: "Syllabus", icon: ClipboardList },
       { href: "/app/weightage", label: "Weightage", icon: Scale },
       { href: "/app/pyqs", label: "PYQ Lab", icon: GraduationCap },
