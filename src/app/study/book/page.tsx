@@ -1,0 +1,142 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, BookOpenText } from "lucide-react";
+import { BookNotes } from "@/components/study/material-book";
+import { BookPrintButton } from "@/components/study/book-print-button";
+import { bookSlug, normalizeChapterBook, type ChapterBook } from "@/lib/study-book";
+
+export const instant = false;
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+function param(params: Record<string, string | string[] | undefined>, key: string) {
+  const value = params[key];
+  return Array.isArray(value) ? value[0] : value;
+}
+
+async function readBook(subject: string, chapter: string): Promise<ChapterBook | null> {
+  try {
+    const file = path.join(process.cwd(), "public", "study-books", `${bookSlug(subject, chapter)}.json`);
+    const raw = await fs.readFile(file, "utf8");
+    return normalizeChapterBook(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
+
+function practiceExam(source: string | undefined, klass: string | undefined) {
+  if (source === "cbse") {
+    const numeric = Number(klass);
+    if (numeric >= 12) return "cbse-12";
+    if (numeric === 11) return "cbse-11";
+    return "cbse-10";
+  }
+  if (source === "jee-main" || source === "jee-advanced" || source === "neet" || source === "cuet") {
+    return source;
+  }
+  return "jee-main";
+}
+
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+  const chapter = param(params, "chapter");
+  const subject = param(params, "subject");
+  return {
+    title: chapter && subject ? `${chapter} - ${subject} | Padhle Mittar` : "Chapter book | Padhle Mittar",
+    robots: { index: false, follow: false },
+  };
+}
+
+export default async function StudyBookPage({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+  const subject = param(params, "subject")?.trim() ?? "";
+  const chapter = param(params, "chapter")?.trim() ?? "";
+  const source = param(params, "source");
+  const klass = param(params, "class");
+  const book = subject && chapter ? await readBook(subject, chapter) : null;
+  const practiceHref =
+    subject && chapter
+      ? `/app/practice?exam=${encodeURIComponent(practiceExam(source, klass))}&subject=${encodeURIComponent(subject)}&chapter=${encodeURIComponent(chapter)}`
+      : "/app/practice";
+
+  return (
+    <main className="min-h-screen bg-[#efe9dc] text-ink print:bg-white">
+      <style>{`
+        @media print {
+          @page { margin: 14mm; }
+          body { background: #fff !important; }
+          .print-hide { display: none !important; }
+          .print-sheet { box-shadow: none !important; border: 0 !important; padding: 0 !important; max-width: none !important; }
+          article, section { break-inside: avoid; }
+        }
+      `}</style>
+
+      <div className="print-hide sticky top-0 z-10 border-b border-ink/10 bg-[#efe9dc]/95 backdrop-blur">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
+          <Link
+            href="/app/study"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full border border-ink/15 px-3 text-[11px] font-semibold text-ink/60 transition hover:bg-ink hover:text-paper"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Study shelf
+          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href={practiceHref}
+              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-ink/15 px-3 text-[11px] font-semibold text-ink/60 transition hover:bg-ink hover:text-paper"
+            >
+              Practice <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <BookPrintButton />
+          </div>
+        </div>
+      </div>
+
+      <article className="print-sheet mx-auto my-6 max-w-3xl border-[1.5px] border-ink/20 bg-[#fbf7ee] px-5 py-7 shadow-[10px_10px_0_0_rgba(11,11,12,0.08)] sm:px-10 sm:py-10">
+        <header className="border-b border-ink/15 pb-5">
+          <div className="flex items-center gap-2 text-ink/40">
+            <BookOpenText className="h-4 w-4" />
+            <p className="mono-label">Padhle Mittar / chapter book</p>
+          </div>
+          <h1 className="serif mt-2 text-3xl leading-tight sm:text-4xl">{chapter || "Chapter"}</h1>
+          <p className="mt-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-ink/40">
+            {[subject, source === "cbse" && klass ? `Class ${klass}` : source].filter(Boolean).join(" / ")}
+          </p>
+          <p className="mt-3 max-w-2xl text-[12px] leading-relaxed text-ink/50">
+            English concept + Hinglish explanation, key points, mistakes, worked examples, formula strip and
+            revision cues. Print karke copy mein lagao ya PDF save karo.
+          </p>
+        </header>
+
+        <div className="mt-6">
+          {book ? (
+            <BookNotes book={book} />
+          ) : (
+            <div className="rounded-2xl border border-dashed border-ink/20 bg-ink/[0.03] p-6">
+              <h2 className="display text-xl">{chapter || "Yeh chapter"} ka full book abhi ready nahi hai.</h2>
+              <p className="mt-2 max-w-xl text-[11px] leading-relaxed text-ink/50">
+                Shelf par core notes, formula desk aur question bank available hain. Full book version generate hone ke
+                baad yahi page print/PDF ke liye ready ho jayega.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link
+                  href="/app/study"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-ink px-4 text-[11px] font-semibold text-paper"
+                >
+                  Open study shelf <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href={practiceHref}
+                  className="inline-flex min-h-10 items-center gap-2 rounded-full border border-ink/20 px-4 text-[11px] font-semibold text-ink/60"
+                >
+                  Practice chapter
+                </Link>
+              </div>
+            </div>
+          )}
+        </div>
+      </article>
+    </main>
+  );
+}

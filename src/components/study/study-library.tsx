@@ -18,6 +18,7 @@ import {
 import { ChapterVisual } from "@/components/study/chapter-visual";
 import { MaterialBook, type MaterialKind } from "@/components/study/material-book";
 import { materialForChapter } from "@/lib/study-content";
+import { loadChapterBook, type ChapterBook } from "@/lib/study-book";
 import {
   boards,
   chaptersForSource,
@@ -103,6 +104,7 @@ export function StudyLibrary() {
   const [chapterName, setChapterName] = useState<string | null>(initialChapter);
   const [active, setActive] = useState<MaterialKind>("notes");
   const [query, setQuery] = useState("");
+  const [bookState, setBookState] = useState<{ key: string; book: ChapterBook | null }>({ key: "", book: null });
 
   const board = sourceById(boardId);
   const isExam = board.kind === "exam";
@@ -112,6 +114,9 @@ export function StudyLibrary() {
     [board.id, klass, subject],
   );
   const selectedChapter = chapterName ? chapters.find((chapter) => chapter.name === chapterName) ?? null : null;
+  const bookKey = subject && selectedChapter ? `${subject}::${selectedChapter.name}` : "";
+  const book = bookState.key === bookKey ? bookState.book : null;
+  const bookLoading = Boolean(bookKey) && bookState.key !== bookKey;
   const meta = subject ? subjectMeta[subject] ?? subjectMeta.Science : null;
   const pattern = useMemo(() => patternForSource(board.id, klass), [board.id, klass]);
   const material = useMemo(
@@ -121,6 +126,18 @@ export function StudyLibrary() {
         : null,
     [board.id, klass, pattern, selectedChapter, subject],
   );
+
+  useEffect(() => {
+    if (!bookKey || !subject || !selectedChapter) return;
+    let alive = true;
+    loadChapterBook(subject, selectedChapter.name).then((next) => {
+      if (!alive) return;
+      setBookState({ key: bookKey, book: next });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [bookKey, selectedChapter, subject]);
 
   const filteredChapters = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -210,6 +227,23 @@ export function StudyLibrary() {
 
   const step = selectedChapter ? 3 : subject ? 2 : 1;
   const subjectRevision = subject ? revisedBySubject[subject] ?? 0 : 0;
+  const practiceExam = isExam
+    ? board.examSlug ?? "jee-main"
+    : board.id === "cbse"
+      ? klass >= 12
+        ? "cbse-12"
+        : klass === 11
+          ? "cbse-11"
+          : "cbse-10"
+      : profile?.exam ?? "jee-main";
+  const practiceHref =
+    subject && selectedChapter
+      ? `/app/practice?exam=${encodeURIComponent(practiceExam)}&subject=${encodeURIComponent(subject)}&chapter=${encodeURIComponent(selectedChapter.name)}`
+      : "/app/practice";
+  const bookHref =
+    subject && selectedChapter
+      ? `/study/book?source=${encodeURIComponent(board.id)}&class=${klass}&subject=${encodeURIComponent(subject)}&chapter=${encodeURIComponent(selectedChapter.name)}`
+      : "/study/book";
 
   return (
     <div className="mx-auto max-w-7xl pb-8">
@@ -525,7 +559,9 @@ export function StudyLibrary() {
                   </p>
                   <h2 className="display mt-1 text-3xl sm:text-4xl">{selectedChapter.name}</h2>
                   <p className="mt-1 text-[11px] text-paper/35">
-                    {isRevised ? "Marked revised. Keep it warm with a quick bank run." : "Four desks: notes, formula sheet, paper and question bank."}
+                    {isRevised
+                      ? "Marked revised. Keep it warm with a quick chapter practice run."
+                      : "Full book notes, short revision strip, formula sheet and chapter bank."}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -548,10 +584,18 @@ export function StudyLibrary() {
                     {isRevised ? "Revised" : "Mark revised"}
                   </button>
                   <Link
-                    href={`/app/practice?subject=${encodeURIComponent(subject)}`}
+                    href={bookHref}
+                    target="_blank"
+                    rel="noreferrer"
                     className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line px-4 text-[11px] font-semibold text-paper/55 transition hover:border-lime hover:text-lime"
                   >
-                    Practice <ArrowRight className="h-3.5 w-3.5" />
+                    Open in new tab <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
+                  <Link
+                    href={practiceHref}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-full border border-lime/40 bg-lime/10 px-4 text-[11px] font-semibold text-lime transition hover:bg-lime hover:text-ink"
+                  >
+                    Practice chapter <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
               </div>
@@ -626,6 +670,9 @@ export function StudyLibrary() {
                     chapter={selectedChapter.name}
                     material={material}
                     pattern={pattern}
+                    book={book}
+                    bookLoading={bookLoading}
+                    practiceHref={practiceHref}
                     active={active}
                     onChange={setActive}
                   />

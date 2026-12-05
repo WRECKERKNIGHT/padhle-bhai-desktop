@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MessageCircle, ScanLine, Send, Sparkles, Trash2, X } from "lucide-react";
+import { MessageCircle, ScanLine, Send, Sparkles, Trash2, Volume2, VolumeX, X } from "lucide-react";
 import { Pet } from "@/components/pet/pet";
 import { prepareImage } from "@/lib/image";
 import type { AskPetPayload } from "@/components/practice/ask-pet";
 import { planForToday } from "@/lib/planner";
 import { petAccessoryFromActivity, petMoodFromActivity } from "@/lib/pet-mood";
+import { speakPet, stopPetVoice } from "@/lib/pet-voice";
 import { useStore } from "@/lib/store";
 import { useMounted } from "@/lib/use-mounted";
 import { cn, dateKey } from "@/lib/utils";
@@ -55,6 +56,8 @@ function formatSolution(solution: DoubtSolution) {
   ].join("\n");
 }
 
+
+
 export function PetChat() {
   const mounted = useMounted();
   const pathname = usePathname();
@@ -71,6 +74,7 @@ export function PetChat() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [voiceOn, setVoiceOn] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -140,19 +144,23 @@ export function PetChat() {
         }),
       });
       const payload = (await response.json()) as { reply?: string };
+      const reply = payload.reply ?? "Kuch gadbad ho gayi. Phir bhej.";
       addChatMessage({
         id: nextChatId("-r"),
         role: "assistant",
-        content: payload.reply ?? "Kuch gadbad ho gayi. Phir bhej.",
+        content: reply,
         at: new Date().toISOString(),
       });
+      if (voiceOn) speakPet(reply);
     } catch {
+      const reply = "Network ne dhokha diya. Ek second, phir try kar.";
       addChatMessage({
         id: nextChatId("-e"),
         role: "assistant",
-        content: "Network ne dhokha diya. Ek second, phir try kar.",
+        content: reply,
         at: new Date().toISOString(),
       });
+      if (voiceOn) speakPet(reply);
     } finally {
       setBusy(false);
     }
@@ -195,22 +203,24 @@ export function PetChat() {
       });
       const payload = (await response.json()) as { solution?: DoubtSolution; error?: string };
       if (!response.ok || !payload.solution) throw new Error(payload.error ?? "Photo solve nahi hui.");
+      const reply = formatSolution(payload.solution);
       addChatMessage({
         id: nextChatId("-r"),
         role: "assistant",
-        content: formatSolution(payload.solution),
+        content: reply,
         at: new Date().toISOString(),
       });
+      if (voiceOn) speakPet(reply);
     } catch (error) {
+      const reply =
+        error instanceof Error ? error.message : "Photo solve nahi hui. Clear photo ya text doubt bhej.";
       addChatMessage({
         id: nextChatId("-e"),
         role: "assistant",
-        content:
-          error instanceof Error
-            ? error.message
-            : "Photo solve nahi hui. Clear photo ya text doubt bhej.",
+        content: reply,
         at: new Date().toISOString(),
       });
+      if (voiceOn) speakPet(reply);
     } finally {
       setBusy(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -262,6 +272,18 @@ export function PetChat() {
                 {busy ? "typing..." : `${mood} Â· ${focusMinutesToday} focus min today`}
               </p>
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (voiceOn) stopPetVoice();
+                setVoiceOn((value) => !value);
+              }}
+              aria-label={voiceOn ? "Turn pet voice off" : "Turn pet voice on"}
+              title={voiceOn ? "Voice on" : "Voice off"}
+              className={cn("text-paper/30 hover:text-paper", voiceOn && "text-lime")}
+            >
+              {voiceOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+            </button>
             {chat.length ? (
               <button type="button" onClick={clearChat} aria-label="Clear chat" className="text-paper/30 hover:text-paper">
                 <Trash2 className="h-4 w-4" />

@@ -19,7 +19,7 @@ export function Topbar() {
   const rating = useStore((state) => state.rating);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-ink/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-line bg-ink pt-[env(safe-area-inset-top)] select-none">
       <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
         <div className="flex items-center gap-3">
           <Suspense fallback={<div className="h-9 w-9 lg:hidden" aria-hidden="true" />}>

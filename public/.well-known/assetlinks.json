@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.padhlebhai",
+      "sha256_cert_fingerprints": [
+        "E4:8D:40:20:BE:D3:3C:11:85:2D:8B:B6:1F:8D:B1:76:67:D8:49:FE:D4:9B:08:38:0A:71:CA:61:0E:AF:78:4D"
+      ]
+    }
+  }
+]

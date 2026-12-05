@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Pet } from "@/components/pet/pet";
@@ -20,7 +20,6 @@ export function MobileDrawer() {
   const reduceMotion = useReducedMotion();
   const [openPath, setOpenPath] = useState<string | null>(null);
   const open = openPath === pathname;
-  const startX = useRef<number | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -36,23 +35,6 @@ export function MobileDrawer() {
     };
   }, [open]);
 
-  function onEdgeDown(event: ReactPointerEvent<HTMLDivElement>) {
-    startX.current = event.clientX;
-    event.currentTarget.setPointerCapture?.(event.pointerId);
-  }
-
-  function onEdgeMove(event: ReactPointerEvent<HTMLDivElement>) {
-    if (startX.current === null) return;
-    if (event.clientX - startX.current > 64) {
-      startX.current = null;
-      setOpenPath(pathname);
-    }
-  }
-
-  function onEdgeUp() {
-    startX.current = null;
-  }
-
   return (
     <>
       <button
@@ -64,17 +46,6 @@ export function MobileDrawer() {
       >
         <Menu className="h-4 w-4" />
       </button>
-
-      {!open ? (
-        <div
-          aria-hidden="true"
-          className="fixed left-0 top-0 z-30 h-dvh w-6 touch-pan-y lg:hidden"
-          onPointerDown={onEdgeDown}
-          onPointerMove={onEdgeMove}
-          onPointerUp={onEdgeUp}
-          onPointerCancel={onEdgeUp}
-        />
-      ) : null}
 
       <AnimatePresence>
         {open ? (
@@ -93,13 +64,13 @@ export function MobileDrawer() {
               role="dialog"
               aria-modal="true"
               aria-label="All features"
-              className="absolute inset-y-0 left-0 flex w-[min(86vw,22rem)] flex-col border-r border-line bg-ink-2 pb-[env(safe-area-inset-bottom)]"
+              className="absolute inset-y-0 left-0 flex w-[min(88vw,22rem)] flex-col border-r border-line bg-ink-2 pb-[env(safe-area-inset-bottom)]"
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
+              <div className="flex min-h-14 shrink-0 items-center justify-between border-b border-line px-4 pt-[env(safe-area-inset-top)]">
                 <Logo markClassName="h-8 w-8" />
                 <button
                   type="button"
@@ -111,7 +82,7 @@ export function MobileDrawer() {
                 </button>
               </div>
 
-              <nav className="flex-1 space-y-5 overflow-y-auto px-4 py-5" aria-label="All features">
+              <nav className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-5" aria-label="All features">
                 {navGroups.map((group) => (
                   <div key={group.label}>
                     <p className="mono-label px-2 text-paper/25">{group.label}</p>

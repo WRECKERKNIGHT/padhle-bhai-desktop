@@ -15,6 +15,8 @@ import {
   Music,
   RotateCcw,
   Sparkles,
+  Volume2,
+  VolumeX,
   Zap,
   type LucideIcon,
 } from "lucide-react";
@@ -22,6 +24,7 @@ import { StickerShelf } from "@/components/brand/meme-stickers";
 import { Pet, petAccessories, petKinds, petPalettes } from "@/components/pet/pet";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { downloadBhaiCard } from "@/lib/bhai-card";
+import { speakPet, stopPetVoice } from "@/lib/pet-voice";
 import { useStore } from "@/lib/store";
 import { useMounted } from "@/lib/use-mounted";
 import { cn, formatNumber } from "@/lib/utils";
@@ -100,6 +103,7 @@ export default function PetPage() {
   const [trickLine, setTrickLine] = useState<string | null>(null);
   const [cardBusy, setCardBusy] = useState(false);
   const [cardDone, setCardDone] = useState(false);
+  const [voiceOn, setVoiceOn] = useState(false);
   const prefilled = useRef(false);
 
   useEffect(() => {
@@ -138,6 +142,7 @@ export default function PetPage() {
     setMood(trick.mood);
     setTrickLine(trick.line);
     playWithPet(trick.id);
+    if (voiceOn) speakPet(trick.line);
   }
 
   async function makeCard() {
@@ -381,6 +386,21 @@ export default function PetPage() {
               <Heart className="h-4 w-4 text-lime" />
               <h2 className="text-sm font-semibold">Pet tricks</h2>
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (voiceOn) stopPetVoice();
+                setVoiceOn((value) => !value);
+              }}
+              aria-label={voiceOn ? "Turn pet voice off" : "Turn pet voice on"}
+              title={voiceOn ? "Voice on" : "Voice off"}
+              className={cn(
+                "grid h-7 w-7 place-items-center rounded-full border border-line text-paper/35 transition hover:border-lime hover:text-lime",
+                voiceOn && "border-lime text-lime",
+              )}
+            >
+              {voiceOn ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+            </button>
             <span className="rounded-full border border-line px-2.5 py-1 text-[10px] text-paper/35">
               Bond {petBond}
             </span>

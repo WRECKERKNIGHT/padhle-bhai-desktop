@@ -18,13 +18,13 @@ export const metadata: Metadata = {
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <AppGate>
-      <div className="flex min-h-dvh">
+      <div className="flex min-h-dvh overflow-x-clip">
         <Suspense fallback={null}>
           <Sidebar />
         </Suspense>
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
           <Topbar />
-          <main id="main" className="flex-1 px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-12">
+          <main id="main" className="min-w-0 flex-1 px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-12">
             {children}
           </main>
           <Suspense fallback={null}>

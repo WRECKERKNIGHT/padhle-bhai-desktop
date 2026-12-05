@@ -10,6 +10,7 @@ import {
   PlannerLevelFields,
   PlannerPreviewCard,
   PlannerRhythmFields,
+  PlannerRoadmapCard,
   PlannerSubjectFields,
   PlannerTimeFields,
   type PlannerDraft,
@@ -148,17 +149,17 @@ export default function PlannerSetupPage() {
         </span>
       </div>
 
-      <div className="mt-7 grid gap-4 lg:grid-cols-[1fr_0.9fr]">
+      <div className="mt-7 grid items-start gap-4 lg:grid-cols-[1fr_0.9fr]">
         <div className="space-y-4">
           <PlannerLevelFields draft={draft} onChange={patch} />
           <PlannerTimeFields draft={draft} onChange={patch} />
           <PlannerSubjectFields draft={draft} onChange={patch} subjects={subjects} />
           <PlannerRhythmFields draft={draft} onChange={patch} />
+          <PlannerInstructionFields draft={draft} onChange={patch} error={error} />
         </div>
 
-        <div className="space-y-4">
-          <PlannerPreviewCard preview={preview} />
-          <PlannerInstructionFields draft={draft} onChange={patch} error={error} />
+        <div className="space-y-4 lg:sticky lg:top-6">
+          <PlannerPreviewCard preview={preview} withRoadmap={false} />
           <Button onClick={save} disabled={busy} size="md" className="w-full">
             <Sparkles className="h-4 w-4" />
             {busy ? "Building..." : "Build my plan"}
@@ -169,6 +170,10 @@ export default function PlannerSetupPage() {
             </Link>
           ) : null}
         </div>
+      </div>
+
+      <div className="mt-4">
+        <PlannerRoadmapCard planner={preview} />
       </div>
     </div>
   );

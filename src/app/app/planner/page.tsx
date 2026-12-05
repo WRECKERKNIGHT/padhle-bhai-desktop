@@ -111,7 +111,10 @@ export default function PlannerPage() {
       const payload = (await response.json()) as { planner?: typeof planner; source?: string; warning?: string };
       if (payload.planner) {
         setPlanner(preserveCompletedBlocks(payload.planner, planner));
-        setMessage(payload.source === "ai" ? "Plan fixed by AI. Check every block." : "Plan fixed locally.");
+        setMessage(
+          payload.warning ??
+            (payload.source === "ai" ? "Plan fixed by AI. Check every block." : "Plan fixed locally."),
+        );
         setInstruction("");
       } else {
         setMessage("Could not fix the plan. Try a smaller instruction.");
@@ -185,7 +188,7 @@ export default function PlannerPage() {
               : `${liveDaysLeft} ${liveDaysLeft === 1 ? "day" : "days"} to ${planner.exam.toUpperCase()}`}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <ButtonLink href="/app/planner/setup" variant="outline" size="md">
             <Wand2 className="h-4 w-4" />
             Rebuild
@@ -196,6 +199,12 @@ export default function PlannerPage() {
           </ButtonLink>
         </div>
       </div>
+
+      {planner.intent ? (
+        <p className="mt-3 rounded-2xl border border-lime/20 bg-lime/5 px-3 py-2 text-[11px] text-lime/80">
+          Last instruction applied: <span className="text-paper/60">{planner.intent}</span>
+        </p>
+      ) : null}
 
       <div className="mt-6 grid grid-cols-3 gap-2.5">
         {[

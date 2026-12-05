@@ -3,23 +3,27 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowUpRight,
+  AlertTriangle,
+  ArrowRight,
   BookOpenText,
   Check,
-  FileText,
+  Lightbulb,
   ListChecks,
+  Loader2,
   NotebookPen,
   Sigma,
   Sparkles,
+  Target,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { cn, formatNumber } from "@/lib/utils";
 import type { BoardAccent, PaperPattern, StudyBoard, StudyClass } from "@/lib/study-library";
 import { formulaSheetLabel, subjectMeta } from "@/lib/study-library";
 import type { ChapterMaterial } from "@/lib/study-content";
+import type { ChapterBook } from "@/lib/study-book";
 import type { Difficulty } from "@/lib/types";
 
-export type MaterialKind = "notes" | "formula" | "paper" | "bank";
+export type MaterialKind = "notes" | "short" | "formula" | "bank";
 
 const difficultyLabel: Record<Difficulty, string> = {
   easy: "Easy",
@@ -40,6 +44,269 @@ const accentClass: Record<BoardAccent, string> = {
   ocean: "bg-[#86c7d8]",
 };
 
+function BookLoading() {
+  return (
+    <div className="grid min-h-[280px] place-items-center rounded-2xl border border-dashed border-ink/20 bg-ink/[0.02] p-8 text-center">
+      <div>
+        <Loader2 className="mx-auto h-6 w-6 animate-spin text-ink/35" />
+        <p className="mt-3 text-sm font-semibold text-ink/60">Full chapter khul raha hai...</p>
+        <p className="mt-1 text-[11px] text-ink/40">Definitions, topics, examples aur mistakes load ho rahe hain.</p>
+      </div>
+    </div>
+  );
+}
+
+export function BookNotes({ book }: { book: ChapterBook }) {
+  return (
+    <div className="space-y-7">
+      <section className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-2xl border border-ink/15 bg-ink/[0.03] p-4">
+          <p className="mono-label text-ink/35">English definition</p>
+          <p className="serif mt-2 text-[18px] leading-8 text-ink/85">{book.definition}</p>
+        </div>
+        <div className="rounded-2xl border border-tangerine/30 bg-tangerine/10 p-4">
+          <p className="mono-label text-ink/40">Hinglish samjho</p>
+          <p className="mt-2 text-[14px] leading-7 text-ink/75">{book.hinglish}</p>
+        </div>
+      </section>
+
+      <section>
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="mono-label text-ink/35">Topic by topic</p>
+            <h3 className="display mt-1 text-2xl leading-tight">Poora chapter, line by line</h3>
+          </div>
+          <span className="rounded-full border border-ink/15 bg-ink/[0.04] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-ink/40">
+            {book.topics.length} topics
+          </span>
+        </div>
+        <div className="space-y-4">
+          {book.topics.map((topic, index) => (
+            <article key={`${topic.title}-${index}`} className="rounded-2xl border border-ink/15 bg-paper/80 p-4">
+              <div className="flex items-start gap-3">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink text-[11px] font-bold text-paper">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h4 className="display text-xl leading-tight">{topic.title}</h4>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-xl border border-ink/10 bg-ink/[0.025] p-3">
+                      <p className="mono-label text-ink/35">Concept</p>
+                      <p className="mt-1.5 text-[13px] leading-6 text-ink/70">{topic.english}</p>
+                    </div>
+                    <div className="rounded-xl border border-lime/30 bg-lime/10 p-3">
+                      <p className="mono-label text-ink/40">Hinglish</p>
+                      <p className="mt-1.5 text-[13px] leading-6 text-ink/70">{topic.hinglish}</p>
+                    </div>
+                  </div>
+                  {topic.example ? (
+                    <p className="mt-3 border-l-2 border-tangerine pl-3 text-[12px] leading-relaxed text-ink/60">
+                      <span className="font-semibold text-ink/75">Example: </span>
+                      {topic.example}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-2">
+        <div className="rounded-2xl border border-ink/15 bg-paper/80 p-4">
+          <div className="flex items-center gap-2">
+            <Check className="h-4 w-4 text-ink/45" />
+            <p className="mono-label text-ink/35">Key points</p>
+          </div>
+          <ul className="mt-3 space-y-2">
+            {book.keyPoints.map((point) => (
+              <li key={point} className="flex gap-2 text-[12px] leading-relaxed text-ink/65">
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-lime" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="rounded-2xl border border-red-900/15 bg-red-50/50 p-4">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 text-red-800/50" />
+            <p className="mono-label text-red-900/45">Common mistakes</p>
+          </div>
+          <ul className="mt-3 space-y-2">
+            {book.mistakes.map((mistake) => (
+              <li key={mistake} className="flex gap-2 text-[12px] leading-relaxed text-ink/65">
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-red-800/40" />
+                <span>{mistake}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <div className="mb-3 flex items-center gap-2">
+          <Sparkles className="h-4 w-4 text-ink/45" />
+          <p className="mono-label text-ink/35">Worked examples</p>
+        </div>
+        <div className="space-y-3">
+          {book.examples.map((example, index) => (
+            <article key={`${example.question}-${index}`} className="rounded-2xl border border-ink/15 bg-paper/80 p-4">
+              <div className="flex items-start gap-3">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-ink/20 text-[10px] font-bold text-ink/55">
+                  {index + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="serif text-[15px] leading-7 text-ink/80">{example.question}</p>
+                  <ol className="mt-2 space-y-1">
+                    {example.steps.map((step, stepIndex) => (
+                      <li key={`${step}-${stepIndex}`} className="flex gap-2 text-[12px] leading-relaxed text-ink/60">
+                        <span className="font-semibold text-ink/40">{stepIndex + 1}.</span>
+                        <span>{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="mt-2 rounded-lg bg-lime/15 px-3 py-2 text-[12px] font-semibold leading-relaxed text-ink/75">
+                    Answer: {example.answer}
+                  </p>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-2">
+        <div className="rounded-2xl border border-ink/15 bg-butter/20 p-4">
+          <div className="flex items-center gap-2">
+            <Lightbulb className="h-4 w-4 text-ink/45" />
+            <p className="mono-label text-ink/35">Visual cues</p>
+          </div>
+          <ul className="mt-2 space-y-1.5">
+            {book.visualCues.map((cue) => (
+              <li key={cue} className="text-[12px] leading-relaxed text-ink/60">
+                {cue}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="rounded-2xl border border-ink/15 bg-ink/[0.025] p-4">
+          <div className="flex items-center gap-2">
+            <Target className="h-4 w-4 text-ink/45" />
+            <p className="mono-label text-ink/35">References</p>
+          </div>
+          <ul className="mt-2 space-y-1.5">
+            {book.references.map((reference) => (
+              <li key={reference} className="text-[11px] leading-relaxed text-ink/55">
+                {reference}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function BookShortNotes({ book, practiceHref }: { book: ChapterBook; practiceHref: string }) {
+  const lines = book.shortNotes.length ? book.shortNotes : book.keyPoints;
+  return (
+    <div className="space-y-4">
+      <div className="rounded-2xl border border-ink/15 bg-butter/20 p-4">
+        <p className="mono-label text-ink/35">One-line definition</p>
+        <p className="serif mt-1.5 text-lg leading-7 text-ink/85">{book.definition}</p>
+        <p className="mt-2 text-[13px] leading-6 text-ink/65">{book.hinglish}</p>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr]">
+        <section className="rounded-2xl border border-ink/15 bg-paper/85 p-4">
+          <div className="flex items-center gap-2">
+            <Lightbulb className="h-4 w-4 text-ink/45" />
+            <p className="mono-label text-ink/35">Last-minute revision</p>
+          </div>
+          <ul className="mt-3 space-y-2">
+            {lines.map((line) => (
+              <li key={line} className="flex gap-2 text-[12px] leading-relaxed text-ink/70">
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-lime" />
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div className="space-y-4">
+          <section className="rounded-2xl border border-ink/15 bg-ink/[0.025] p-4">
+            <p className="mono-label text-ink/35">Formula strip</p>
+            <ul className="mt-2 space-y-2">
+              {book.formulas.map((item) => (
+                <li key={`${item.expression}-${item.meaning}`} className="border-l-2 border-lime pl-2.5">
+                  <p className="serif text-[15px] leading-snug text-ink/80">{item.expression}</p>
+                  <p className="text-[10px] leading-relaxed text-ink/45">{item.meaning}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className="rounded-2xl border border-red-900/15 bg-red-50/50 p-4">
+            <p className="mono-label text-red-900/45">Avoid in exam</p>
+            <ul className="mt-2 space-y-1.5">
+              {book.mistakes.slice(0, 4).map((mistake) => (
+                <li key={mistake} className="text-[11px] leading-relaxed text-ink/65">
+                  {mistake}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </div>
+
+      <a
+        href={practiceHref}
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-xs font-semibold text-paper transition hover:bg-ink-2"
+      >
+        Practice this chapter <ArrowRight className="h-4 w-4" />
+      </a>
+    </div>
+  );
+}
+
+function FallbackNotes({ material, chapter }: { material: ChapterMaterial; chapter: string }) {
+  return (
+    <div className="space-y-5">
+      <div className="rounded-2xl border border-dashed border-ink/20 bg-ink/[0.02] p-4">
+        <p className="text-xs font-semibold text-ink/60">{chapter} ka full book version aa raha hai.</p>
+        <p className="mt-1 text-[11px] leading-relaxed text-ink/45">
+          Tab tak niche diye gaye core notes se shuru karo. Practice aur formula desk ready hain.
+        </p>
+      </div>
+      {material.notes.map((section, index) => (
+        <article key={section.title} className="relative">
+          <div className="flex items-start gap-3">
+            <span className="serif mt-0.5 text-2xl leading-none text-ink/25">{String(index + 1).padStart(2, "0")}</span>
+            <div className="min-w-0 flex-1">
+              <h3 className="display text-xl leading-tight sm:text-2xl">{section.title}</h3>
+              <p className="serif mt-2 text-[17px] leading-8 text-ink/75">{section.body}</p>
+              {section.bullets?.length ? (
+                <ul className="mt-3 space-y-1.5">
+                  {section.bullets.map((bullet) => (
+                    <li key={bullet} className="flex gap-2 text-[12px] leading-relaxed text-ink/60">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink/35" />
+                      <span>{bullet}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {section.margin ? (
+                <p className="hand mt-3 rotate-[-0.7deg] border-l-2 border-tangerine/70 bg-tangerine/10 px-3 py-2 text-[13px] leading-snug text-ink/65">
+                  {section.margin}
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
 export function MaterialBook({
   board,
   klass,
@@ -47,6 +314,9 @@ export function MaterialBook({
   chapter,
   material,
   pattern,
+  book,
+  bookLoading,
+  practiceHref,
   active,
   onChange,
 }: {
@@ -56,6 +326,9 @@ export function MaterialBook({
   chapter: string;
   material: ChapterMaterial;
   pattern: PaperPattern;
+  book: ChapterBook | null;
+  bookLoading: boolean;
+  practiceHref: string;
   active: MaterialKind;
   onChange: (kind: MaterialKind) => void;
 }) {
@@ -66,35 +339,73 @@ export function MaterialBook({
   const meta = subjectMeta[subject] ?? subjectMeta.Science;
   const isExam = board.kind === "exam";
   const scope = isExam ? "Exam syllabus" : `Class ${klass}`;
-  const formulaCount = material.formulas.reduce((sum, group) => sum + group.items.length, 0);
+  const formulaCount = book?.formulas.length ?? material.formulas.reduce((sum, group) => sum + group.items.length, 0);
   const tabs: { id: MaterialKind; label: string; icon: typeof NotebookPen; count: string }[] = [
-    { id: "notes", label: "Chapter notes", icon: NotebookPen, count: `${material.notes.length} sections` },
+    {
+      id: "notes",
+      label: "Full chapter",
+      icon: NotebookPen,
+      count: book ? `${book.topics.length} topics` : bookLoading ? "loading" : `${material.notes.length} sections`,
+    },
+    {
+      id: "short",
+      label: "Short notes",
+      icon: Lightbulb,
+      count: book ? `${book.shortNotes.length} lines` : "revision",
+    },
     { id: "formula", label: formulaSheetLabel(subject), icon: Sigma, count: `${formulaCount} anchors` },
-    { id: "paper", label: "Sample paper", icon: FileText, count: `${material.paper.length} q` },
     { id: "bank", label: "Question bank", icon: ListChecks, count: `${material.bank.length} q` },
   ];
   const filteredBank = level === "all" ? material.bank : material.bank.filter((item) => item.difficulty === level);
-  const paperStats = [
-    { label: "Time", value: `${pattern.durationMinutes} min` },
-    { label: "Theory", value: `${pattern.theoryMarks} marks` },
-    ...(isExam ? [] : [{ label: "Internal", value: `${pattern.internalMarks} marks` }]),
-    { label: "Rehearsal", value: "20 marks" },
-  ];
 
   function saveNotes() {
     const body = [
-      `${chapter} — ${subject}`,
-      `${board.name} · ${scope}`,
+      `${chapter} - ${subject}`,
+      `${board.name} - ${scope}`,
       "",
-      ...material.notes.flatMap((section) => [
-        section.title,
-        section.body,
-        ...(section.bullets ?? []).map((bullet) => `- ${bullet}`),
-        section.margin ? `Margin note: ${section.margin}` : "",
-        "",
-      ]),
+      ...(book
+        ? [
+            "English definition",
+            book.definition,
+            "",
+            "Hinglish explanation",
+            book.hinglish,
+            "",
+            ...book.topics.flatMap((topic, index) => [
+              `${index + 1}. ${topic.title}`,
+              `English: ${topic.english}`,
+              `Hinglish: ${topic.hinglish}`,
+              topic.example ? `Example: ${topic.example}` : "",
+              "",
+            ]),
+            "Key points",
+            ...book.keyPoints.map((point) => `- ${point}`),
+            "",
+            "Common mistakes",
+            ...book.mistakes.map((item) => `- ${item}`),
+            "",
+            "Worked examples",
+            ...book.examples.flatMap((example, index) => [
+              `${index + 1}. ${example.question}`,
+              ...example.steps.map((step, stepIndex) => `   ${stepIndex + 1}) ${step}`),
+              `   Answer: ${example.answer}`,
+              "",
+            ]),
+            "Short notes",
+            ...book.shortNotes.map((line) => `- ${line}`),
+            "",
+          ]
+        : material.notes.flatMap((section) => [
+            section.title,
+            section.body,
+            ...(section.bullets ?? []).map((bullet) => `- ${bullet}`),
+            section.margin ? `Margin note: ${section.margin}` : "",
+            "",
+          ])),
       "Formula / recall strip:",
-      ...material.formulas.flatMap((group) => group.items.map((item) => `- ${item.expression}${item.note ? ` — ${item.note}` : ""}`)),
+      ...(book
+        ? book.formulas.map((item) => `- ${item.expression}: ${item.meaning}${item.variables.length ? ` (${item.variables.join("; ")})` : ""}`)
+        : material.formulas.flatMap((group) => group.items.map((item) => `- ${item.expression}${item.note ? ` - ${item.note}` : ""}`))),
       "",
       `Desk cue: ${material.mnemonic}`,
     ]
@@ -167,40 +478,14 @@ export function MaterialBook({
           >
             {active === "notes" ? (
               <div className="grid gap-7 lg:grid-cols-[1fr_250px]">
-                <div className="space-y-6">
-                  {material.notes.map((section, index) => (
-                    <article key={section.title} className="relative">
-                      <div className="flex items-start gap-3">
-                        <span className="serif mt-0.5 text-2xl leading-none text-ink/25">{String(index + 1).padStart(2, "0")}</span>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="display text-xl leading-tight sm:text-2xl">{section.title}</h3>
-                          <p
-                            className={cn(
-                              "serif mt-2 text-[17px] leading-8 text-ink/75",
-                              index === 0 ? "first-letter:float-left first-letter:mr-2 first-letter:text-5xl first-letter:leading-[0.8]" : "",
-                            )}
-                          >
-                            {section.body}
-                          </p>
-                          {section.bullets?.length ? (
-                            <ul className="mt-3 space-y-1.5">
-                              {section.bullets.map((bullet) => (
-                                <li key={bullet} className="flex gap-2 text-[12px] leading-relaxed text-ink/60">
-                                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink/35" />
-                                  <span>{bullet}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          ) : null}
-                          {section.margin ? (
-                            <p className="hand mt-3 rotate-[-0.7deg] border-l-2 border-tangerine/70 bg-tangerine/10 px-3 py-2 text-[13px] leading-snug text-ink/65">
-                              {section.margin}
-                            </p>
-                          ) : null}
-                        </div>
-                      </div>
-                    </article>
-                  ))}
+                <div className="min-w-0">
+                  {bookLoading ? (
+                    <BookLoading />
+                  ) : book ? (
+                    <BookNotes book={book} />
+                  ) : (
+                    <FallbackNotes material={material} chapter={chapter} />
+                  )}
                 </div>
 
                 <aside className="space-y-3 lg:sticky lg:top-20 lg:self-start">
@@ -231,6 +516,18 @@ export function MaterialBook({
               </div>
             ) : null}
 
+            {active === "short" ? (
+              <div className="space-y-4">
+                {bookLoading ? (
+                  <BookLoading />
+                ) : book ? (
+                  <BookShortNotes book={book} practiceHref={practiceHref} />
+                ) : (
+                  <FallbackNotes material={material} chapter={chapter} />
+                )}
+              </div>
+            ) : null}
+
             {active === "formula" ? (
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -243,20 +540,46 @@ export function MaterialBook({
                 </div>
                 <div className="formula-grid rounded-2xl border border-ink/10 p-3 sm:p-4">
                   <div className="grid gap-3 md:grid-cols-2">
-                    {material.formulas.map((group) => (
-                      <section key={group.title} className="rounded-xl border border-ink/15 bg-paper/85 p-4 shadow-[3px_3px_0_0_rgba(11,11,12,0.08)]">
-                        <h3 className="mono-label text-ink/40">{group.title}</h3>
-                        {group.line ? <p className="mt-1 text-[10px] leading-relaxed text-ink/40">{group.line}</p> : null}
-                        <div className="mt-3 space-y-3">
-                          {group.items.map((item) => (
-                            <div key={item.expression} className="border-l-2 border-lime pl-3">
-                              <p className="serif text-[19px] leading-snug text-ink/85">{item.expression}</p>
-                              {item.note ? <p className="mt-0.5 text-[10px] leading-relaxed text-ink/40">{item.note}</p> : null}
-                            </div>
-                          ))}
-                        </div>
-                      </section>
-                    ))}
+                    {book && book.formulas.length ? (
+                      book.formulas.map((item) => (
+                        <section
+                          key={`${item.expression}-${item.meaning}`}
+                          className="rounded-xl border border-ink/15 bg-paper/85 p-4 shadow-[3px_3px_0_0_rgba(11,11,12,0.08)]"
+                        >
+                          <p className="serif text-[19px] leading-snug text-ink/85">{item.expression}</p>
+                          <p className="mt-1 text-[11px] leading-relaxed text-ink/55">{item.meaning}</p>
+                          {item.variables.length ? (
+                            <ul className="mt-2 space-y-1 border-t border-ink/10 pt-2">
+                              {item.variables.map((variable) => (
+                                <li key={variable} className="text-[10px] leading-relaxed text-ink/45">
+                                  {variable}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : null}
+                          {item.useWhen ? (
+                            <p className="mt-2 rounded-lg bg-lime/15 px-2 py-1 text-[10px] leading-relaxed text-ink/55">
+                              Use when: {item.useWhen}
+                            </p>
+                          ) : null}
+                        </section>
+                      ))
+                    ) : (
+                      material.formulas.map((group) => (
+                        <section key={group.title} className="rounded-xl border border-ink/15 bg-paper/85 p-4 shadow-[3px_3px_0_0_rgba(11,11,12,0.08)]">
+                          <h3 className="mono-label text-ink/40">{group.title}</h3>
+                          {group.line ? <p className="mt-1 text-[10px] leading-relaxed text-ink/40">{group.line}</p> : null}
+                          <div className="mt-3 space-y-3">
+                            {group.items.map((item) => (
+                              <div key={item.expression} className="border-l-2 border-lime pl-3">
+                                <p className="serif text-[19px] leading-snug text-ink/85">{item.expression}</p>
+                                {item.note ? <p className="mt-0.5 text-[10px] leading-relaxed text-ink/40">{item.note}</p> : null}
+                              </div>
+                            ))}
+                          </div>
+                        </section>
+                      ))
+                    )}
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2 text-[10px] text-ink/50">
@@ -268,93 +591,6 @@ export function MaterialBook({
                   <span className="rounded-full border border-ink/15 px-2.5 py-1">
                     {isExam ? "Exam pattern mix" : "Board pattern mix"}
                   </span>
-                </div>
-              </div>
-            ) : null}
-
-            {active === "paper" ? (
-              <div className="space-y-5">
-                <div className={cn("grid gap-2", isExam ? "sm:grid-cols-3" : "sm:grid-cols-4")}>
-                  {paperStats.map((item) => (
-                    <div key={item.label} className="rounded-xl border border-ink/15 bg-ink/[0.035] px-3 py-2.5">
-                      <p className="mono-label text-ink/35">{item.label}</p>
-                      <p className="display mt-1 text-lg">{item.value}</p>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="rounded-2xl border border-ink/15 p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <h3 className="display text-xl">{isExam ? "Exam blueprint" : "Board blueprint"}</h3>
-                    <span className="rounded-full bg-ink px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-lime">
-                      Revision map
-                    </span>
-                  </div>
-                  <div className="mt-3 divide-y divide-ink/10">
-                    {pattern.sections.map((section) => (
-                      <div key={section.name} className="grid grid-cols-[1fr_auto] gap-3 py-2.5">
-                        <div>
-                          <p className="text-xs font-semibold text-ink/75">{section.name}</p>
-                          <p className="mt-0.5 text-[10px] leading-relaxed text-ink/45">{section.line}</p>
-                        </div>
-                        <p className="text-right text-[10px] text-ink/45">
-                          {section.count} q
-                          <br />
-                          {section.marks} marks
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                  <p className="mt-2 border-t border-ink/10 pt-2 text-[9px] leading-relaxed text-ink/35">{pattern.note}</p>
-                </div>
-
-                <div>
-                  <div className="flex flex-wrap items-end justify-between gap-2">
-                    <div>
-                      <p className="mono-label text-ink/35">Chapter rehearsal</p>
-                      <h3 className="display mt-1 text-2xl">20 marks · 45 minutes</h3>
-                    </div>
-                    <a
-                      href={board.official}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-[10px] font-semibold text-ink/45 hover:text-ink"
-                    >
-                      {isExam ? "Official exam source" : "Official board source"} <ArrowUpRight className="h-3 w-3" />
-                    </a>
-                  </div>
-                  <ol className="mt-3 space-y-3">
-                    {material.paper.map((question, index) => (
-                      <li key={question.question} className="rounded-xl border border-ink/15 bg-paper/80 p-3.5">
-                        <div className="flex items-start gap-3">
-                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ink text-[10px] font-bold text-paper">
-                            {index + 1}
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <p className="serif text-[15px] leading-relaxed text-ink/80">{question.question}</p>
-                            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                              <span className={cn("rounded-full border px-2 py-0.5 text-[9px] font-semibold", difficultyClass[question.difficulty])}>
-                                {difficultyLabel[question.difficulty]}
-                              </span>
-                              <span className="rounded-full border border-ink/15 px-2 py-0.5 text-[9px] text-ink/45">
-                                {question.marks} marks
-                              </span>
-                              {question.hint ? (
-                                <details className="group">
-                                  <summary className="cursor-pointer list-none rounded-full border border-ink/15 px-2 py-0.5 text-[9px] font-semibold text-ink/40 transition hover:border-ink/30 hover:text-ink/65">
-                                    Marking hint
-                                  </summary>
-                                  <p className="mt-2 rounded-lg bg-ink/[0.04] px-2.5 py-2 text-[10px] leading-relaxed text-ink/50">
-                                    {question.hint}
-                                  </p>
-                                </details>
-                              ) : null}
-                            </div>
-                          </div>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
                 </div>
               </div>
             ) : null}

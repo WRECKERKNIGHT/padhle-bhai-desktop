@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "katex/dist/katex.min.css";
 import { SiteAnalytics } from "@/components/analytics/site-analytics";
+import { DeepLinkHandler } from "@/components/auth/deep-link-handler";
 import { SessionProvider } from "@/components/auth/session-provider";
 import { CloudSyncProvider } from "@/components/auth/cloud-sync-provider";
 import { FloatingAddaButton } from "@/components/app/floating-adda-button";
@@ -95,6 +96,7 @@ export const viewport: Viewport = {
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -117,6 +119,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <SessionProvider>
+          <DeepLinkHandler />
           <CloudSyncProvider>
             {children}
             <Suspense fallback={null}>

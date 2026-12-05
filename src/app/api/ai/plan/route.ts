@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { aiChat, aiConfigured, parseJsonObject } from "@/lib/ai";
 import { noStore, readJson, RequestError } from "@/lib/http";
-import { fixPlan } from "@/lib/planner";
+import { enforceInstruction, fixPlan, instructionBrief, preserveCompletedBlocks } from "@/lib/planner";
 import { rateLimit, rateLimitHeaders, requestIdentity } from "@/lib/rate-limit";
 import type { Planner, Profile, SyllabusStatus } from "@/lib/types";
 
@@ -39,7 +39,7 @@ const plannerSchema = z.object({
   studyWindow: z.string(),
   lectureHeavy: z.boolean(),
   mockDay: z.number(),
-  days: z.array(z.object({ id: z.string(), label: z.string(), blocks: z.array(blockSchema) })),
+  days: z.array(z.object({ id: z.string(), label: z.string(), blocks: z.array(blockSchema).max(10) })).length(7),
   level: z.string().optional(),
   targetPercentile: z.string().optional(),
   daysLeft: z.number().nullable().optional(),
@@ -96,14 +96,19 @@ export async function POST(request: Request) {
       JSON.stringify(body.planner),
       "",
       `Student instruction: ${body.instruction}`,
+      `Hard constraints: ${instructionBrief(
+        body.instruction,
+        body.profile?.level ?? body.planner.level ?? "Some chapters done",
+      )}`,
       `Starting level: ${body.profile?.level ?? body.planner.level ?? "not set"}`,
       `Exam: ${body.planner.exam} · days left: ${body.planner.daysLeft ?? "not set"} · pace: ${body.planner.pace ?? "not set"}`,
       `Chapter sequence: ${JSON.stringify(body.planner.roadmap ?? [])}`,
       "",
       "Edit the plan to follow the instruction. Rules:",
-      "- Keep exactly 7 days and the same JSON fields, including roadmap, pace, level and daysLeft.",
+      "- Follow the hard constraints exactly. If the old plan conflicts with them, the hard constraints win.",
+      "- Keep exactly 7 days and every required JSON field, including roadmap, pace, level and daysLeft.",
       "- Just starting means lectures plus PYQs. Revision mode means revise plus PYQ. Mock-test mode means timed papers plus fixes.",
-      "- Keep total daily minutes close to minutesPerDay unless asked to change it.",
+      "- Keep total daily minutes close to minutesPerDay unless the instruction changes it.",
       "- Use plan kinds: learn, revise, practice, mock, lecture, notes, focus, rest, battle.",
       "- Keep titles short, Hinglish-flavoured but clear.",
       "- Do not add ranks, leagues, leaderboards or shame-based language.",
@@ -121,8 +126,29 @@ export async function POST(request: Request) {
     if (!parsed.success) {
       return NextResponse.json({ planner: fallback, source: "heuristic" }, { headers: noStore() });
     }
-    const planner = { ...fallback, ...parsed.data, source: "ai", updatedAt: new Date().toISOString() } as Planner;
-    return NextResponse.json({ planner, source: "ai" }, { headers: noStore() });
+    const candidate = {
+      ...fallback,
+      ...parsed.data,
+      source: "ai",
+      updatedAt: new Date().toISOString(),
+    } as Planner;
+    const safe = enforceInstruction(
+      preserveCompletedBlocks(candidate, body.planner as Planner),
+      fallback,
+      body.instruction,
+      body.profile as Profile | undefined,
+    );
+    if (safe === fallback) {
+      return NextResponse.json(
+        {
+          planner: fallback,
+          source: "heuristic",
+          warning: "The AI plan broke a hard instruction, so the strict local plan was kept.",
+        },
+        { headers: noStore() },
+      );
+    }
+    return NextResponse.json({ planner: safe, source: "ai" }, { headers: noStore() });
   } catch (error) {
     if (error instanceof RequestError) {
       return NextResponse.json({ error: error.message }, { status: error.status, headers: noStore() });

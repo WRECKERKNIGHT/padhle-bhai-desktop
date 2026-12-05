@@ -1,0 +1,2941 @@
+[
+  {
+    "key": "biology::biomolecules",
+    "subject": "Biology",
+    "chapter": "Biomolecules",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "biology::biotechnology",
+    "subject": "Biology",
+    "chapter": "Biotechnology",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "biology::body fluids & circulation",
+    "subject": "Biology",
+    "chapter": "Body Fluids & Circulation",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "biology::cell biology",
+    "subject": "Biology",
+    "chapter": "Cell Biology",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "biology::digestion & absorption",
+    "subject": "Biology",
+    "chapter": "Digestion & Absorption",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "biology::diversity in living world",
+    "subject": "Biology",
+    "chapter": "Diversity in Living World",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "biology::ecology",
+    "subject": "Biology",
+    "chapter": "Ecology",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "biology::evolution",
+    "subject": "Biology",
+    "chapter": "Evolution",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "biology::excretion",
+    "subject": "Biology",
+    "chapter": "Excretion",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "biology::genetics",
+    "subject": "Biology",
+    "chapter": "Genetics",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "biology::human physiology",
+    "subject": "Biology",
+    "chapter": "Human Physiology",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "biology::human reproduction",
+    "subject": "Biology",
+    "chapter": "Human Reproduction",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "biology::microbes & human welfare",
+    "subject": "Biology",
+    "chapter": "Microbes & Human Welfare",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "biology::molecular basis of inheritance",
+    "subject": "Biology",
+    "chapter": "Molecular Basis of Inheritance",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "biology::neural control",
+    "subject": "Biology",
+    "chapter": "Neural Control",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "biology::plant physiology",
+    "subject": "Biology",
+    "chapter": "Plant Physiology",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "biology::reproduction in plants",
+    "subject": "Biology",
+    "chapter": "Reproduction in Plants",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "biology::respiration",
+    "subject": "Biology",
+    "chapter": "Respiration",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::alcohols, phenols & ethers",
+    "subject": "Chemistry",
+    "chapter": "Alcohols, Phenols & Ethers",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::aldehydes & ketones",
+    "subject": "Chemistry",
+    "chapter": "Aldehydes & Ketones",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::amines",
+    "subject": "Chemistry",
+    "chapter": "Amines",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::atomic structure",
+    "subject": "Chemistry",
+    "chapter": "Atomic Structure",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::biomolecules",
+    "subject": "Chemistry",
+    "chapter": "Biomolecules",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::carboxylic acids",
+    "subject": "Chemistry",
+    "chapter": "Carboxylic Acids",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::chemical bonding",
+    "subject": "Chemistry",
+    "chapter": "Chemical Bonding",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::chemical equilibrium",
+    "subject": "Chemistry",
+    "chapter": "Chemical Equilibrium",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::chemical kinetics",
+    "subject": "Chemistry",
+    "chapter": "Chemical Kinetics",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::coordination compounds",
+    "subject": "Chemistry",
+    "chapter": "Coordination Compounds",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::d & f-block elements",
+    "subject": "Chemistry",
+    "chapter": "d & f-Block Elements",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::electrochemistry",
+    "subject": "Chemistry",
+    "chapter": "Electrochemistry",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::general principles of metallurgy",
+    "subject": "Chemistry",
+    "chapter": "General Principles of Metallurgy",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::haloalkanes & haloarenes",
+    "subject": "Chemistry",
+    "chapter": "Haloalkanes & Haloarenes",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::hydrocarbons",
+    "subject": "Chemistry",
+    "chapter": "Hydrocarbons",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::ionic equilibrium",
+    "subject": "Chemistry",
+    "chapter": "Ionic Equilibrium",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::organic chemistry basics",
+    "subject": "Chemistry",
+    "chapter": "Organic Chemistry Basics",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::p-block elements",
+    "subject": "Chemistry",
+    "chapter": "p-Block Elements",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::periodic properties",
+    "subject": "Chemistry",
+    "chapter": "Periodic Properties",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::polymers",
+    "subject": "Chemistry",
+    "chapter": "Polymers",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::practical organic chemistry",
+    "subject": "Chemistry",
+    "chapter": "Practical Organic Chemistry",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::redox reactions",
+    "subject": "Chemistry",
+    "chapter": "Redox Reactions",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::solutions",
+    "subject": "Chemistry",
+    "chapter": "Solutions",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::some basic concepts",
+    "subject": "Chemistry",
+    "chapter": "Some Basic Concepts",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::states of matter",
+    "subject": "Chemistry",
+    "chapter": "States of Matter",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::surface chemistry",
+    "subject": "Chemistry",
+    "chapter": "Surface Chemistry",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "chemistry::thermodynamics",
+    "subject": "Chemistry",
+    "chapter": "Thermodynamics",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "english::beehive: poetry",
+    "subject": "English",
+    "chapter": "Beehive: Poetry",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "english::beehive: prose",
+    "subject": "English",
+    "chapter": "Beehive: Prose",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "english::first flight: poetry",
+    "subject": "English",
+    "chapter": "First Flight: Poetry",
+    "classes": [
+      10
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "english::first flight: prose",
+    "subject": "English",
+    "chapter": "First Flight: Prose",
+    "classes": [
+      10
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "english::flamingo: poetry",
+    "subject": "English",
+    "chapter": "Flamingo: Poetry",
+    "classes": [
+      12
+    ],
+    "contexts": [
+      "CBSE Class 12",
+      "CISCE Class 12",
+      "Maharashtra Class 12",
+      "UP Board Class 12",
+      "Bihar Class 12",
+      "West Bengal Class 12"
+    ]
+  },
+  {
+    "key": "english::flamingo: prose",
+    "subject": "English",
+    "chapter": "Flamingo: Prose",
+    "classes": [
+      12
+    ],
+    "contexts": [
+      "CBSE Class 12",
+      "CISCE Class 12",
+      "Maharashtra Class 12",
+      "UP Board Class 12",
+      "Bihar Class 12",
+      "West Bengal Class 12"
+    ]
+  },
+  {
+    "key": "english::footprints without feet",
+    "subject": "English",
+    "chapter": "Footprints Without Feet",
+    "classes": [
+      10
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "english::grammar",
+    "subject": "English",
+    "chapter": "Grammar",
+    "classes": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CBSE Class 10",
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 9",
+      "CISCE Class 10"
+    ]
+  },
+  {
+    "key": "english::hornbill: poetry",
+    "subject": "English",
+    "chapter": "Hornbill: Poetry",
+    "classes": [
+      11
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CISCE Class 11",
+      "Maharashtra Class 11",
+      "UP Board Class 11",
+      "Bihar Class 11",
+      "West Bengal Class 11"
+    ]
+  },
+  {
+    "key": "english::hornbill: prose",
+    "subject": "English",
+    "chapter": "Hornbill: Prose",
+    "classes": [
+      11
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CISCE Class 11",
+      "Maharashtra Class 11",
+      "UP Board Class 11",
+      "Bihar Class 11",
+      "West Bengal Class 11"
+    ]
+  },
+  {
+    "key": "english::moments",
+    "subject": "English",
+    "chapter": "Moments",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "english::reading comprehension",
+    "subject": "English",
+    "chapter": "Reading Comprehension",
+    "classes": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CBSE Class 10",
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 9",
+      "CISCE Class 10"
+    ]
+  },
+  {
+    "key": "english::snapshots",
+    "subject": "English",
+    "chapter": "Snapshots",
+    "classes": [
+      11
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CISCE Class 11",
+      "Maharashtra Class 11",
+      "UP Board Class 11",
+      "Bihar Class 11",
+      "West Bengal Class 11"
+    ]
+  },
+  {
+    "key": "english::vistas",
+    "subject": "English",
+    "chapter": "Vistas",
+    "classes": [
+      12
+    ],
+    "contexts": [
+      "CBSE Class 12",
+      "CISCE Class 12",
+      "Maharashtra Class 12",
+      "UP Board Class 12",
+      "Bihar Class 12",
+      "West Bengal Class 12"
+    ]
+  },
+  {
+    "key": "english::writing skills",
+    "subject": "English",
+    "chapter": "Writing Skills",
+    "classes": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CBSE Class 10",
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 9",
+      "CISCE Class 10"
+    ]
+  },
+  {
+    "key": "general::current affairs",
+    "subject": "General",
+    "chapter": "Current Affairs",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CUET Class 11",
+      "CUET Class 12",
+      "BITSAT Class 11",
+      "BITSAT Class 12",
+      "IMU-CET Class 11",
+      "IMU-CET Class 12"
+    ]
+  },
+  {
+    "key": "general::english language",
+    "subject": "General",
+    "chapter": "English Language",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CUET Class 11",
+      "CUET Class 12",
+      "BITSAT Class 11",
+      "BITSAT Class 12",
+      "IMU-CET Class 11",
+      "IMU-CET Class 12"
+    ]
+  },
+  {
+    "key": "general::general aptitude",
+    "subject": "General",
+    "chapter": "General Aptitude",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "IMU-CET Class 11",
+      "IMU-CET Class 12"
+    ]
+  },
+  {
+    "key": "general::general knowledge",
+    "subject": "General",
+    "chapter": "General Knowledge",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CUET Class 11",
+      "CUET Class 12",
+      "BITSAT Class 11",
+      "BITSAT Class 12"
+    ]
+  },
+  {
+    "key": "general::logical reasoning",
+    "subject": "General",
+    "chapter": "Logical Reasoning",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CUET Class 11",
+      "CUET Class 12",
+      "BITSAT Class 11",
+      "BITSAT Class 12",
+      "IMU-CET Class 11",
+      "IMU-CET Class 12"
+    ]
+  },
+  {
+    "key": "general::quantitative aptitude",
+    "subject": "General",
+    "chapter": "Quantitative Aptitude",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CUET Class 11",
+      "CUET Class 12",
+      "BITSAT Class 11",
+      "BITSAT Class 12"
+    ]
+  },
+  {
+    "key": "general ability::current events",
+    "subject": "General Ability",
+    "chapter": "Current Events",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "NDA Class 11",
+      "NDA Class 12"
+    ]
+  },
+  {
+    "key": "general ability::english",
+    "subject": "General Ability",
+    "chapter": "English",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "NDA Class 11",
+      "NDA Class 12"
+    ]
+  },
+  {
+    "key": "general ability::general knowledge",
+    "subject": "General Ability",
+    "chapter": "General Knowledge",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "NDA Class 11",
+      "NDA Class 12"
+    ]
+  },
+  {
+    "key": "general ability::science basics",
+    "subject": "General Ability",
+    "chapter": "Science Basics",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "NDA Class 11",
+      "NDA Class 12"
+    ]
+  },
+  {
+    "key": "mathematics::application of derivatives",
+    "subject": "Mathematics",
+    "chapter": "Application of Derivatives",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "mathematics::areas of parallelograms & triangles",
+    "subject": "Mathematics",
+    "chapter": "Areas of Parallelograms & Triangles",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "mathematics::arithmetic progressions",
+    "subject": "Mathematics",
+    "chapter": "Arithmetic Progressions",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "mathematics::binomial theorem",
+    "subject": "Mathematics",
+    "chapter": "Binomial Theorem",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "mathematics::circles",
+    "subject": "Mathematics",
+    "chapter": "Circles",
+    "classes": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CBSE Class 10",
+      "CISCE Class 9",
+      "CISCE Class 10",
+      "Maharashtra Class 9",
+      "Maharashtra Class 10"
+    ]
+  },
+  {
+    "key": "mathematics::complex numbers",
+    "subject": "Mathematics",
+    "chapter": "Complex Numbers",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "mathematics::conic sections",
+    "subject": "Mathematics",
+    "chapter": "Conic Sections",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "mathematics::constructions",
+    "subject": "Mathematics",
+    "chapter": "Constructions",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "mathematics::coordinate geometry",
+    "subject": "Mathematics",
+    "chapter": "Coordinate Geometry",
+    "classes": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CBSE Class 10",
+      "CISCE Class 9",
+      "CISCE Class 10",
+      "Maharashtra Class 9",
+      "Maharashtra Class 10"
+    ]
+  },
+  {
+    "key": "mathematics::definite integrals",
+    "subject": "Mathematics",
+    "chapter": "Definite Integrals",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "mathematics::differential equations",
+    "subject": "Mathematics",
+    "chapter": "Differential Equations",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "mathematics::heron's formula",
+    "subject": "Mathematics",
+    "chapter": "Heron's Formula",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "mathematics::integrals",
+    "subject": "Mathematics",
+    "chapter": "Integrals",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "mathematics::introduction to euclid's geometry",
+    "subject": "Mathematics",
+    "chapter": "Introduction to Euclid's Geometry",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "mathematics::inverse trigonometric functions",
+    "subject": "Mathematics",
+    "chapter": "Inverse Trigonometric Functions",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "mathematics::limits",
+    "subject": "Mathematics",
+    "chapter": "Limits",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "mathematics::linear equations",
+    "subject": "Mathematics",
+    "chapter": "Linear Equations",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "mathematics::linear equations in two variables",
+    "subject": "Mathematics",
+    "chapter": "Linear Equations in Two Variables",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "mathematics::lines & angles",
+    "subject": "Mathematics",
+    "chapter": "Lines & Angles",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "mathematics::mathematical reasoning",
+    "subject": "Mathematics",
+    "chapter": "Mathematical Reasoning",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "mathematics::matrices & determinants",
+    "subject": "Mathematics",
+    "chapter": "Matrices & Determinants",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "mathematics::number systems",
+    "subject": "Mathematics",
+    "chapter": "Number Systems",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "mathematics::permutations & combinations",
+    "subject": "Mathematics",
+    "chapter": "Permutations & Combinations",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "mathematics::polynomials",
+    "subject": "Mathematics",
+    "chapter": "Polynomials",
+    "classes": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CBSE Class 10",
+      "CISCE Class 9",
+      "CISCE Class 10",
+      "Maharashtra Class 9",
+      "Maharashtra Class 10"
+    ]
+  },
+  {
+    "key": "mathematics::probability",
+    "subject": "Mathematics",
+    "chapter": "Probability",
+    "classes": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CBSE Class 10",
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 9",
+      "CISCE Class 10"
+    ]
+  },
+  {
+    "key": "mathematics::quadratic equations",
+    "subject": "Mathematics",
+    "chapter": "Quadratic Equations",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 10",
+      "CISCE Class 11",
+      "CISCE Class 12"
+    ]
+  },
+  {
+    "key": "mathematics::quadrilaterals",
+    "subject": "Mathematics",
+    "chapter": "Quadrilaterals",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "mathematics::real numbers",
+    "subject": "Mathematics",
+    "chapter": "Real Numbers",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "mathematics::sequences & series",
+    "subject": "Mathematics",
+    "chapter": "Sequences & Series",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "mathematics::sets, relations & functions",
+    "subject": "Mathematics",
+    "chapter": "Sets, Relations & Functions",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "mathematics::statistics",
+    "subject": "Mathematics",
+    "chapter": "Statistics",
+    "classes": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CBSE Class 10",
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 9",
+      "CISCE Class 10"
+    ]
+  },
+  {
+    "key": "mathematics::straight lines",
+    "subject": "Mathematics",
+    "chapter": "Straight Lines",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "mathematics::surface areas & volumes",
+    "subject": "Mathematics",
+    "chapter": "Surface Areas & Volumes",
+    "classes": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CBSE Class 10",
+      "CISCE Class 9",
+      "CISCE Class 10",
+      "Maharashtra Class 9",
+      "Maharashtra Class 10"
+    ]
+  },
+  {
+    "key": "mathematics::three dimensional geometry",
+    "subject": "Mathematics",
+    "chapter": "Three Dimensional Geometry",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "mathematics::triangles",
+    "subject": "Mathematics",
+    "chapter": "Triangles",
+    "classes": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CBSE Class 10",
+      "CISCE Class 9",
+      "CISCE Class 10",
+      "Maharashtra Class 9",
+      "Maharashtra Class 10"
+    ]
+  },
+  {
+    "key": "mathematics::trigonometry",
+    "subject": "Mathematics",
+    "chapter": "Trigonometry",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 10",
+      "CISCE Class 11",
+      "CISCE Class 12"
+    ]
+  },
+  {
+    "key": "mathematics::vectors",
+    "subject": "Mathematics",
+    "chapter": "Vectors",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::alternating current",
+    "subject": "Physics",
+    "chapter": "Alternating Current",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::atoms",
+    "subject": "Physics",
+    "chapter": "Atoms",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::current electricity",
+    "subject": "Physics",
+    "chapter": "Current Electricity",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::dual nature of matter",
+    "subject": "Physics",
+    "chapter": "Dual Nature of Matter",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::electromagnetic induction",
+    "subject": "Physics",
+    "chapter": "Electromagnetic Induction",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::electromagnetic waves",
+    "subject": "Physics",
+    "chapter": "Electromagnetic Waves",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::electrostatics",
+    "subject": "Physics",
+    "chapter": "Electrostatics",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::experimental skills",
+    "subject": "Physics",
+    "chapter": "Experimental Skills",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::fluid mechanics",
+    "subject": "Physics",
+    "chapter": "Fluid Mechanics",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::gravitation",
+    "subject": "Physics",
+    "chapter": "Gravitation",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::kinematics",
+    "subject": "Physics",
+    "chapter": "Kinematics",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::kinetic theory",
+    "subject": "Physics",
+    "chapter": "Kinetic Theory",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::laws of motion",
+    "subject": "Physics",
+    "chapter": "Laws of Motion",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::magnetism & matter",
+    "subject": "Physics",
+    "chapter": "Magnetism & Matter",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::mechanical properties of solids",
+    "subject": "Physics",
+    "chapter": "Mechanical Properties of Solids",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::moving charges & magnetism",
+    "subject": "Physics",
+    "chapter": "Moving Charges & Magnetism",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::nuclei",
+    "subject": "Physics",
+    "chapter": "Nuclei",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::oscillations",
+    "subject": "Physics",
+    "chapter": "Oscillations",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::ray optics",
+    "subject": "Physics",
+    "chapter": "Ray Optics",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::rotational motion",
+    "subject": "Physics",
+    "chapter": "Rotational Motion",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::semiconductor electronics",
+    "subject": "Physics",
+    "chapter": "Semiconductor Electronics",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::thermal properties",
+    "subject": "Physics",
+    "chapter": "Thermal Properties",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::thermodynamics",
+    "subject": "Physics",
+    "chapter": "Thermodynamics",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::units & measurements",
+    "subject": "Physics",
+    "chapter": "Units & Measurements",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::wave optics",
+    "subject": "Physics",
+    "chapter": "Wave Optics",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::waves",
+    "subject": "Physics",
+    "chapter": "Waves",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "physics::work, energy & power",
+    "subject": "Physics",
+    "chapter": "Work, Energy & Power",
+    "classes": [
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 11",
+      "CBSE Class 12",
+      "CISCE Class 11",
+      "CISCE Class 12",
+      "Maharashtra Class 11",
+      "Maharashtra Class 12"
+    ]
+  },
+  {
+    "key": "science::acids, bases & salts",
+    "subject": "Science",
+    "chapter": "Acids, Bases & Salts",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "science::atoms & molecules",
+    "subject": "Science",
+    "chapter": "Atoms & Molecules",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "science::carbon compounds",
+    "subject": "Science",
+    "chapter": "Carbon Compounds",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "science::chemical reactions",
+    "subject": "Science",
+    "chapter": "Chemical Reactions",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "science::control & coordination",
+    "subject": "Science",
+    "chapter": "Control & Coordination",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "science::diversity in living organisms",
+    "subject": "Science",
+    "chapter": "Diversity in Living Organisms",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "science::electricity",
+    "subject": "Science",
+    "chapter": "Electricity",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "science::force & laws of motion",
+    "subject": "Science",
+    "chapter": "Force & Laws of Motion",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "science::gravitation",
+    "subject": "Science",
+    "chapter": "Gravitation",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "science::heredity & evolution",
+    "subject": "Science",
+    "chapter": "Heredity & Evolution",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "science::improvement in food resources",
+    "subject": "Science",
+    "chapter": "Improvement in Food Resources",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "science::is matter around us pure",
+    "subject": "Science",
+    "chapter": "Is Matter Around Us Pure",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "science::life processes",
+    "subject": "Science",
+    "chapter": "Life Processes",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "science::light",
+    "subject": "Science",
+    "chapter": "Light",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "science::magnetic effects",
+    "subject": "Science",
+    "chapter": "Magnetic Effects",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "science::matter in our surroundings",
+    "subject": "Science",
+    "chapter": "Matter in Our Surroundings",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "science::metals & non-metals",
+    "subject": "Science",
+    "chapter": "Metals & Non-metals",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "science::motion",
+    "subject": "Science",
+    "chapter": "Motion",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "science::natural resources",
+    "subject": "Science",
+    "chapter": "Natural Resources",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "science::our environment",
+    "subject": "Science",
+    "chapter": "Our Environment",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "science::reproduction",
+    "subject": "Science",
+    "chapter": "Reproduction",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "science::sound",
+    "subject": "Science",
+    "chapter": "Sound",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "science::structure of the atom",
+    "subject": "Science",
+    "chapter": "Structure of the Atom",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "science::the fundamental unit of life",
+    "subject": "Science",
+    "chapter": "The Fundamental Unit of Life",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "science::tissues",
+    "subject": "Science",
+    "chapter": "Tissues",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "science::why do we fall ill",
+    "subject": "Science",
+    "chapter": "Why Do We Fall Ill",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "science::work & energy",
+    "subject": "Science",
+    "chapter": "Work & Energy",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "social science::contemporary india",
+    "subject": "Social Science",
+    "chapter": "Contemporary India",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "social science::democratic politics",
+    "subject": "Social Science",
+    "chapter": "Democratic Politics",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "social science::development",
+    "subject": "Social Science",
+    "chapter": "Development",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "social science::disaster management",
+    "subject": "Social Science",
+    "chapter": "Disaster Management",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "social science::economics",
+    "subject": "Social Science",
+    "chapter": "Economics",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "social science::federalism",
+    "subject": "Social Science",
+    "chapter": "Federalism",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "social science::globalisation",
+    "subject": "Social Science",
+    "chapter": "Globalisation",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "social science::india & the contemporary world",
+    "subject": "Social Science",
+    "chapter": "India & the Contemporary World",
+    "classes": [
+      9
+    ],
+    "contexts": [
+      "CBSE Class 9",
+      "CISCE Class 9",
+      "Maharashtra Class 9",
+      "UP Board Class 9",
+      "Bihar Class 9",
+      "West Bengal Class 9"
+    ]
+  },
+  {
+    "key": "social science::money & credit",
+    "subject": "Social Science",
+    "chapter": "Money & Credit",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "social science::nationalism in india",
+    "subject": "Social Science",
+    "chapter": "Nationalism in India",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "social science::political parties",
+    "subject": "Social Science",
+    "chapter": "Political Parties",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "social science::resources & development",
+    "subject": "Social Science",
+    "chapter": "Resources & Development",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  },
+  {
+    "key": "social science::sectors of indian economy",
+    "subject": "Social Science",
+    "chapter": "Sectors of Indian Economy",
+    "classes": [
+      10,
+      11,
+      12
+    ],
+    "contexts": [
+      "CBSE Class 10",
+      "CISCE Class 10",
+      "Maharashtra Class 10",
+      "UP Board Class 10",
+      "Bihar Class 10",
+      "West Bengal Class 10"
+    ]
+  }
+]

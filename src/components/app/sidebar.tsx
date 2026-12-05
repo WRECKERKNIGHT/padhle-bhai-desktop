@@ -17,12 +17,12 @@ export function Sidebar() {
   const streak = useStore((state) => state.streak);
 
   return (
-    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line bg-ink-2/50 px-4 py-5 lg:flex">
+    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line bg-ink-2 px-4 py-5 lg:flex">
       <Link href="/" className="px-2" aria-label="PADHLE MITTAR home">
         <Logo />
       </Link>
 
-      <nav className="mt-8 flex-1 space-y-7 overflow-y-auto">
+      <nav className="mt-8 flex-1 space-y-7 overflow-y-auto overscroll-contain" aria-label="All features">
         {navGroups.map((group) => (
           <div key={group.label}>
             <p className="mono-label px-2 text-paper/25">{group.label}</p>

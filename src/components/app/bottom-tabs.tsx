@@ -73,7 +73,7 @@ export function BottomTabs() {
         </div>
       ) : null}
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink pb-[env(safe-area-inset-bottom)] lg:hidden">
         <ul className="grid grid-cols-6">
           {primary.map((item) => {
             const active = isActive(item.href);

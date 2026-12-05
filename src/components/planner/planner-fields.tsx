@@ -326,32 +326,45 @@ export function PlannerRoadmapCard({ planner }: { planner: Planner | null }) {
   );
 }
 
-export function PlannerPreviewCard({ preview }: { preview: Planner | null }) {
+export function PlannerPreviewCard({
+  preview,
+  withRoadmap = true,
+}: {
+  preview: Planner | null;
+  withRoadmap?: boolean;
+}) {
+  const card = (
+    <section className="ink-card p-5">
+      <div className="flex items-center justify-between">
+        <p className="mono-label text-paper/35">Week preview</p>
+        <span className="text-[11px] text-paper/30">{preview ? `${preview.days.length}-day plan` : ""}</span>
+      </div>
+      {preview ? (
+        <div className="mt-4 space-y-3">
+          {preview.days.map((day) => (
+            <div key={day.id} className="rounded-2xl border border-line bg-ink px-3 py-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-lime">{day.label}</span>
+                <span className="text-[10px] text-paper/30">
+                  {day.blocks.reduce((sum, block) => sum + block.minutes, 0)} min
+                </span>
+              </div>
+              <p className="mt-1 truncate text-[11px] text-paper/45">
+                {day.blocks.map((block) => block.title).join(" · ")}
+              </p>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {preview?.intent ? (
+        <p className="mt-3 truncate text-[10px] text-lime/70">Applied: {preview.intent}</p>
+      ) : null}
+    </section>
+  );
+  if (!withRoadmap) return card;
   return (
     <div className="space-y-4">
-      <section className="ink-card p-5">
-        <div className="flex items-center justify-between">
-          <p className="mono-label text-paper/35">Week preview</p>
-          <span className="text-[11px] text-paper/30">{preview ? `${preview.days.length}-day plan` : ""}</span>
-        </div>
-        {preview ? (
-          <div className="mt-4 space-y-3">
-            {preview.days.map((day) => (
-              <div key={day.id} className="rounded-2xl border border-line bg-ink px-3 py-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-lime">{day.label}</span>
-                  <span className="text-[10px] text-paper/30">
-                    {day.blocks.reduce((sum, block) => sum + block.minutes, 0)} min
-                  </span>
-                </div>
-                <p className="mt-1 truncate text-[11px] text-paper/45">
-                  {day.blocks.map((block) => block.title).join(" · ")}
-                </p>
-              </div>
-            ))}
-          </div>
-        ) : null}
-      </section>
+      {card}
       <PlannerRoadmapCard planner={preview} />
     </div>
   );

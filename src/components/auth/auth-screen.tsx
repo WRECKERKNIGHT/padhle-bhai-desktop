@@ -8,6 +8,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  KeyRound,
+  Link2,
   Loader2,
   LockKeyhole,
   Mail,
@@ -19,10 +21,12 @@ import { useCloudSync } from "@/components/auth/cloud-sync-provider";
 import { useSession } from "@/components/auth/session-provider";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
+import { completeAuthFromUrl } from "@/lib/auth-link";
 import { destinationFor } from "@/lib/routes";
 import { useStore } from "@/lib/store";
 import { cloudConfigured } from "@/lib/supabase";
 import { useMounted } from "@/lib/use-mounted";
+import { cn } from "@/lib/utils";
 
 type Mode = "signup" | "login";
 
@@ -36,12 +40,20 @@ export function AuthScreen({ mode }: { mode: Mode }) {
   const tourSeenAt = useStore((state) => state.tourSeenAt);
   const startGuest = useStore((state) => state.startGuest);
 
+  const [method, setMethod] = useState<"link" | "password">("link");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [token, setToken] = useState("");
+  const [pastedLink, setPastedLink] = useState("");
   const [sent, setSent] = useState(false);
-  const [busy, setBusy] = useState<"idle" | "sending" | "verifying">("idle");
+  const [busy, setBusy] = useState<"idle" | "sending" | "verifying" | "password">("idle");
   const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    const stored = window.sessionStorage.getItem("padhle:auth-error");
+    window.sessionStorage.removeItem("padhle:auth-error");
+    return stored;
+  });
 
   const signedInEmail = session?.user.email ?? null;
   const isSignup = mode === "signup";
@@ -93,9 +105,75 @@ export function AuthScreen({ mode }: { mode: Mode }) {
         return;
       }
       setSent(true);
-      setMessage("Email bheja. Neeche 6-digit code daalo — phone par yahi sabse reliable hai.");
+      setMessage("Email bheja. Link isi phone par kholo — app mein wapas aa jayega. Code ho to neeche daalo.");
     } catch (sendFailure) {
       setError(sendFailure instanceof Error ? sendFailure.message : "Email bhejne mein dikkat aayi.");
+    } finally {
+      setBusy("idle");
+    }
+  }
+
+  async function completePastedLink() {
+    if (!pastedLink.trim()) return;
+    setBusy("verifying");
+    setError(null);
+    setMessage(null);
+    try {
+      const result = await completeAuthFromUrl(pastedLink);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setPastedLink("");
+      setMessage("Signed in. Progress load ho raha hai...");
+    } catch (linkFailure) {
+      setError(linkFailure instanceof Error ? linkFailure.message : "Link check nahi ho paya.");
+    } finally {
+      setBusy("idle");
+    }
+  }
+
+  async function passwordAuth() {
+    if (!supabase || !email.trim() || password.length < 6) return;
+    setBusy("password");
+    setError(null);
+    setMessage(null);
+    try {
+      const emailRedirectTo =
+        typeof window === "undefined" ? undefined : `${window.location.origin}/start`;
+      if (isSignup) {
+        const { data, error: signUpError } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: { emailRedirectTo },
+        });
+        if (signUpError) {
+          setError(signUpError.message);
+          return;
+        }
+        if (!data.session) {
+          setMessage(
+            "Account ban gaya. Inbox mein confirm link kholo — link seedha app mein aayega. Uske baad password se sign in kar sakte ho.",
+          );
+          return;
+        }
+      } else {
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
+        if (signInError) {
+          setError(
+            signInError.message.toLowerCase().includes("email not confirmed")
+              ? "Pehle email confirm karo. Inbox ka link kholo, phir password se sign in karo."
+              : signInError.message,
+          );
+          return;
+        }
+      }
+      setMessage("Signed in. Progress load ho raha hai...");
+    } catch (passwordFailure) {
+      setError(passwordFailure instanceof Error ? passwordFailure.message : "Password sign-in failed.");
     } finally {
       setBusy("idle");
     }
@@ -126,7 +204,7 @@ export function AuthScreen({ mode }: { mode: Mode }) {
   const loading = !mounted || !ready;
 
   return (
-    <main className="min-h-dvh bg-ink">
+    <main className="min-h-dvh bg-ink pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
       <div className="grid min-h-dvh lg:grid-cols-[1.05fr_0.95fr]">
         <section className="relative hidden overflow-hidden border-r border-line p-10 lg:flex lg:flex-col lg:justify-between">
           <div className="pointer-events-none absolute inset-0 grid-lines opacity-60" />
@@ -160,8 +238,8 @@ export function AuthScreen({ mode }: { mode: Mode }) {
             </p>
             <ul className="mt-7 space-y-2.5">
               {[
-                "Email-only, no password to forget",
-                "6-digit code in-app; magic link optional",
+                "Email link or password — your choice",
+                "Links return to the app, not a dead-end browser",
                 "Pehle try karo, account baad mein",
                 "No phone number, no public profile",
               ].map((item) => (
@@ -192,12 +270,20 @@ export function AuthScreen({ mode }: { mode: Mode }) {
           <div className="my-auto w-full max-w-md self-center py-10">
             <p className="mono-label text-lime">{isSignup ? "Create account" : "Sign in"}</p>
             <h2 className="display mt-2 text-4xl">
-              {isSignup ? "Pehle account banao." : "No password. Just email."}
+              {method === "password"
+                ? isSignup
+                  ? "Password set karo."
+                  : "Password se sign in."
+                : isSignup
+                  ? "Pehle account banao."
+                  : "No password. Just email."}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-paper/45">
-              {isSignup
-                ? "Google ya email code. Naya account khud ban jayega. Guest rehna hai? Neeche link hai."
-                : "Magic link ya 6-digit code — jo inbox mein aaye. Naya email hai? Account khud ban jayega."}
+              {method === "password"
+                ? "Email + password. Pehli baar confirm karna padega, uske baad seedha app ke andar sign in."
+                : isSignup
+                  ? "Google ya email link. Naya account khud ban jayega. Guest rehna hai? Neeche link hai."
+                  : "Email link ya 6-digit code — jo inbox mein aaye. Naya email hai? Account khud ban jayega."}
             </p>
 
             {loading || Boolean(signedInEmail) ? (
@@ -243,12 +329,39 @@ export function AuthScreen({ mode }: { mode: Mode }) {
                   <GoogleAuthButton redirectPath="/start" label="Continue with Google" onError={setError} />
                   <div className="my-4 flex items-center gap-3">
                     <span className="h-px flex-1 bg-line" />
-                    <span className="text-[10px] uppercase tracking-widest text-paper/25">or email</span>
+                    <span className="text-[10px] uppercase tracking-widest text-paper/25">or use email</span>
                     <span className="h-px flex-1 bg-line" />
                   </div>
                 </div>
 
-                <label className="block">
+                <div className="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-ink-2 p-1" role="tablist" aria-label="Email sign-in method">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={method === "link"}
+                    onClick={() => setMethod("link")}
+                    className={cn(
+                      "inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition",
+                      method === "link" ? "bg-lime text-ink" : "text-paper/50 hover:text-paper",
+                    )}
+                  >
+                    <Mail className="h-3.5 w-3.5" /> Email link
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={method === "password"}
+                    onClick={() => setMethod("password")}
+                    className={cn(
+                      "inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition",
+                      method === "password" ? "bg-lime text-ink" : "text-paper/50 hover:text-paper",
+                    )}
+                  >
+                    <KeyRound className="h-3.5 w-3.5" /> Password
+                  </button>
+                </div>
+
+                <label className="mt-4 block">
                   <span className="text-xs text-paper/45">Email</span>
                   <input
                     type="email"
@@ -260,55 +373,116 @@ export function AuthScreen({ mode }: { mode: Mode }) {
                   />
                 </label>
 
-                <Button
-                  onClick={sendCode}
-                  disabled={!email.trim() || busy !== "idle"}
-                  size="lg"
-                  className="mt-3 w-full"
-                >
-                  {busy === "sending" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
-                  {busy === "sending" ? "Code bhej rahe hain..." : "Send my 6-digit code"}
-                </Button>
-
-                {sent ? (
-                  <div className="mt-5 border-t border-line pt-5">
-                    <label className="block">
-                      <span className="text-xs text-paper/45">6-digit code from the email</span>
-                      <input
-                        value={token}
-                        onChange={(event) => setToken(event.target.value.replace(/\D/g, "").slice(0, 6))}
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        placeholder="000000"
-                        className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-ink-2 px-4 font-mono text-base tracking-[0.35em] text-paper outline-none transition placeholder:text-paper/20 focus:border-lime"
-                      />
-                    </label>
+                {method === "link" ? (
+                  <>
                     <Button
-                      onClick={verifyCode}
-                      disabled={token.length < 6 || busy !== "idle"}
+                      onClick={sendCode}
+                      disabled={!email.trim() || busy !== "idle"}
                       size="lg"
                       className="mt-3 w-full"
                     >
-                      {busy === "verifying" ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <ArrowRight className="h-4 w-4" />
-                      )}
-                      {busy === "verifying" ? "Checking..." : isSignup ? "Create my account" : "Sign in"}
+                      {busy === "sending" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
+                      {busy === "sending" ? "Email bhej rahe hain..." : "Email me a sign-in link"}
                     </Button>
-                    <p className="mt-3 text-[11px] leading-relaxed text-paper/35">
-                      Magic link bhi inbox mein hai. Use this device par kholo, warna code hi daalo.
-                    </p>
+
+                    <details className="mt-4 rounded-2xl border border-line bg-ink-2 px-4 py-3">
+                      <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-semibold text-paper/60 [&::-webkit-details-marker]:hidden">
+                        <Link2 className="h-3.5 w-3.5 text-lime" />
+                        Link browser mein khula? Paste it here
+                      </summary>
+                      <p className="mt-2 text-[11px] leading-relaxed text-paper/35">
+                        Email ka link copy karo aur yahan paste karo. App isi mein sign in complete karega.
+                      </p>
+                      <textarea
+                        value={pastedLink}
+                        onChange={(event) => setPastedLink(event.target.value)}
+                        rows={3}
+                        placeholder="https://.../auth/v1/verify?token=..."
+                        className="mt-2 w-full resize-none rounded-xl border border-line bg-ink px-3 py-2 text-xs text-paper outline-none transition placeholder:text-paper/20 focus:border-lime"
+                      />
+                      <Button
+                        onClick={completePastedLink}
+                        disabled={!pastedLink.trim() || busy !== "idle"}
+                        variant="outline"
+                        size="sm"
+                        className="mt-2 w-full"
+                      >
+                        {busy === "verifying" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Link2 className="h-3.5 w-3.5" />}
+                        Open link in app
+                      </Button>
+                    </details>
+
+                    {sent ? (
+                      <div className="mt-5 border-t border-line pt-5">
+                        <label className="block">
+                          <span className="text-xs text-paper/45">6-digit code from the email</span>
+                          <input
+                            value={token}
+                            onChange={(event) => setToken(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                            inputMode="numeric"
+                            autoComplete="one-time-code"
+                            placeholder="000000"
+                            className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-ink-2 px-4 font-mono text-base tracking-[0.35em] text-paper outline-none transition placeholder:text-paper/20 focus:border-lime"
+                          />
+                        </label>
+                        <Button
+                          onClick={verifyCode}
+                          disabled={token.length < 6 || busy !== "idle"}
+                          size="lg"
+                          className="mt-3 w-full"
+                        >
+                          {busy === "verifying" ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <ArrowRight className="h-4 w-4" />
+                          )}
+                          {busy === "verifying" ? "Checking..." : isSignup ? "Create my account" : "Sign in"}
+                        </Button>
+                        <p className="mt-3 text-[11px] leading-relaxed text-paper/35">
+                          Link isi device par kholo; app khud wapas aayega. Code ho to upar daalo.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={sendCode}
+                          disabled={busy !== "idle"}
+                          className="mt-2 text-[11px] text-paper/35 transition hover:text-lime"
+                        >
+                          Email nahi aaya? Dobara bhej
+                        </button>
+                      </div>
+                    ) : null}
+                  </>
+                ) : (
+                  <>
+                    <label className="mt-3 block">
+                      <span className="text-xs text-paper/45">Password</span>
+                      <input
+                        type="password"
+                        value={password}
+                        onChange={(event) => setPassword(event.target.value)}
+                        placeholder="At least 6 characters"
+                        autoComplete={isSignup ? "new-password" : "current-password"}
+                        className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-ink-2 px-4 text-sm text-paper outline-none transition placeholder:text-paper/20 focus:border-lime"
+                      />
+                    </label>
+                    <Button
+                      onClick={passwordAuth}
+                      disabled={!email.trim() || password.length < 6 || busy !== "idle"}
+                      size="lg"
+                      className="mt-3 w-full"
+                    >
+                      {busy === "password" ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
+                      {busy === "password" ? "Checking..." : isSignup ? "Create account with password" : "Sign in with password"}
+                    </Button>
                     <button
                       type="button"
-                      onClick={sendCode}
-                      disabled={busy !== "idle"}
-                      className="mt-2 text-[11px] text-paper/35 transition hover:text-lime"
+                      onClick={() => setMethod("link")}
+                      className="mt-3 inline-flex items-center gap-1.5 text-[11px] text-paper/35 transition hover:text-lime"
                     >
-                      Email nahi aaya? Dobara bhej
+                      <Mail className="h-3 w-3" /> Email link use karo
                     </button>
-                  </div>
-                ) : null}
+                  </>
+                )}
 
                 <div className="mt-6 border-t border-line pt-5">
                   <button
