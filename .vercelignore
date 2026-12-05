@@ -5,4 +5,7 @@ node_modules
 dist
 data/drafts
 android
+apps/mobile
+scripts/study-book-out
+-w
 *.log
