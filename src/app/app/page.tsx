@@ -8,6 +8,7 @@ import {
   DeskStats,
   LastLecture,
   PetCard,
+  StarterQuest,
   StreakStrip,
   StudyShelf,
   TodayMissions,
@@ -80,6 +81,10 @@ export default function DeskPage() {
 
       <div className="mt-6">
         <CareerAnchor />
+      </div>
+
+      <div className="mt-5">
+        <StarterQuest />
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[1.5fr_1fr]">

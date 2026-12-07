@@ -1,5 +1,8 @@
 import { MemeSticker, MemeTag } from "@/components/brand/meme-stickers";
 import { memeWall } from "@/lib/memes";
+import { cn } from "@/lib/utils";
+
+const memeTones = ["bg-paper text-ink", "bg-lime text-ink", "bg-tangerine text-ink", "bg-butter text-ink"];
 
 export function MemeWall() {
   return (
@@ -22,13 +25,16 @@ export function MemeWall() {
           {memeWall.map((meme, index) => (
             <li
               key={meme.line}
-              className="group relative flex min-h-[190px] flex-col justify-between rounded-[1.5rem] border border-line bg-ink p-5 transition hover:border-lime/40"
+              className={cn(
+                "group relative flex min-h-[190px] flex-col justify-between rounded-[1.5rem] border-2 border-ink/15 p-5 shadow-[4px_4px_0_0_#0B0B0C] transition hover:-translate-y-1",
+                memeTones[index % memeTones.length],
+              )}
             >
               <div className="flex items-start justify-between">
                 <MemeSticker art={meme.art} rotate={index % 2 === 0 ? -4 : 4} tone={index % 3 === 0 ? "lime" : "paper"} />
                 <MemeTag rotate={index % 2 === 0 ? 2 : -2}>{meme.tag}</MemeTag>
               </div>
-              <p className="mt-4 text-sm font-medium leading-snug text-paper/75">{meme.line}</p>
+              <p className="mt-4 text-sm font-semibold leading-snug text-ink/75">{meme.line}</p>
             </li>
           ))}
         </ul>

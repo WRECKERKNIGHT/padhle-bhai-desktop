@@ -46,9 +46,9 @@ export default function InstallPage() {
           Pick your device. <span className="serif italic text-paper/50">Keep the same desk.</span>
         </h1>
         <p className="mt-5 max-w-2xl text-sm leading-relaxed text-paper/50">
-          The browser desk is the live version for any device. The Android and macOS apps are native v2.0.2
-          builds: pick the file that matches your device. Downloads are direct, versioned and listed with
-          their real file names — no fake store links.
+          The browser desk is live on v2.0.3. The Android and macOS installers are still the v2.0.2 native
+          shells, and they open the latest web desk. Pick the file that matches your device. Downloads are
+          direct, versioned and listed with their real file names - no fake store links.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <ButtonLink href="/start" size="sm">
@@ -70,7 +70,7 @@ export default function InstallPage() {
               </h2>
               <p className="mt-2 text-sm text-paper/45">Choose the one that matches your device.</p>
             </div>
-            <p className="mono-label text-paper/30">Browser: live · Native apps: v2.0.2</p>
+            <p className="mono-label text-paper/30">Web: v2.0.3 live · Native shells: v2.0.2</p>
           </div>
 
           <div className="mt-6 grid gap-3 lg:grid-cols-2">

@@ -155,11 +155,23 @@ export default function Home() {
           </div>
 
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map((feature) => (
+            {features.map((feature, index) => (
               <article
                 key={feature.kicker}
                 className="group ink-card relative overflow-hidden p-6 transition-colors hover:border-lime/40"
               >
+                <span
+                  className={
+                    index % 3 === 0
+                      ? "absolute inset-x-0 top-0 h-1 bg-lime"
+                      : index % 3 === 1
+                        ? "absolute inset-x-0 top-0 h-1 bg-tangerine"
+                        : "absolute inset-x-0 top-0 h-1 bg-butter"
+                  }
+                />
+                <span className="absolute right-5 top-4 font-mono text-3xl font-bold text-paper/10">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
                 <span className="mono-label text-paper/30">{feature.kicker}</span>
                 <h3 className="display mt-8 text-2xl">{feature.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-paper/55">{feature.body}</p>

@@ -11,6 +11,7 @@ import {
   GraduationCap,
   Lightbulb,
   Play,
+  Rocket,
   Snowflake,
   Sparkles,
   Target,
@@ -31,7 +32,7 @@ import {
   totalChaptersForSource,
   type StudyClass,
 } from "@/lib/study-library";
-import { dateKey, daysUntil, formatNumber, percent } from "@/lib/utils";
+import { cn, dateKey, daysUntil, formatNumber, percent } from "@/lib/utils";
 import type { PetMood } from "@/lib/types";
 
 const missionIcons = {
@@ -47,6 +48,104 @@ const targetLabels: Record<string, string> = {
   "top-20": "Top 20%",
   improve: "Improve",
 };
+
+export function StarterQuest() {
+  const answered = useStore((state) => state.answered);
+  const profile = useStore((state) => state.profile);
+  const planner = useStore((state) => state.planner);
+  if (answered >= 3) return null;
+
+  const setupDone = Boolean(profile && planner);
+  const drillDone = answered > 0;
+  const petDone = Boolean(profile?.petName?.trim());
+  const steps = [
+    {
+      label: "Setup",
+      title: "Apna exam aur plan",
+      note: setupDone ? "Desk ready hai." : "Board, class aur study time choose karo.",
+      done: setupDone,
+    },
+    {
+      label: "First win",
+      title: "Ek 3-question drill",
+      note: drillDone ? `${answered} question ho gaye.` : "Bas teen sawaal. Accuracy se shuru.",
+      done: drillDone,
+    },
+    {
+      label: "Companion",
+      title: "Apne bhai ko naam do",
+      note: petDone ? `${profile?.petName} tumhara intezaar kar raha hai.` : "Ek naam, ek colour. Bas itna.",
+      done: petDone,
+    },
+  ];
+  const done = steps.filter((step) => step.done).length;
+  const nextHref = !setupDone
+    ? "/onboarding"
+    : !drillDone
+      ? "/app/practice?starter=1"
+      : !petDone
+        ? "/app/pet"
+        : "/app";
+  const nextLabel = !setupDone
+    ? "Finish setup"
+    : !drillDone
+      ? "Start first drill"
+      : !petDone
+        ? "Name my bhai"
+        : "Open my desk";
+
+  return (
+    <section className="relative overflow-hidden rounded-[1.75rem] border-2 border-lime/40 bg-lime p-5 text-ink sm:p-6">
+      <div className="pointer-events-none absolute inset-0 dot-grid opacity-20" />
+      <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <p className="mono-label flex items-center gap-2 text-ink/55">
+            <Rocket className="h-3.5 w-3.5" /> First 10 minutes
+          </p>
+          <h2 className="display mt-2 text-3xl sm:text-4xl">Start ka pehla win.</h2>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink/65">
+            Setup, ek chhota drill, aur apna bhai. Teen chhote steps - phir desk khud bata dega kya karna hai.
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-3">
+          <p className="display text-5xl leading-none">{done}/3</p>
+          <Link
+            href={nextHref}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-xs font-semibold text-paper transition hover:bg-ink-3"
+          >
+            {nextLabel} <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </div>
+
+      <ol className="relative mt-5 grid gap-2 sm:grid-cols-3">
+        {steps.map((step, index) => (
+          <li
+            key={step.label}
+            className={cn(
+              "rounded-2xl border-2 p-3.5",
+              step.done ? "border-ink/20 bg-paper/75" : "border-ink/15 bg-paper/35",
+            )}
+          >
+            <div className="flex items-center gap-2">
+              <span
+                className={cn(
+                  "grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] font-bold",
+                  step.done ? "bg-ink text-lime" : "bg-ink/10 text-ink/50",
+                )}
+              >
+                {step.done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : index + 1}
+              </span>
+              <p className="mono-label text-ink/45">{step.label}</p>
+            </div>
+            <p className="mt-2 text-sm font-semibold leading-snug">{step.title}</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-ink/55">{step.note}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
 
 export function CareerAnchor() {
   const profile = useStore((state) => state.profile);
@@ -91,8 +190,8 @@ export function CareerAnchor() {
       </div>
 
       <div className="relative mt-5 grid gap-2 sm:grid-cols-3">
-        <div className="rounded-2xl border border-line bg-ink px-4 py-3">
-          <p className="mono-label text-paper/30">Private goal</p>
+        <div className="rounded-2xl border border-lime/25 bg-lime/10 px-4 py-3">
+          <p className="mono-label text-lime/70">Private goal</p>
           <input
             key={goal}
             id="career-goal"
@@ -110,8 +209,8 @@ export function CareerAnchor() {
             {target ? `${target} · ` : ""}Sirf tum dekh sakte ho.
           </p>
         </div>
-        <div className="rounded-2xl border border-line bg-ink px-4 py-3">
-          <p className="mono-label text-paper/30">Aaj ka non-negotiable</p>
+        <div className="rounded-2xl border border-tangerine/25 bg-tangerine/10 px-4 py-3">
+          <p className="mono-label text-tangerine/70">Aaj ka non-negotiable</p>
           <p className="mt-1.5 text-sm text-paper/75">
             {mistakes.length > 0
               ? `Pehla mistake fix karo. ${mistakes.length} bank me hain.`
@@ -124,8 +223,8 @@ export function CareerAnchor() {
             {mistakes.length > 0 ? "Open mistake bank" : "Start drill"} <ArrowRight className="h-3 w-3" />
           </Link>
         </div>
-        <div className="rounded-2xl border border-line bg-ink px-4 py-3">
-          <p className="mono-label text-paper/30">Kal ka reason</p>
+        <div className="rounded-2xl border border-paper/15 bg-paper/5 px-4 py-3">
+          <p className="mono-label text-butter/70">Kal ka reason</p>
           <p className="mt-1.5 text-sm text-paper/75">
             {mistakes.length > 0
               ? "Aaj fix kiya to kal wahi question dobara nahi khayega."
@@ -341,20 +440,20 @@ export function StudyShelf() {
             {isExam ? "Class 11-12" : `Class ${klass}`} · {board.region}
           </p>
         </div>
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-line bg-ink text-lime">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink/20 bg-lime text-ink shadow-[3px_3px_0_0_#0B0B0C]">
           <GraduationCap className="h-5 w-5" />
         </span>
       </div>
 
       <div className="relative mt-3 grid grid-cols-3 gap-2 text-center">
         {[
-          { label: "Subjects", value: String(subjects.length) },
-          { label: "Chapters", value: String(chapters) },
-          { label: "Paper", value: `${pattern.durationMinutes}m` },
+          { label: "Subjects", value: String(subjects.length), tone: "bg-paper" },
+          { label: "Chapters", value: String(chapters), tone: "bg-lime" },
+          { label: "Paper", value: `${pattern.durationMinutes}m`, tone: "bg-tangerine" },
         ].map((item) => (
-          <div key={item.label} className="rounded-xl border border-line bg-ink px-2 py-2">
-            <p className="mono-label text-paper/25">{item.label}</p>
-            <p className="display mt-0.5 text-lg text-paper/80">{item.value}</p>
+          <div key={item.label} className={cn("rounded-xl border-2 border-ink/15 px-2 py-2 text-ink", item.tone)}>
+            <p className="mono-label text-ink/45">{item.label}</p>
+            <p className="display mt-0.5 text-lg text-ink">{item.value}</p>
           </div>
         ))}
       </div>
@@ -561,19 +660,19 @@ export function DeskStats() {
   const mocks = useStore((state) => state.mockResults);
 
   const stats = [
-    { label: "XP", value: formatNumber(xp), sub: "earned, not bought" },
-    { label: "Streak", value: `${streak}d`, sub: "current run" },
-    { label: "Accuracy", value: `${percent(correct, answered)}%`, sub: `${answered} answered` },
-    { label: "Fixes", value: formatNumber(mistakesFixed), sub: `${mocks.length} mocks done` },
+    { label: "XP", value: formatNumber(xp), sub: "earned, not bought", tone: "bg-paper" },
+    { label: "Streak", value: `${streak}d`, sub: "current run", tone: "bg-lime" },
+    { label: "Accuracy", value: `${percent(correct, answered)}%`, sub: `${answered} answered`, tone: "bg-tangerine" },
+    { label: "Fixes", value: formatNumber(mistakesFixed), sub: `${mocks.length} mocks done`, tone: "bg-[#86c7d8]" },
   ];
 
   return (
     <section className="grid grid-cols-2 gap-2.5">
       {stats.map((stat) => (
-        <div key={stat.label} className="rounded-2xl border border-line bg-ink-2 p-3.5">
-          <p className="mono-label text-paper/30">{stat.label}</p>
+        <div key={stat.label} className={cn("rounded-2xl border-2 border-ink/20 p-3.5 text-ink shadow-[3px_3px_0_0_#0B0B0C]", stat.tone)}>
+          <p className="mono-label text-ink/50">{stat.label}</p>
           <p className="display mt-1.5 text-2xl">{stat.value}</p>
-          <p className="mt-0.5 truncate text-[10px] text-paper/35">{stat.sub}</p>
+          <p className="mt-0.5 truncate text-[10px] text-ink/45">{stat.sub}</p>
         </div>
       ))}
     </section>

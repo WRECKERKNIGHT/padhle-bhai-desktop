@@ -41,7 +41,7 @@ export const installVersions: InstallVersion[] = [
     id: "web",
     platform: "Browser / PWA",
     title: "Web desk",
-    version: "Live",
+    version: "2.0.3 live",
     href: webAppUrl,
     note: "No install needed",
     detail: "Use this on any phone, tablet or computer with a browser. It is the live web version and needs no install; Add to Home Screen keeps it beside your apps.",

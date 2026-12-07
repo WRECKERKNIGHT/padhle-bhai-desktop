@@ -7,6 +7,7 @@ import {
   ArrowRight,
   BookOpenText,
   Check,
+  GitBranch,
   Lightbulb,
   ListChecks,
   Loader2,
@@ -207,60 +208,92 @@ export function BookNotes({ book }: { book: ChapterBook }) {
   );
 }
 
+const branchTones = ["bg-lime/40", "bg-tangerine/25", "bg-butter/55", "bg-[#86c7d8]/30"];
+
 function BookShortNotes({ book, practiceHref }: { book: ChapterBook; practiceHref: string }) {
   const lines = book.shortNotes.length ? book.shortNotes : book.keyPoints;
   return (
-    <div className="space-y-4">
-      <div className="rounded-2xl border border-ink/15 bg-butter/20 p-4">
-        <p className="mono-label text-ink/35">One-line definition</p>
-        <p className="serif mt-1.5 text-lg leading-7 text-ink/85">{book.definition}</p>
-        <p className="mt-2 text-[13px] leading-6 text-ink/65">{book.hinglish}</p>
+    <div className="relative overflow-hidden rounded-[1.75rem] border-2 border-ink/20 bg-[#fffaf0] p-4 sm:p-5">
+      <div className="pointer-events-none absolute inset-0 dot-grid opacity-[0.12]" />
+      <div className="relative flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="mono-label flex items-center gap-2 text-ink/40">
+            <GitBranch className="h-3.5 w-3.5" /> Short notes / visual map
+          </p>
+          <h3 className="display mt-2 text-3xl leading-none sm:text-4xl">Chapter ka 60-second naksha.</h3>
+          <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-ink/50">
+            Ek core idea, uske branches, formula anchors aur exam traps. Book page nahi, dimaag ka map.
+          </p>
+        </div>
+        <span className="w-fit rounded-full border-2 border-ink/20 bg-lime px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-ink">
+          {lines.length} recall branches
+        </span>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr]">
-        <section className="rounded-2xl border border-ink/15 bg-paper/85 p-4">
-          <div className="flex items-center gap-2">
-            <Lightbulb className="h-4 w-4 text-ink/45" />
-            <p className="mono-label text-ink/35">Last-minute revision</p>
+      <div className="relative mt-5 grid gap-3 lg:grid-cols-[0.85fr_1.15fr]">
+        <div className="relative overflow-hidden rounded-[1.5rem] bg-ink p-5 text-paper">
+          <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-lime/20 blur-2xl" />
+          <p className="mono-label text-lime">Core idea</p>
+          <p className="serif mt-2 text-[26px] leading-[1.08] text-paper">{book.definition}</p>
+          <p className="mt-3 border-t border-paper/15 pt-3 text-[13px] leading-6 text-paper/60">{book.hinglish}</p>
+          <div className="mt-4 flex items-center gap-2 text-[10px] text-paper/35">
+            <GitBranch className="h-3.5 w-3.5 text-lime" />
+            Yahan se saare recall points nikle hain.
           </div>
+        </div>
+
+        <div className="grid gap-2 sm:grid-cols-2">
+          {lines.map((line, index) => (
+            <article
+              key={line}
+              className={cn(
+                "relative overflow-hidden rounded-2xl border-2 border-ink/15 p-3.5",
+                branchTones[index % branchTones.length],
+              )}
+            >
+              <span className="absolute right-2.5 top-2 font-mono text-[10px] font-bold text-ink/25">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <p className="mono-label text-ink/35">Recall point</p>
+              <p className="mt-1.5 pr-6 text-[14px] font-semibold leading-snug text-ink/80">{line}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div className="relative mt-3 grid gap-3 md:grid-cols-[1.15fr_0.85fr]">
+        <section className="rounded-2xl border-2 border-ink/15 bg-paper p-4">
+          <p className="mono-label flex items-center gap-2 text-ink/40">
+            <Sigma className="h-3.5 w-3.5" /> Formula anchors
+          </p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {book.formulas.slice(0, 4).map((item) => (
+              <div key={`${item.expression}-${item.meaning}`} className="rounded-xl border border-ink/15 bg-ink p-3 text-paper">
+                <p className="serif text-[18px] leading-snug text-lime">{item.expression}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-paper/50">{item.meaning}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded-2xl border-2 border-red-900/15 bg-red-50/65 p-4">
+          <p className="mono-label flex items-center gap-2 text-red-900/45">
+            <AlertTriangle className="h-3.5 w-3.5" /> Exam traps
+          </p>
           <ul className="mt-3 space-y-2">
-            {lines.map((line) => (
-              <li key={line} className="flex gap-2 text-[12px] leading-relaxed text-ink/70">
-                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-lime" />
-                <span>{line}</span>
+            {book.mistakes.slice(0, 4).map((mistake) => (
+              <li key={mistake} className="flex gap-2 text-[12px] leading-relaxed text-ink/65">
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-red-800/50" />
+                <span>{mistake}</span>
               </li>
             ))}
           </ul>
         </section>
-
-        <div className="space-y-4">
-          <section className="rounded-2xl border border-ink/15 bg-ink/[0.025] p-4">
-            <p className="mono-label text-ink/35">Formula strip</p>
-            <ul className="mt-2 space-y-2">
-              {book.formulas.map((item) => (
-                <li key={`${item.expression}-${item.meaning}`} className="border-l-2 border-lime pl-2.5">
-                  <p className="serif text-[15px] leading-snug text-ink/80">{item.expression}</p>
-                  <p className="text-[10px] leading-relaxed text-ink/45">{item.meaning}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section className="rounded-2xl border border-red-900/15 bg-red-50/50 p-4">
-            <p className="mono-label text-red-900/45">Avoid in exam</p>
-            <ul className="mt-2 space-y-1.5">
-              {book.mistakes.slice(0, 4).map((mistake) => (
-                <li key={mistake} className="text-[11px] leading-relaxed text-ink/65">
-                  {mistake}
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
       </div>
 
       <a
         href={practiceHref}
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-xs font-semibold text-paper transition hover:bg-ink-2"
+        className="relative mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-xs font-semibold text-paper transition hover:bg-ink-2"
       >
         Practice this chapter <ArrowRight className="h-4 w-4" />
       </a>
@@ -351,7 +384,7 @@ export function MaterialBook({
       id: "short",
       label: "Short notes",
       icon: Lightbulb,
-      count: book ? `${book.shortNotes.length} lines` : "revision",
+      count: book ? `${book.shortNotes.length || book.keyPoints.length} branches` : "revision",
     },
     { id: "formula", label: formulaSheetLabel(subject), icon: Sigma, count: `${formulaCount} anchors` },
     { id: "bank", label: "Question bank", icon: ListChecks, count: `${material.bank.length} q` },

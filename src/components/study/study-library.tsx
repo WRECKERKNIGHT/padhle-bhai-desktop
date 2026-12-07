@@ -58,6 +58,13 @@ const accentBorder: Record<BoardAccent, string> = {
   ocean: "border-[#86c7d8]/25",
 };
 
+const accentSoft: Record<BoardAccent, string> = {
+  lime: "bg-lime/35",
+  tangerine: "bg-tangerine/25",
+  butter: "bg-butter/45",
+  ocean: "bg-[#86c7d8]/30",
+};
+
 function isStudyClass(value: number): value is StudyClass {
   return studyClassLevels.includes(value as StudyClass);
 }
@@ -263,22 +270,22 @@ export function StudyLibrary() {
               </span>
             </div>
             <h1 className="display mt-3 max-w-3xl text-4xl text-balance sm:text-5xl">
-              Ek paper. Ek chapter. <span className="serif italic text-paper/50">Poora chapter, kitaab jaisa.</span>
+              Ek paper. Ek chapter. <span className="serif italic text-lime">Poora chapter, dimaag ka naksha.</span>
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-paper/50">
-              Pick the board paper or entrance exam you actually sit for. Then open formula sheets, chapter notes,
-              sample-paper rehearsal and a difficulty-sorted question bank built around that chapter.
+              Pick the board paper or entrance exam you actually sit for. Then open a visual short-note map,
+              formula anchors, chapter notes and a difficulty-sorted question bank built around that chapter.
             </p>
           </div>
           <div className="grid grid-cols-3 gap-2 text-center sm:min-w-[330px]">
             {[
-              { label: isExam ? "Exam" : "Board", value: board.short },
-              { label: isExam ? "Scope" : "Class", value: isExam ? "11-12" : String(klass) },
-              { label: "Step", value: `${step}/3` },
+              { label: isExam ? "Exam" : "Board", value: board.short, tone: "bg-paper" },
+              { label: isExam ? "Scope" : "Class", value: isExam ? "11-12" : String(klass), tone: "bg-lime" },
+              { label: "Step", value: `${step}/3`, tone: "bg-tangerine" },
             ].map((item) => (
-              <div key={item.label} className="rounded-2xl border border-line bg-ink px-3 py-3">
-                <p className="mono-label text-paper/25">{item.label}</p>
-                <p className="display mt-1 truncate text-xl text-paper/85">{item.value}</p>
+              <div key={item.label} className={cn("rounded-2xl border-2 border-ink/20 px-3 py-3 text-ink shadow-[3px_3px_0_0_#0B0B0C]", item.tone)}>
+                <p className="mono-label text-ink/45">{item.label}</p>
+                <p className="display mt-1 truncate text-xl text-ink">{item.value}</p>
               </div>
             ))}
           </div>
@@ -431,31 +438,28 @@ export function StudyLibrary() {
                       onClick={() => chooseSubject(item)}
                       whileHover={reduce ? undefined : { y: -4 }}
                       whileTap={reduce ? undefined : { scale: 0.985 }}
-                      className={cn(
-                        "group relative overflow-hidden rounded-[1.4rem] border bg-ink-2 p-4 text-left transition hover:bg-ink-3/60",
-                        accentBorder[itemMeta.accent],
-                      )}
+                      className="group relative overflow-hidden rounded-[1.5rem] border-2 border-ink/20 bg-paper p-4 text-left text-ink shadow-[5px_5px_0_0_#0B0B0C] transition hover:-translate-y-1 hover:shadow-[7px_7px_0_0_#0B0B0C]"
                     >
-                      <div className={cn("absolute inset-x-0 top-0 h-1", accentBg[itemMeta.accent])} />
-                      <div className="flex items-start justify-between gap-3">
-                        <ChapterVisual
-                          visual={itemMeta.visual}
-                          size={82}
-                          className={cn("shrink-0", accentText[itemMeta.accent])}
-                        />
-                        <span className="rounded-full border border-line px-2 py-1 text-[9px] text-paper/35">{count} ch</span>
+                      <div className={cn("absolute inset-x-0 top-0 h-2", accentBg[itemMeta.accent])} />
+                      <div className={cn("pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-25 blur-2xl", accentBg[itemMeta.accent])} />
+                      <div className="relative flex items-start justify-between gap-3">
+                        <span className={cn("grid h-[76px] w-[88px] shrink-0 place-items-center rounded-2xl border-2 border-ink/15", accentSoft[itemMeta.accent])}>
+                          <ChapterVisual visual={itemMeta.visual} size={72} className="text-ink/70" />
+                        </span>
+                        <span className="rounded-full border-2 border-ink/15 bg-ink px-2 py-1 text-[9px] font-semibold text-paper">{count} ch</span>
                       </div>
-                      <h3 className="display mt-3 text-2xl">{item}</h3>
-                      <p className="mt-1 text-[11px] leading-relaxed text-paper/40">{itemMeta.line}</p>
-                      <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-[10px]">
-                        <span className="text-paper/30">
+                      <h3 className="display relative mt-3 text-2xl">{item}</h3>
+                      <p className="relative mt-1 text-[11px] leading-relaxed text-ink/55">{itemMeta.line}</p>
+                      <div className="relative mt-4 flex items-center justify-between border-t border-ink/10 pt-3 text-[10px]">
+                        <span className="text-ink/45">
                           {revised}/{count} revised
                         </span>
-                        <span className={cn("inline-flex items-center gap-1 font-semibold", accentText[itemMeta.accent])}>
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-ink/75">
+                          <span className={cn("h-2 w-2 rounded-full", accentBg[itemMeta.accent])} />
                           Open shelf <ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" />
                         </span>
                       </div>
-                      <div className="mt-2 h-1 overflow-hidden rounded-full bg-paper/10">
+                      <div className="relative mt-2 h-1.5 overflow-hidden rounded-full bg-ink/10">
                         <div
                           className={cn("h-full rounded-full", accentBg[itemMeta.accent])}
                           style={{ width: `${count ? Math.round((revised / count) * 100) : 0}%` }}
@@ -509,25 +513,26 @@ export function StudyLibrary() {
                       onClick={() => chooseChapter(chapter.name)}
                       whileHover={reduce ? undefined : { y: -3 }}
                       whileTap={reduce ? undefined : { scale: 0.99 }}
-                      className="group ink-card flex items-start gap-3 p-3.5 text-left transition hover:border-lime/35 hover:bg-ink-3/50"
+                      className="group ink-card relative flex items-start gap-3 overflow-hidden p-3.5 text-left transition hover:border-lime/35 hover:bg-ink-3/50"
                     >
-                      <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-line bg-ink text-[10px] font-bold text-paper/35">
+                      <span className={cn("pointer-events-none absolute -right-8 -top-8 h-20 w-20 rounded-full opacity-20 blur-2xl", accentBg[meta?.accent ?? "lime"])} />
+                      <span className={cn("relative mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl border-2 border-ink/20 text-[10px] font-bold text-ink", accentBg[meta?.accent ?? "lime"])}>
                         {String(index + 1).padStart(2, "0")}
                       </span>
-                      <span className="min-w-0 flex-1">
+                      <span className="relative min-w-0 flex-1">
                         <span className="flex items-start justify-between gap-2">
                           <span className="display block text-lg leading-tight text-paper/85">{chapter.name}</span>
                           {revised ? <Check className="mt-0.5 h-4 w-4 shrink-0 text-lime" /> : null}
                         </span>
                         <span className="mt-1.5 flex items-center gap-2 text-[10px] text-paper/30">
                           <span className="inline-flex items-center gap-1">
-                            <LibraryBig className="h-3 w-3" /> 4 material desks
+                            <LibraryBig className={cn("h-3 w-3", accentText[meta?.accent ?? "lime"])} /> 4 material desks
                           </span>
                           <span>·</span>
                           <span>{isExam ? "Exam syllabus" : classLabel(klass)}</span>
                         </span>
                         <span className="mt-2 flex items-center gap-1 text-[10px] font-semibold text-lime/80 opacity-70 transition group-hover:opacity-100">
-                          Open chapter <ArrowRight className="h-3 w-3" />
+                          Open visual chapter <ArrowRight className="h-3 w-3" />
                         </span>
                       </span>
                     </motion.button>
