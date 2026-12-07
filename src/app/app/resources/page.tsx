@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, ExternalLink, Filter, RotateCcw } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -32,15 +32,10 @@ function ResourcesContent() {
   const mounted = useMounted();
   const params = useSearchParams();
   const profile = useStore((state) => state.profile);
-  const [exam, setExam] = useState(params.get("exam") ?? profile?.exam ?? "jee-main");
+  const exam = params.get("exam") ?? profile?.exam ?? "jee-main";
   const [subject, setSubject] = useState(params.get("subject") ?? "All");
   const [chapter, setChapter] = useState(params.get("chapter") ?? "");
   const [kind, setKind] = useState<ResourceKind | "all">("all");
-
-  useEffect(() => {
-    const next = params.get("exam") ?? profile?.exam;
-    if (next) setExam(next);
-  }, [params, profile?.exam]);
 
   const subjects = useMemo(() => ["All", ...syllabusSubjects(exam)], [exam]);
   const chapters = useMemo(
@@ -58,7 +53,6 @@ function ResourcesContent() {
   }, [chapter, exam, kind, subject]);
 
   function resetFilters() {
-    setExam(profile?.exam ?? "jee-main");
     setSubject("All");
     setChapter("");
     setKind("all");

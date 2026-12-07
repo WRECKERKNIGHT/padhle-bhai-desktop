@@ -10,12 +10,14 @@ export function BetaNote() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    try {
-      if (window.localStorage.getItem(STORAGE_KEY) === "seen") return;
-      setOpen(true);
-    } catch {
-      setOpen(true);
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        if (window.localStorage.getItem(STORAGE_KEY) !== "seen") setOpen(true);
+      } catch {
+        setOpen(true);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   function dismiss() {

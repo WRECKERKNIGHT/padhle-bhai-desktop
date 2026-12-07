@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, ChevronRight, GraduationCap, NotebookPen, Sparkles } from "lucide-react";
 import { PageLoader } from "@/components/ui/page-loader";
@@ -27,12 +27,8 @@ export function NotesHub() {
   const mounted = useMounted();
   const profile = useStore((state) => state.profile);
   const notes = useStore((state) => state.notes);
-  const [klass, setKlass] = useState<StudyClass>(classFromProfile(profile?.klass));
-
-  useEffect(() => {
-    setKlass(classFromProfile(profile?.klass));
-  }, [profile?.klass]);
-
+  const [classOverride, setClassOverride] = useState<StudyClass | null>(null);
+  const klass = classOverride ?? classFromProfile(profile?.klass);
   const exam = profile?.exam ?? "jee-main";
   const sourceId = klass >= 11 ? `exam-${exam}` : "cbse";
   const source = sourceById(sourceId);
@@ -87,7 +83,7 @@ export function NotesHub() {
                 key={item}
                 type="button"
                 onClick={() => {
-                  setKlass(item);
+                  setClassOverride(item);
                   setSubject(item <= 10 ? "Science" : "Physics");
                 }}
                 className={cn(

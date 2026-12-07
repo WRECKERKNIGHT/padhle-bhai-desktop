@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Clock, Flame, Play, SkipForward, Target } from "lucide-react";
 import { PageLoader } from "@/components/ui/page-loader";
@@ -22,12 +22,8 @@ const subjectTones = ["bg-lime", "bg-sky", "bg-berry", "bg-mint", "bg-butter", "
 export default function WeightagePage() {
   const mounted = useMounted();
   const profile = useStore((state) => state.profile);
-  const [exam, setExam] = useState("jee-main");
+  const exam = profile?.exam ?? "jee-main";
   const [subject, setSubject] = useState("All");
-
-  useEffect(() => {
-    if (profile?.exam) setExam(profile.exam);
-  }, [profile?.exam]);
 
   const rows = useMemo(() => weightageForExam(exam), [exam]);
   const subjects = useMemo(() => Array.from(new Set(rows.map((row) => row.subject))), [rows]);
@@ -50,13 +46,15 @@ export default function WeightagePage() {
   const heatGradient = useMemo(() => {
     const colors = ["#d7ff3e", "#63c7ff", "#ff5d8f", "#5df2c4", "#f4d35e", "#ff8a4c"];
     const total = subjectWeights.reduce((sum, item) => sum + item.weight, 0) || 100;
-    let cursor = 0;
-    const stops = subjectWeights.slice(0, colors.length).map((item, index) => {
-      const start = cursor;
-      cursor = Math.min(100, cursor + (item.weight / total) * 100);
-      return `${colors[index]} ${start}% ${cursor}%`;
-    });
-    if (cursor < 100) stops.push(`#2a2a2d ${cursor}% 100%`);
+    const visible = subjectWeights.slice(0, colors.length);
+    const startAt = (index: number) =>
+      (visible.slice(0, index).reduce((sum, item) => sum + item.weight, 0) / total) * 100;
+    const stops = visible.map(
+      (item, index) =>
+        `${colors[index]} ${startAt(index)}% ${Math.min(100, startAt(index + 1))}%`,
+    );
+    const covered = Math.min(100, startAt(visible.length));
+    if (covered < 100) stops.push(`#2a2a2d ${covered}% 100%`);
     return `conic-gradient(${stops.join(", ")})`;
   }, [subjectWeights]);
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Check, Download, Lightbulb, NotebookPen, TriangleAlert } from "lucide-react";
@@ -26,7 +26,7 @@ function parseClass(value: string | null): StudyClass {
 export function NotebookPage() {
   const params = useSearchParams();
   const upsertNote = useStore((state) => state.upsertNote);
-  const [saved, setSaved] = useState(false);
+  const [savedFor, setSavedFor] = useState<string | null>(null);
 
   const sourceId = params.get("source") ?? "exam-jee-main";
   const klass = parseClass(params.get("klass"));
@@ -57,9 +57,8 @@ export function NotebookPage() {
     );
   }, [chapterName, subject]);
 
-  useEffect(() => {
-    setSaved(false);
-  }, [chapterName, subject]);
+  const notebookKey = `${sourceId}-${klass}-${subject}-${chapterName}`;
+  const saved = savedFor === notebookKey;
 
   function saveNotebook() {
     const body = [
@@ -95,8 +94,8 @@ export function NotebookPage() {
       kind: "long",
       pinned: false,
     });
-    setSaved(true);
-    window.setTimeout(() => setSaved(false), 1800);
+    setSavedFor(notebookKey);
+    window.setTimeout(() => setSavedFor(null), 1800);
   }
 
   return (
