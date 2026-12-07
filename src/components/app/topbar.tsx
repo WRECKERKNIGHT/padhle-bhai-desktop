@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Suspense } from "react";
-import { Flame, Gauge, Gem, Zap } from "lucide-react";
+import { Bell, Flame, Gauge, Gem, Zap } from "lucide-react";
 import { MobileDrawer } from "@/components/app/mobile-drawer";
 import { Logo } from "@/components/brand/logo";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
@@ -39,6 +39,14 @@ export function Topbar() {
         </div>
 
         <div className="flex items-center gap-2">
+          <Link
+            href="/app/notifications"
+            aria-label="Notifications"
+            className="relative grid h-8 w-8 place-items-center rounded-full border border-line bg-ink-2 text-paper/55 transition hover:border-lime hover:text-lime"
+          >
+            <Bell className="h-3.5 w-3.5" />
+            <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-berry" aria-hidden="true" />
+          </Link>
           <span className="flex h-8 items-center gap-1.5 rounded-full border border-line bg-ink-2 px-3 text-xs font-medium text-paper/70">
             <Flame className="h-3.5 w-3.5 text-lime" />
             {mounted ? streak : 0}

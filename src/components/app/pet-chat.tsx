@@ -70,6 +70,8 @@ export function PetChat() {
   const mistakes = useStore((state) => state.mistakes);
   const focusSessions = useStore((state) => state.focusSessions);
   const mockResults = useStore((state) => state.mockResults);
+  const petMemories = useStore((state) => state.petMemories);
+  const lecturesWatched = useStore((state) => state.lectures);
 
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -137,6 +139,16 @@ export function PetChat() {
               .slice(0, 6)
               .map((block) => `${block.title} (${block.minutes}m, ${block.done ? "done" : "pending"})`)
               .join("; "),
+            memories: [
+              ...petMemories.slice(0, 5).map((memory) => memory.text),
+              `${focusMinutesToday} focus minutes today`,
+              mockResults[0]
+                ? `Last mock ${mockResults[0].score}/${mockResults[0].maxScore}`
+                : "No mock yet",
+              lecturesWatched[0]
+                ? `Last lecture ${lecturesWatched[0].title}`
+                : "No lecture marked yet",
+            ].slice(0, 8),
           },
           messages: [...chat, userMessage]
             .slice(-8)
@@ -298,7 +310,10 @@ export function PetChat() {
             {chat.length === 0 ? (
               <div className="space-y-3">
                 <p className="rounded-2xl rounded-tl-md bg-paper/5 px-3 py-2.5 text-xs leading-relaxed text-paper/65">
-                  Bol, {profile?.name?.split(" ")[0] ?? "bhai"}. Aaj ka plan, mock ka dard, ya bas motivation chahiye?
+                  Bol, {profile?.name?.split(" ")[0] ?? "bhai"}.{" "}
+                  {petMemories[0]
+                    ? `Pichhli baar yaad hai: ${petMemories[0].text}`
+                    : "Aaj ka plan, mock ka dard, ya bas motivation chahiye?"}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {quickPrompts.map((prompt) => (

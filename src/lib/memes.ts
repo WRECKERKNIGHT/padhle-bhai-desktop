@@ -73,6 +73,14 @@ export const memeWall = [
   { art: "clock", line: "10 minute ka mock bhi mock hai.", tag: "mock" },
   { art: "broom", line: "Mistake vault saaf kar. Ego baad mein.", tag: "fix" },
   { art: "moon", line: "3am revision hits different.", tag: "night" },
+  { art: "book", line: "POV: notes aesthetic hai, revision pending.", tag: "insta" },
+  { art: "phone", line: "Reels ka scroll, syllabus ka hole.", tag: "delulu" },
+  { art: "brain", line: "Vibe check pass, concept check fail.", tag: "reality" },
+  { art: "chai", line: "Ek aur chai, ek aur chapter. Deal?", tag: "desi" },
+  { art: "flame", line: "Attendance 75%, potential 100%. Balance karo.", tag: "college" },
+  { art: "clock", line: "Coaching ke baad bhi self-study? Sigma move.", tag: "grind" },
+  { art: "moon", line: "Raat ke 2 baje ka DPP: emotional damage.", tag: "night" },
+  { art: "broom", line: "Silly mistakes ko block karo, unko unfollow karo.", tag: "fix" },
 ] as const;
 
 export type MemeArt = (typeof memeWall)[number]["art"];

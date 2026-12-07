@@ -1,6 +1,5 @@
 import {
   BarChart3,
-  BellRing,
   BookOpen,
   BookOpenCheck,
   Brain,
@@ -19,7 +18,6 @@ import {
   Play,
   Scale,
   ScanLine,
-  ShieldCheck,
   Skull,
   Swords,
   Timer,
@@ -79,10 +77,8 @@ export const navGroups: NavGroup[] = [
     ],
   },
   {
-    label: "Phone",
+    label: "More",
     items: [
-      { href: "/app/notifications", label: "Notifications", icon: BellRing },
-      { href: "/app/screen-time", label: "Screen Time", icon: ShieldCheck },
       { href: "/app/pet", label: "Your Bhai", icon: Heart },
       { href: "/app/boss", label: "Chapter Boss", icon: Skull },
       { href: "/app/battle", label: "1v1 Battle", icon: Swords },

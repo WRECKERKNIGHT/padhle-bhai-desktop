@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { PracticeRunner } from "@/components/practice/practice-runner";
+import { PageLoader } from "@/components/ui/page-loader";
 
 export const metadata: Metadata = {
   title: "Practice",
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PracticePage() {
   return (
-    <Suspense fallback={<div className="mx-auto h-72 max-w-3xl animate-pulse rounded-3xl bg-paper/5" />}>
+    <Suspense fallback={<PageLoader label="Practice set khul raha hai" />}>
       <PracticeRunner />
     </Suspense>
   );

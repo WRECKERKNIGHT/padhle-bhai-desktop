@@ -1,14 +1,13 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
-import Link from "next/link";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight, ExternalLink, Filter } from "lucide-react";
-import { ButtonLink } from "@/components/ui/button";
-import { exams } from "@/lib/content";
+import { ArrowRight, ExternalLink, Filter, RotateCcw } from "lucide-react";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
 import { chapterSearchResource, resourcesFor, type ResourceKind } from "@/lib/resources";
 import { useStore } from "@/lib/store";
-import { syllabusSubjects } from "@/lib/syllabus";
+import { chaptersFor, examLabel, syllabusSubjects } from "@/lib/syllabus";
 import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +22,7 @@ const kinds: { id: ResourceKind | "all"; label: string }[] = [
 
 export default function ResourcesPage() {
   return (
-    <Suspense fallback={<div className="mx-auto h-96 max-w-5xl animate-pulse rounded-3xl bg-paper/5" />}>
+    <Suspense fallback={<PageLoader label="Resources desk khul raha hai" />}>
       <ResourcesContent />
     </Suspense>
   );
@@ -38,15 +37,34 @@ function ResourcesContent() {
   const [chapter, setChapter] = useState(params.get("chapter") ?? "");
   const [kind, setKind] = useState<ResourceKind | "all">("all");
 
+  useEffect(() => {
+    const next = params.get("exam") ?? profile?.exam;
+    if (next) setExam(next);
+  }, [params, profile?.exam]);
+
   const subjects = useMemo(() => ["All", ...syllabusSubjects(exam)], [exam]);
+  const chapters = useMemo(
+    () => (subject === "All" ? [] : chaptersFor(exam, subject)),
+    [exam, subject],
+  );
   const items = useMemo(() => {
     const list = resourcesFor({ exam, subject: subject === "All" ? undefined : subject, chapter: chapter || undefined });
     const filtered = kind === "all" ? list : list.filter((item) => item.kind === kind);
-    const search = chapter && subject !== "All" ? chapterSearchResource(chapter, subject) : null;
+    const search =
+      chapter && subject !== "All" && (kind === "all" || kind === "lecture")
+        ? chapterSearchResource(chapter, subject)
+        : null;
     return search ? [search, ...filtered] : filtered;
   }, [chapter, exam, kind, subject]);
 
-  if (!mounted) return <div className="mx-auto h-96 max-w-5xl animate-pulse rounded-3xl bg-paper/5" />;
+  function resetFilters() {
+    setExam(profile?.exam ?? "jee-main");
+    setSubject("All");
+    setChapter("");
+    setKind("all");
+  }
+
+  if (!mounted) return <PageLoader label="Resources desk khul raha hai" />;
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -69,25 +87,15 @@ function ResourcesContent() {
           <span className="mono-label flex items-center gap-1.5 text-paper/35">
             <Filter className="h-3.5 w-3.5" /> Filter
           </span>
-          <select
-            value={exam}
-            onChange={(event) => {
-              setExam(event.target.value);
-              setSubject("All");
-              setChapter("");
-            }}
-            className="h-9 rounded-full border border-line bg-ink px-3 text-xs text-paper outline-none focus:border-lime"
-            aria-label="Exam"
-          >
-            {exams.map((item) => (
-              <option key={item.slug} value={item.slug}>
-                {item.name}
-              </option>
-            ))}
-          </select>
+          <span className="inline-flex h-9 items-center rounded-full border border-lime/25 bg-lime/5 px-3 text-xs font-medium text-lime">
+            {examLabel(exam)}
+          </span>
           <select
             value={subject}
-            onChange={(event) => setSubject(event.target.value)}
+            onChange={(event) => {
+              setSubject(event.target.value);
+              setChapter("");
+            }}
             className="h-9 rounded-full border border-line bg-ink px-3 text-xs text-paper outline-none focus:border-lime"
             aria-label="Subject"
           >
@@ -97,13 +105,23 @@ function ResourcesContent() {
               </option>
             ))}
           </select>
-          <input
+          <select
             value={chapter}
-            onChange={(event) => setChapter(event.target.value.slice(0, 60))}
-            placeholder="Chapter (optional)"
-            className="h-9 min-w-40 flex-1 rounded-full border border-line bg-ink px-4 text-xs text-paper outline-none focus:border-lime"
+            onChange={(event) => setChapter(event.target.value)}
+            disabled={subject === "All"}
+            className="h-9 min-w-40 flex-1 rounded-full border border-line bg-ink px-3 text-xs text-paper outline-none focus:border-lime disabled:opacity-40"
             aria-label="Chapter"
-          />
+          >
+            <option value="">All chapters</option>
+            {chapters.map((item) => (
+              <option key={item.name} value={item.name}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+          <Button type="button" variant="ghost" size="sm" onClick={resetFilters} className="h-9">
+            <RotateCcw className="h-3.5 w-3.5" /> Reset
+          </Button>
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {kinds.map((item) => (
@@ -128,7 +146,7 @@ function ResourcesContent() {
           <p className="mono-label text-ink/40">Selected chapter</p>
           <p className="display mt-1 text-2xl">{chapter}</p>
           <p className="mt-1 text-xs text-ink/55">
-            {subject === "All" ? "All subjects" : subject} · {exam === "all" ? "All exams" : exams.find((item) => item.slug === exam)?.name ?? exam}
+            {subject === "All" ? "All subjects" : subject} / {examLabel(exam)}
           </p>
         </div>
       ) : null}
@@ -158,10 +176,14 @@ function ResourcesContent() {
       {items.length === 0 ? (
         <div className="ink-card mt-5 p-8 text-center">
           <p className="display text-2xl">Kuch nahi mila.</p>
-          <p className="mt-2 text-xs text-paper/45">Filter hatao ya chapter ka naam badlo. Sources sparse hain, fake links nahi.</p>
-          <Link href="/app/resources" className="mt-4 inline-flex text-xs font-semibold text-lime">
+          <p className="mt-2 text-xs text-paper/45">Filter hatao ya chapter badlo. Sources sparse hain, fake links nahi.</p>
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="mt-4 inline-flex text-xs font-semibold text-lime"
+          >
             Clear filters <ArrowRight className="ml-1 h-3.5 w-3.5" />
-          </Link>
+          </button>
         </div>
       ) : null}
     </div>

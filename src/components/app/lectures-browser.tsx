@@ -11,7 +11,6 @@ import {
   Maximize2,
   Minimize2,
   Play,
-  Save,
   Search,
   Sparkles,
   Video,
@@ -41,7 +40,6 @@ export function LecturesBrowser() {
   const lectures = useStore((state) => state.lectures);
   const recordLecture = useStore((state) => state.recordLecture);
   const updateLectureProgress = useStore((state) => state.updateLectureProgress);
-  const upsertNote = useStore((state) => state.upsertNote);
 
   const resumeId = params.get("resume");
   const resumeLecture = resumeId ? lectures.find((lecture) => lecture.videoId === resumeId) : undefined;
@@ -58,8 +56,6 @@ export function LecturesBrowser() {
   const [lockOpen, setLockOpen] = useState(false);
   const [currentTime, setCurrentTime] = useState(resumeLecture?.watchedSec ?? 0);
   const [startSec, setStartSec] = useState(resumeLecture?.watchedSec ?? 0);
-  const [noteText, setNoteText] = useState("");
-  const [noteSaved, setNoteSaved] = useState<string | null>(null);
   const [playerOrigin] = useState(() =>
     typeof window === "undefined" ? "" : window.location.origin,
   );
@@ -164,8 +160,6 @@ export function LecturesBrowser() {
         setSelected(next);
         setStartSec(nextStart);
         setCurrentTime(nextStart);
-        setNoteText("");
-        setNoteSaved(null);
       } catch {
         if (!cancelled) setPayload({ configured: false, query: submitted, results: [] });
       }
@@ -198,7 +192,7 @@ export function LecturesBrowser() {
           messages: [
             {
               role: "user",
-              content: `${task}\n\nLecture: "${selected.title}" by ${selected.channel}. Subject: ${subject}. Answer like a sharp tutor: concept first, then method, then hint, then the final answer only at the end.`,
+              content: `${task}\n\nLecture: "${selected.title}" by ${selected.channel}. Subject: ${subject}. Playback position: ${formatTimestamp(currentTime)}. Answer like a sharp tutor: concept first, then method, then hint, then the final answer only at the end. The app has no transcript, so do not quote exact words; ask me to describe the screen or paste the timestamp if the question depends on a specific frame.`,
             },
           ],
         }),
@@ -270,34 +264,15 @@ export function LecturesBrowser() {
       : `${minutes}:${String(secs).padStart(2, "0")}`;
   }
 
-  function saveTimestampNote() {
-    if (!selected || !noteText.trim()) return;
-    const stamp = formatTimestamp(currentTime);
-    upsertNote({
-      id: `lecture-${selected.videoId ?? "link"}-${Math.floor(currentTime)}`,
-      title: `${selected.title} · ${stamp}`,
-      body: `[${stamp}] ${noteText.trim()}\n\nLecture: ${selected.title}\nChannel: ${selected.channel}\nURL: ${selected.url}`,
-      subject,
-      chapter: submitted || selected.title,
-      tags: ["lecture", selected.videoId ?? "external"],
-      updatedAt: new Date().toISOString(),
-      kind: "short",
-      pinned: false,
-    });
-    setNoteSaved(stamp);
-    setNoteText("");
-    window.setTimeout(() => setNoteSaved(null), 2200);
-  }
-
   return (
     <div className="mx-auto max-w-6xl">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="mono-label text-lime">Lectures</p>
-          <h1 className="display mt-2 text-4xl sm:text-5xl">Video dekh. Phir likh.</h1>
+          <h1 className="display mt-2 text-4xl sm:text-5xl">Video dekh. Bhai se poochh.</h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-paper/50">
-            YouTube lectures inside the desk. Watch, mark it done, and the pet + planner + syllabus tracker
-            update together.
+            YouTube lectures inside the desk, with the current timestamp already in context. Watch, mark it
+            done, and the pet + planner + syllabus tracker update together.
           </p>
         </div>
         <Link href="/app/notes" className="inline-flex items-center gap-1.5 text-xs font-semibold text-lime">
@@ -469,34 +444,20 @@ export function LecturesBrowser() {
                 ))}
               </div>
 
-              <div className="mt-4 rounded-2xl border border-line bg-ink p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="mono-label text-paper/35">Timestamped note</p>
-                  <span className="rounded-full border border-line px-2 py-0.5 font-mono text-[10px] tabular-nums text-lime/80">
-                    {formatTimestamp(currentTime)}
-                  </span>
-                </div>
-                <textarea
-                  value={noteText}
-                  onChange={(event) => setNoteText(event.target.value.slice(0, 600))}
-                  rows={2}
-                  placeholder="Jo samajh aaya, ek line mein likh..."
-                  className="mt-2 w-full resize-none rounded-xl border border-line bg-ink-2 px-3 py-2 text-[11px] leading-relaxed text-paper outline-none transition focus:border-lime"
-                />
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <Button
-                    onClick={saveTimestampNote}
-                    disabled={!noteText.trim()}
-                    size="sm"
-                  >
-                    <Save className="h-3.5 w-3.5" /> Save at {formatTimestamp(currentTime)}
-                  </Button>
-                  {noteSaved ? (
-                    <span className="text-[10px] text-lime/80">Saved at {noteSaved}</span>
-                  ) : (
-                    <span className="text-[10px] text-paper/30">Goes to Notes with a lecture tag.</span>
-                  )}
-                </div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-ink px-3 py-2">
+                <p className="text-[10px] leading-relaxed text-paper/40">
+                  AI is watching with you at{" "}
+                  <span className="font-mono tabular-nums text-lime/80">{formatTimestamp(currentTime)}</span>.
+                  Transcript is not indexed, so describe the frame if needed.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => askPet("Is timestamp par jo concept chal raha hai, use simple Hinglish mein samjhao.")}
+                  disabled={busy}
+                  className="rounded-full border border-line px-2.5 py-1 text-[10px] text-paper/45 transition hover:border-lime hover:text-lime disabled:opacity-40"
+                >
+                  Explain this moment
+                </button>
               </div>
 
               {explain ? (
@@ -529,8 +490,6 @@ export function LecturesBrowser() {
                         setStartSec(0);
                         setCurrentTime(0);
                         lastProgressSave.current = 0;
-                        setNoteText("");
-                        setNoteSaved(null);
                       }}
                       className={cn(
                         "flex w-full gap-2 rounded-xl p-2 text-left transition",

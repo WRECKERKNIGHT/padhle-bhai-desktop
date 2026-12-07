@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Zap } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
 import {
   CareerAnchor,
   DeskStats,
@@ -16,31 +17,14 @@ import {
   WeakTopics,
 } from "@/components/app/desk-widgets";
 import { MemeDrop } from "@/components/app/meme-drop";
+import { BetaNote } from "@/components/app/beta-note";
+import { FeatureDeck } from "@/components/app/feature-deck";
 import { useMounted } from "@/lib/use-mounted";
 import { useStore } from "@/lib/store";
 import { firstName, timeGreeting } from "@/lib/utils";
 
 function Skeleton() {
-  return (
-    <div className="mx-auto max-w-6xl animate-pulse">
-      <div className="h-3 w-28 rounded-full bg-paper/10" />
-      <div className="mt-4 h-12 w-72 rounded-2xl bg-paper/10" />
-      <div className="mt-3 h-4 w-96 max-w-full rounded-full bg-paper/5" />
-      <div className="mt-8 grid gap-5 lg:grid-cols-[1.5fr_1fr]">
-        <div className="space-y-5">
-          <div className="h-80 rounded-3xl bg-paper/5" />
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div className="h-48 rounded-3xl bg-paper/5" />
-            <div className="h-48 rounded-3xl bg-paper/5" />
-          </div>
-        </div>
-        <div className="space-y-5">
-          <div className="h-72 rounded-3xl bg-paper/5" />
-          <div className="h-40 rounded-3xl bg-paper/5" />
-        </div>
-      </div>
-    </div>
-  );
+  return <PageLoader label="Desk khul raha hai" />;
 }
 
 export default function DeskPage() {
@@ -53,6 +37,7 @@ export default function DeskPage() {
 
   return (
     <div className="mx-auto max-w-6xl">
+      <BetaNote />
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="mono-label text-lime">{timeGreeting()}</p>
@@ -118,6 +103,8 @@ export default function DeskPage() {
           <StreakStrip />
         </div>
       </div>
+
+      <FeatureDeck />
     </div>
   );
 }

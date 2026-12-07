@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { BellRing, Check, Send, Smartphone, Sparkles } from "lucide-react";
 import { PermissionDialog } from "@/components/mobile/permission-dialog";
 import { nativePlatform } from "@/lib/native/platform";
@@ -61,7 +60,7 @@ export default function NotificationsPage() {
           <p className="mono-label text-lime">{native ? deviceLabel : "Native desk"}</p>
           <h1 className="display mt-2 text-4xl sm:text-5xl">Notifications with thoda attitude.</h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/50">
-            Daily reminders, pet digs aur screen-time warnings. Sab local notifications hain — koi push server, spam ya
+            Daily reminders aur pet digs. Sab local notifications hain — koi push server, spam ya
             tracking nahi.
           </p>
         </div>
@@ -101,12 +100,6 @@ export default function NotificationsPage() {
               >
                 <Send className="h-4 w-4" /> Send test
               </button>
-              <Link
-                href="/app/screen-time"
-                className="inline-flex h-10 items-center rounded-full border border-line px-5 text-sm text-paper/60 transition hover:border-paper/40 hover:text-paper"
-              >
-                Screen time setup
-              </Link>
             </>
           ) : (
             <button
@@ -155,7 +148,7 @@ export default function NotificationsPage() {
         body="Notification permission ke bina pet chup reh jayega. Ye sirf local reminders ke liye hai."
         bullets={[
           "Daily study reminders chalenge.",
-          "Screen time zyada hone par pet ek dig bolega.",
+          "Revision time par ek short nudge aayega.",
           "Desktop menu se bhi test reminder bhej sakte ho.",
           "Koi push server ya background tracking nahi hai.",
         ]}

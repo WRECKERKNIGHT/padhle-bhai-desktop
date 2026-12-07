@@ -1,16 +1,17 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { NotesWorkspace } from "@/components/app/notes-workspace";
+import { NotesHub } from "@/components/app/notes-hub";
+import { PageLoader } from "@/components/ui/page-loader";
 
 export const metadata: Metadata = {
   title: "Notes",
-  description: "Chapter-linked notes with AI revision cards.",
+  description: "Choose a class, subject and chapter to open a full-page notebook.",
 };
 
 export default function NotesPage() {
   return (
-    <Suspense fallback={<div className="mx-auto h-96 max-w-6xl animate-pulse rounded-3xl bg-paper/5" />}>
-      <NotesWorkspace />
+    <Suspense fallback={<PageLoader label="Notes desk khul raha hai" />}>
+      <NotesHub />
     </Suspense>
   );
 }

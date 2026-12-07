@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { LecturesBrowser } from "@/components/app/lectures-browser";
+import { PageLoader } from "@/components/ui/page-loader";
 
 export const metadata: Metadata = {
   title: "Lectures",
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function LecturesPage() {
   return (
-    <Suspense fallback={<div className="mx-auto h-96 max-w-6xl animate-pulse rounded-3xl bg-paper/5" />}>
+    <Suspense fallback={<PageLoader label="Lecture hall khul raha hai" />}>
       <LecturesBrowser />
     </Suspense>
   );

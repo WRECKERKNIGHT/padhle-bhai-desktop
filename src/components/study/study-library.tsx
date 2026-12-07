@@ -17,7 +17,9 @@ import {
 } from "lucide-react";
 import { ChapterVisual } from "@/components/study/chapter-visual";
 import { MaterialBook, type MaterialKind } from "@/components/study/material-book";
+import { questionsForExam } from "@/lib/question-bank";
 import { materialForChapter } from "@/lib/study-content";
+import { chapterForTopic } from "@/lib/syllabus";
 import { loadChapterBook, type ChapterBook } from "@/lib/study-book";
 import {
   boards,
@@ -243,6 +245,25 @@ export function StudyLibrary() {
           ? "cbse-11"
           : "cbse-10"
       : profile?.exam ?? "jee-main";
+  const practiceBank = useMemo(() => {
+    if (!subject || !selectedChapter) return [];
+    return questionsForExam(practiceExam)
+      .filter(
+        (question) =>
+          question.subject === subject && chapterForTopic(question.topic) === selectedChapter.name,
+      )
+      .slice(0, 150)
+      .map((question) => ({
+        question: question.prompt,
+        difficulty: question.difficulty,
+        answer: question.options[question.answer] ?? "",
+        why: question.explanation,
+      }));
+  }, [practiceExam, selectedChapter, subject]);
+  const chapterMaterial =
+    material && practiceBank.length
+      ? { ...material, bank: practiceBank }
+      : material;
   const practiceHref =
     subject && selectedChapter
       ? `/app/practice?exam=${encodeURIComponent(practiceExam)}&subject=${encodeURIComponent(subject)}&chapter=${encodeURIComponent(selectedChapter.name)}`
@@ -673,7 +694,7 @@ export function StudyLibrary() {
                     klass={klass}
                     subject={subject}
                     chapter={selectedChapter.name}
-                    material={material}
+                    material={chapterMaterial ?? material}
                     pattern={pattern}
                     book={book}
                     bookLoading={bookLoading}

@@ -21,6 +21,7 @@ const bodySchema = z.object({
       weakSubjects: z.array(z.string().max(40)).max(10).optional(),
       todayDone: z.number().int().min(0).max(1000).optional(),
       plannerSummary: z.string().max(1500).optional(),
+      memories: z.array(z.string().max(240)).max(8).optional(),
     })
     .optional(),
 });
@@ -37,8 +38,11 @@ function systemPrompt(mode: Body["mode"], context: Body["context"]) {
     "If the student is spiralling, give one tiny next action instead of a lecture.",
     "Only handle academic and study-related questions. Politely refuse relationships, gossip, movies, gaming, personal drama, politics, illegal requests, medical advice and other non-academic doubts, then point them back to a study task.",
     "For an academic doubt, never open with the final answer. First name the concept, then show the method, then give a hint, and only at the end give the answer. Keep the same warm Hinglish tone.",
+    "When solving a numerical or derivation, state the knowns, the formula choice, the substitution and the unit check. If information is missing, ask one precise question instead of guessing.",
     `Student: ${who}. Class: ${context?.klass ?? "unknown"}. Exam: ${context?.exam ?? "JEE Main"}.`,
     `Streak: ${context?.streak ?? 0} days. Weak subjects: ${(context?.weakSubjects ?? []).join(", ") || "not known"}.`,
+    `Today: ${context?.todayDone ?? 0} plan blocks done. Recent context: ${(context?.memories ?? []).join(" | ") || "no saved moments"}.`,
+    "Use recent context only when it helps the current answer. Never invent a memory or claim to have watched something you were not given.",
   ].join(" ");
 
   if (mode === "plan") {
