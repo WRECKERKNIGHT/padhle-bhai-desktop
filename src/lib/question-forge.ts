@@ -1002,10 +1002,10 @@ const examConfigs: ExamConfig[] = [
   {
     slug: "jee-main",
     name: "JEE Main",
-    total: 2100,
+    total: 3000,
     hardShare: 0.12,
     subjects: [
-      { subject: "Physics", weight: 5, topics: ["Kinematics", "Laws of Motion", "Work, Energy & Power", "Gravitation", "Current Electricity", "Waves", "Thermodynamics", "Ray Optics"] },
+      { subject: "Physics", weight: 5, topics: ["Kinematics", "Laws of Motion", "Work, Energy & Power", "Gravitation", "Rotational Motion", "Current Electricity", "Waves", "Thermodynamics", "Ray Optics"] },
       { subject: "Chemistry", weight: 5, topics: ["Some Basic Concepts", "Atomic Structure", "Chemical Bonding", "States of Matter", "Chemical Equilibrium", "Redox Reactions", "Solutions", "Electrochemistry"] },
       { subject: "Mathematics", weight: 5, topics: ["Quadratic Equations", "Sequences & Series", "Straight Lines", "Matrices & Determinants", "Limits", "Integrals", "Probability", "Complex Numbers"] },
     ],
@@ -1014,7 +1014,7 @@ const examConfigs: ExamConfig[] = [
   {
     slug: "jee-advanced",
     name: "JEE Advanced",
-    total: 1500,
+    total: 3000,
     hardShare: 0.32,
     subjects: [
       { subject: "Physics", weight: 5, topics: ["Rotational Motion", "Gravitation", "Electrostatics", "Moving Charges & Magnetism", "Ray Optics", "Wave Optics", "Oscillations", "Thermodynamics"] },
@@ -1026,22 +1026,22 @@ const examConfigs: ExamConfig[] = [
   {
     slug: "neet",
     name: "NEET UG",
-    total: 2100,
+    total: 3000,
     hardShare: 0.14,
     subjects: [
       { subject: "Physics", weight: 4, topics: ["Kinematics", "Laws of Motion", "Work, Energy & Power", "Gravitation", "Current Electricity", "Waves", "Ray Optics", "Thermodynamics"] },
       { subject: "Chemistry", weight: 4, topics: ["Some Basic Concepts", "Atomic Structure", "Chemical Bonding", "States of Matter", "Chemical Equilibrium", "Redox Reactions", "Solutions", "Biomolecules"] },
-      { subject: "Biology", weight: 7, topics: ["Cell Biology", "Plant Physiology", "Human Physiology", "Genetics", "Ecology", "Evolution", "Molecular Basis of Inheritance", "Human Reproduction"] },
+      { subject: "Biology", weight: 7, topics: ["Cell Biology", "Plant Physiology", "Human Physiology", "Genetics", "Ecology", "Evolution", "Molecular Basis of Inheritance", "Human Reproduction", "Reproduction in Plants", "Biotechnology"] },
     ],
     pyqYears: [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
   },
   {
     slug: "cbse-12",
     name: "CBSE Class 12",
-    total: 1700,
+    total: 4000,
     hardShare: 0.1,
     subjects: [
-      { subject: "Physics", weight: 3, topics: ["Electrostatics", "Current Electricity", "Moving Charges & Magnetism", "Ray Optics", "Wave Optics", "Atoms", "Nuclei", "Semiconductor Electronics"] },
+      { subject: "Physics", weight: 3, topics: ["Electrostatics", "Current Electricity", "Moving Charges & Magnetism", "Rotational Motion", "Ray Optics", "Wave Optics", "Atoms", "Nuclei", "Semiconductor Electronics"] },
       { subject: "Chemistry", weight: 3, topics: ["Some Basic Concepts", "Solutions", "Electrochemistry", "Chemical Kinetics", "Coordination Compounds", "Alcohols, Phenols & Ethers", "Amines", "Biomolecules"] },
       { subject: "Mathematics", weight: 3, topics: ["Matrices & Determinants", "Application of Derivatives", "Integrals", "Probability", "Vectors", "Three Dimensional Geometry", "Differential Equations", "Limits"] },
       { subject: "Biology", weight: 3, topics: ["Genetics", "Evolution", "Human Reproduction", "Reproduction in Plants", "Molecular Basis of Inheritance", "Ecology", "Biotechnology", "Cell Biology"] },
@@ -1129,10 +1129,10 @@ const examConfigs: ExamConfig[] = [
   {
     slug: "imucet",
     name: "IMUCET",
-    total: 1200,
+    total: 3300,
     hardShare: 0.12,
     subjects: [
-      { subject: "General", weight: 4, topics: ["English", "General Aptitude", "Logical Reasoning", "Current Affairs"] },
+      { subject: "General", weight: 2, topics: ["English Language", "General Aptitude", "Logical Reasoning", "Current Affairs"] },
       { subject: "Physics", weight: 3, topics: ["Kinematics", "Laws of Motion", "Work, Energy & Power", "Gravitation", "Current Electricity", "Waves", "Thermodynamics"] },
       { subject: "Chemistry", weight: 3, topics: ["Some Basic Concepts", "Atomic Structure", "Chemical Bonding", "States of Matter", "Chemical Equilibrium", "Redox Reactions", "Solutions"] },
       { subject: "Mathematics", weight: 3, topics: ["Quadratic Equations", "Sequences & Series", "Straight Lines", "Matrices & Determinants", "Limits", "Probability", "Trigonometry"] },
@@ -1167,6 +1167,7 @@ const xpByDifficulty: Record<Difficulty, number> = { easy: 30, medium: 40, hard:
 function buildQuestions(): Question[] {
   const questions: Question[] = [];
   const seenPrompts = new Set<string>();
+  const topicCursors = new Map<string, number>();
   const counters: Record<Subject, number> = {
     Physics: 100000,
     Chemistry: 200000,
@@ -1192,7 +1193,10 @@ function buildQuestions(): Question[] {
       const difficulty: Difficulty = roll < exam.hardShare ? "hard" : roll < exam.hardShare + 0.38 ? "medium" : "easy";
       const templates = templatesBySubject[config.subject];
       const template = templates[(index + config.weight) % templates.length];
-      const topic = config.topics[index % config.topics.length];
+      const cursorKey = `${exam.slug}|${config.subject}`;
+      const topicCursor = topicCursors.get(cursorKey) ?? 0;
+      topicCursors.set(cursorKey, topicCursor + 1);
+      const topic = config.topics[topicCursor % config.topics.length];
       const pyq = index % 5 === 0;
       const pyqYear = pyq ? exam.pyqYears[index % exam.pyqYears.length] : undefined;
       const rawDraft = template(r, difficulty);

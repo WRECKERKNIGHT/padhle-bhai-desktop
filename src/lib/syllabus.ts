@@ -212,9 +212,13 @@ export function chaptersFor(examSlug: string, subject: string): SyllabusChapter[
 export const syllabusKey = (exam: string, subject: string, chapter: string) =>
   `${exam}::${subject}::${chapter}`;
 
+const allChapterNames = Array.from(
+  new Set(Object.values(byExam).flat().map((chapter) => chapter.name)),
+);
+
 export function chapterForTopic(topic: string): string {
   const normalized = topic.toLowerCase();
-  const all = [...physics, ...chemistry, ...mathematics, ...biology];
+  const all = allChapterNames;
   const exact = all.find((chapter) => chapter.toLowerCase() === normalized);
   if (exact) return exact;
   const loose = all.find((chapter) => {
