@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2, Circle, ExternalLink, FileText, Play } from "lucide-react";
+import { PageLoader } from "@/components/ui/page-loader";
 import { useStore } from "@/lib/store";
 import { useMounted } from "@/lib/use-mounted";
 import {
@@ -15,7 +16,6 @@ import {
   syllabusStats,
   syllabusSubjects,
 } from "@/lib/syllabus";
-import { exams } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import type { SyllabusStatus } from "@/lib/types";
 
@@ -41,10 +41,8 @@ export default function SyllabusPage() {
   const notes = useStore((state) => state.notes);
   const lectures = useStore((state) => state.lectures);
 
-  const [exam, setExam] = useState(profile?.exam ?? "jee-main");
-  const [subject, setSubject] = useState<string>(() => syllabusSubjects(profile?.exam ?? "jee-main")[0] ?? "Physics");
-
-  const chapters = useMemo(() => chaptersFor(exam, subject), [exam, subject]);
+  const exam = profile?.exam ?? "jee-main";
+  const [subject, setSubject] = useState("");
   const subjects = useMemo(() => {
     const all = syllabusSubjects(exam);
     if (exam !== "cbse-12" || !profile?.cbseStream) return all;
@@ -52,10 +50,12 @@ export default function SyllabusPage() {
     const allowed = profile.cbseStream === "PCM" ? ["Physics", "Chemistry", "Mathematics"] : ["Physics", "Chemistry", "Biology"];
     return all.filter((item) => allowed.includes(item));
   }, [exam, profile]);
+  const activeSubject = subjects.includes(subject) ? subject : subjects[0] ?? "Physics";
+  const chapters = useMemo(() => chaptersFor(exam, activeSubject), [activeSubject, exam]);
   const stats = syllabusStats(exam, syllabus);
   const examChapters = syllabusForExam(exam);
 
-  if (!mounted) return <div className="mx-auto h-96 max-w-5xl animate-pulse rounded-3xl bg-paper/5" />;
+  if (!mounted) return <PageLoader label="Syllabus tracker khul raha hai" />;
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -68,20 +68,9 @@ export default function SyllabusPage() {
             duplicate trackers.
           </p>
         </div>
-        <select
-          value={exam}
-          onChange={(event) => {
-            setExam(event.target.value);
-            setSubject(syllabusSubjects(event.target.value)[0] ?? "Physics");
-          }}
-          className="h-10 rounded-full border border-line bg-ink-2 px-4 text-xs text-paper outline-none focus:border-lime"
-        >
-          {exams.map((item) => (
-            <option key={item.slug} value={item.slug} className="bg-ink">
-              {item.name}
-            </option>
-          ))}
-        </select>
+        <span className="inline-flex h-10 items-center self-start rounded-full border border-line bg-ink-2 px-4 text-xs text-paper/60">
+          {examLabel(exam)}
+        </span>
       </div>
 
       <section className="mt-6 rounded-[1.5rem] border border-line bg-ink-2 p-4 sm:p-5">
@@ -106,7 +95,7 @@ export default function SyllabusPage() {
               onClick={() => setSubject(item)}
               className={cn(
                 "rounded-full border px-3 py-1.5 text-xs transition",
-                subject === item ? "border-lime bg-lime text-ink" : "border-line text-paper/50",
+                activeSubject === item ? "border-lime bg-lime text-ink" : "border-line text-paper/50",
               )}
             >
               {item}
@@ -119,7 +108,7 @@ export default function SyllabusPage() {
         {chapters.map((chapter) => {
           const key = syllabusKey(exam, chapter.subject, chapter.name);
           const status = syllabus[key];
-          const count = questionCountForChapter(exam, subject, chapter.name);
+          const count = questionCountForChapter(exam, activeSubject, chapter.name);
           const noteCount = notes.filter(
             (note) => note.subject === chapter.subject && chapterForTopic(note.chapter) === chapter.name,
           ).length;
