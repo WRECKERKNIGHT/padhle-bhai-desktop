@@ -18,6 +18,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
 import {
   chatReactions,
   chatRooms,
@@ -284,10 +285,7 @@ export default function ChatPage() {
       </div>
 
       {checking ? (
-        <div className="ink-card mt-6 animate-pulse p-6">
-          <div className="h-3 w-24 rounded bg-paper/10" />
-          <div className="mt-4 h-64 rounded-2xl bg-paper/5" />
-        </div>
+        <PageLoader label="Chat load ho raha hai" />
       ) : !ready ? (
         <section className="ink-card mt-6 p-8 text-center">
           <LogIn className="mx-auto h-8 w-8 text-lime" />

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import { ButtonLink } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
 import {
   activityFeed,
   avatarPresets,
@@ -201,16 +202,7 @@ export default function ProfilePage() {
   };
 
   if (!mounted) {
-    return (
-      <div className="mx-auto max-w-6xl animate-pulse space-y-5">
-        <div className="h-3 w-28 rounded-full bg-paper/10" />
-        <div className="h-64 rounded-[1.75rem] bg-paper/5" />
-        <div className="grid gap-5 lg:grid-cols-2">
-          <div className="h-80 rounded-[1.5rem] bg-paper/5" />
-          <div className="h-80 rounded-[1.5rem] bg-paper/5" />
-        </div>
-      </div>
-    );
+    return <PageLoader label="Profile load ho rahi hai" />;
   }
 
   async function handleAvatarFile(file?: File) {

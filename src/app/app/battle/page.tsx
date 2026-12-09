@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Copy, Loader2, Swords, Target, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
 import { Pet } from "@/components/pet/pet";
 import { createBattleRoom, makeRoomCode } from "@/lib/battle";
 import { publishedQuestions } from "@/lib/question-bank";
@@ -93,7 +94,7 @@ export default function BattleLobbyPage() {
     router.push(`/app/battle/${clean}?role=guest`);
   }
 
-  if (!mounted) return <div className="mx-auto h-96 max-w-4xl animate-pulse rounded-3xl bg-paper/5" />;
+  if (!mounted) return <PageLoader label="Battle lobby load ho rahi hai" />;
 
   return (
     <div className="mx-auto max-w-4xl">

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
 import {
   PlannerInstructionFields,
   PlannerLevelFields,
@@ -117,7 +118,7 @@ export default function PlannerSetupPage() {
     router.push("/app/planner");
   }
 
-  if (!mounted) return <div className="mx-auto h-96 max-w-3xl animate-pulse rounded-3xl bg-paper/5" />;
+  if (!mounted) return <PageLoader label="Planner setup load ho raha hai" />;
 
   if (!profile) {
     return (

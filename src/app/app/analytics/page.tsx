@@ -3,6 +3,7 @@
 import { ArrowRight, Download, Flame, Gauge, Target, Zap } from "lucide-react";
 import { MockHistory } from "@/components/test/mock-history";
 import { ButtonLink } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
 import {
   dailyTrend,
   practiceHref,
@@ -31,14 +32,9 @@ export default function AnalyticsPage() {
   const answerLog = useStore((state) => state.answerLog ?? []);
 
   if (!mounted) {
-    return (
-      <div className="mx-auto max-w-4xl animate-pulse space-y-4">
-        <div className="h-3 w-24 rounded-full bg-paper/10" />
-        <div className="h-10 w-72 rounded-2xl bg-paper/10" />
-        <div className="h-64 rounded-3xl bg-paper/5" />
-      </div>
-    );
+    return <PageLoader label="Progress nikal raha hai" />;
   }
+
 
   const accuracy = percent(correct, answered);
   const wrong = answered - correct;

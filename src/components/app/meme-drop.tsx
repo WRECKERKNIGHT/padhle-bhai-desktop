@@ -15,7 +15,7 @@ export function MemeDrop() {
       <div className="relative flex items-start justify-between">
         <div>
           <p className="mono-label text-paper/35">Meme drop</p>
-          <p className="mt-1 text-[11px] text-paper/30">Today's sticker. Built to annoy you into studying.</p>
+          <p className="mt-1 text-[11px] text-paper/30">Today's sticker. Indian Insta trend energy, study reality check.</p>
         </div>
         <button
           type="button"

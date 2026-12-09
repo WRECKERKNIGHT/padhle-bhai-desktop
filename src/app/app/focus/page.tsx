@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, Check, Clock, Flame, Maximize2, ShieldCheck, Timer, Zap } from "lucide-react";
 import { Pet } from "@/components/pet/pet";
 import { Button } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
 import { pickLine } from "@/lib/memes";
 import { sendStudyWin } from "@/lib/native/notifications";
 import { planForToday } from "@/lib/planner";
@@ -262,7 +263,7 @@ export default function FocusPage() {
   const todayMinutes = todaySessions.reduce((sum, session) => sum + session.minutes, 0);
   const totalMinutes = focusSessions.reduce((sum, session) => sum + session.minutes, 0);
 
-  if (!mounted) return <div className="mx-auto h-96 max-w-4xl animate-pulse rounded-3xl bg-paper/5" />;
+  if (!mounted) return <PageLoader label="Focus timer set ho raha hai" />;
 
   return (
     <div ref={shellRef} className={cn(phase === "running" && "fixed inset-0 z-[70] overflow-y-auto px-4 py-6 sm:px-8", phase === "running" && aura.shell)}>

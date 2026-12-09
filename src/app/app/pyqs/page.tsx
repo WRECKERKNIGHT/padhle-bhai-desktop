@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, ChevronDown, ExternalLink, Filter, Play } from "lucide-react";
 import { AskPetButton } from "@/components/practice/ask-pet";
 import { MathText } from "@/components/ui/math-text";
+import { PageLoader } from "@/components/ui/page-loader";
 import { exams } from "@/lib/content";
 import { pyqQuestionsForExam, publishedQuestions } from "@/lib/question-bank";
 import { useStore } from "@/lib/store";
@@ -54,7 +55,7 @@ export default function PyqPage() {
     return `/app/practice?${params.toString()}`;
   }, [difficulty, exam]);
 
-  if (!mounted) return <div className="mx-auto h-96 max-w-5xl animate-pulse rounded-3xl bg-paper/5" />;
+  if (!mounted) return <PageLoader label="PYQ shelf khul raha hai" />;
 
   return (
     <div className="mx-auto max-w-5xl">

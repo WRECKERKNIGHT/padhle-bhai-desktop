@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Check, Flame, Gauge, Gem, Lock, Sparkles, Target, Timer, Trophy, Zap } from "lucide-react";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
 import { profileEffects } from "@/lib/profile-data";
 import { ratingPerDifficulty, ratingStats } from "@/lib/rating";
 import { useStore } from "@/lib/store";
@@ -180,16 +181,7 @@ export default function ShopPage() {
   }
 
   if (!mounted) {
-    return (
-      <div className="mx-auto max-w-5xl animate-pulse space-y-5">
-        <div className="h-3 w-28 rounded-full bg-paper/10" />
-        <div className="h-14 w-80 rounded-2xl bg-paper/10" />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="h-64 rounded-3xl bg-paper/5" />
-          <div className="h-64 rounded-3xl bg-paper/5" />
-        </div>
-      </div>
-    );
+    return <PageLoader label="Shop load ho rahi hai" />;
   }
 
   const owned = new Set<ProfileEffect>(profile?.ownedEffects ?? ["none"]);

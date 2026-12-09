@@ -121,6 +121,7 @@ export async function POST(request: Request) {
         { role: "user", content: prompt },
       ],
       0.35,
+      4000,
     );
     const parsed = plannerSchema.safeParse(parseJsonObject<unknown>(raw));
     if (!parsed.success) {

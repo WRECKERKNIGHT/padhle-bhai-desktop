@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { MemeSticker } from "@/components/brand/meme-stickers";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
 import { addaInviteLink, createAddaRoom, joinAddaRoom, makeAddaCode, normalizeAddaCode } from "@/lib/adda";
 import { pickLine } from "@/lib/memes";
 import { isRealtimeChatReady } from "@/lib/squad-chat";
@@ -146,13 +147,7 @@ export default function SquadsPage() {
   }
 
   if (!mounted) {
-    return (
-      <div className="mx-auto max-w-3xl animate-pulse">
-        <div className="h-3 w-24 rounded-full bg-paper/10" />
-        <div className="mt-4 h-10 w-80 rounded-2xl bg-paper/10" />
-        <div className="mt-8 h-56 rounded-[1.5rem] bg-paper/5" />
-      </div>
-    );
+    return <PageLoader label="ADDA load ho raha hai" />;
   }
 
   if (!squad) {

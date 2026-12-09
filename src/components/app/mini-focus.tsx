@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Coffee, Flame, Pause, Play, RotateCcw, Square } from "lucide-react";
+import { PageLoader } from "@/components/ui/page-loader";
 import { sendStudyWin } from "@/lib/native/notifications";
 import { useStore } from "@/lib/store";
 import { useMounted } from "@/lib/use-mounted";
@@ -90,7 +91,7 @@ export function MiniFocus() {
     setRemaining(minutes * 60);
   }
 
-  if (!mounted) return <div className="h-dvh animate-pulse bg-ink" />;
+  if (!mounted) return <PageLoader label="Mini focus load ho raha hai" />;
 
   const todayMinutes = focusSessions
     .filter((session) => dateKey(new Date(session.startedAt)) === dateKey())

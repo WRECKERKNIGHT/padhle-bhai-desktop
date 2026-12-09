@@ -23,6 +23,7 @@ import {
 import { StickerShelf } from "@/components/brand/meme-stickers";
 import { Pet, petAccessories, petKinds, petPalettes } from "@/components/pet/pet";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
 import { downloadBhaiCard } from "@/lib/bhai-card";
 import { speakPet, stopPetVoice } from "@/lib/pet-voice";
 import { useStore } from "@/lib/store";
@@ -117,14 +118,9 @@ export default function PetPage() {
   }, [mounted, profile]);
 
   if (!mounted || !ready) {
-    return (
-      <div className="mx-auto max-w-4xl animate-pulse space-y-4">
-        <div className="h-3 w-24 rounded-full bg-paper/10" />
-        <div className="h-10 w-72 rounded-2xl bg-paper/10" />
-        <div className="h-72 rounded-3xl bg-paper/5" />
-      </div>
-    );
+    return <PageLoader label="Pet desk load ho raha hai" />;
   }
+
 
   function save() {
     updateProfile({ petName: name.trim() || "Bhai", petColor: color, petKind: kind, petAccessory: accessory });

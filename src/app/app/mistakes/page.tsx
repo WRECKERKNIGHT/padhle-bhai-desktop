@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Brain, Check, Eye, RotateCcw } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { MathText } from "@/components/ui/math-text";
+import { PageLoader } from "@/components/ui/page-loader";
 import { publishedQuestionById as questionById } from "@/lib/question-bank";
 import { useStore } from "@/lib/store";
 import { useMounted } from "@/lib/use-mounted";
@@ -19,15 +20,9 @@ export default function MistakesPage() {
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
 
   if (!mounted) {
-    return (
-      <div className="mx-auto max-w-4xl animate-pulse space-y-4">
-        <div className="h-3 w-24 rounded-full bg-paper/10" />
-        <div className="h-10 w-72 rounded-2xl bg-paper/10" />
-        <div className="h-40 rounded-3xl bg-paper/5" />
-        <div className="h-40 rounded-3xl bg-paper/5" />
-      </div>
-    );
+    return <PageLoader label="Mistake vault khul raha hai" />;
   }
+
 
   const items = mistakes
     .map((id) => questionById.get(id))

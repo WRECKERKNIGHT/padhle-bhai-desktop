@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { BattleRoomView } from "@/components/app/battle-room";
+import { PageLoader } from "@/components/ui/page-loader";
 
 export const metadata: Metadata = {
   title: "1v1 Battle",
@@ -14,7 +15,7 @@ async function Room({ params }: { params: Promise<{ code: string }> }) {
 
 export default function BattleRoomPage({ params }: { params: Promise<{ code: string }> }) {
   return (
-    <Suspense fallback={<div className="mx-auto h-96 max-w-3xl animate-pulse rounded-3xl bg-paper/5" />}>
+    <Suspense fallback={<PageLoader label="Battle room load ho raha hai" />}>
       <Room params={params} />
     </Suspense>
   );

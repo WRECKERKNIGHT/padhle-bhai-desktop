@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { PlannerRoadmapCard } from "@/components/planner/planner-fields";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
 import { useStore } from "@/lib/store";
 import { useMounted } from "@/lib/use-mounted";
 import {
@@ -151,7 +152,7 @@ export default function PlannerPage() {
     setAddingDay(null);
   }
 
-  if (!mounted) return <div className="mx-auto h-96 max-w-5xl animate-pulse rounded-3xl bg-paper/5" />;
+  if (!mounted) return <PageLoader label="Planner load ho raha hai" />;
 
   if (!planner) {
     return (

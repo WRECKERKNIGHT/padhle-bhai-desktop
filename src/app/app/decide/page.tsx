@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Battery, Brain, Clock, Sparkles, Wand2 } from "lucide-react";
 import { Pet } from "@/components/pet/pet";
 import { ButtonLink } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
 import { examBySlug } from "@/lib/content";
 import { decide } from "@/lib/decisions";
 import { planForToday } from "@/lib/planner";
@@ -50,7 +51,7 @@ export default function DecidePage() {
     [daysToExam, dueBlocks, energy, focusMinutesToday, minutes, mistakes.length, mood, notes.length],
   );
 
-  if (!mounted) return <div className="mx-auto h-96 max-w-3xl animate-pulse rounded-3xl bg-paper/5" />;
+  if (!mounted) return <PageLoader label="Decision desk load ho raha hai" />;
 
   return (
     <div className="mx-auto max-w-3xl">

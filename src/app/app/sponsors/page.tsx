@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ExternalLink, Search } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
 import { sponsorsFor } from "@/lib/sponsors";
 import { useStore } from "@/lib/store";
 import { useMounted } from "@/lib/use-mounted";
@@ -19,7 +20,7 @@ export default function SponsorsPage() {
   const items = useMemo(() => sponsorsFor(query, route), [query, route]);
 
   if (!mounted) {
-    return <div className="mx-auto max-w-5xl animate-pulse"><div className="h-3 w-32 rounded bg-paper/10" /><div className="mt-4 h-12 w-96 rounded-2xl bg-paper/10" /><div className="mt-8 h-72 rounded-[1.5rem] bg-paper/5" /></div>;
+    return <PageLoader label="Sponsorship desk khul raha hai" />;
   }
 
   if (profile?.exam !== "imucet") {

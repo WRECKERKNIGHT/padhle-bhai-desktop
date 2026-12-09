@@ -7,6 +7,7 @@ import { ArrowRight, Check, Copy, Loader2, RotateCcw, Share2, Swords, Trophy, X 
 import { Pet } from "@/components/pet/pet";
 import { Button } from "@/components/ui/button";
 import { MathText } from "@/components/ui/math-text";
+import { PageLoader } from "@/components/ui/page-loader";
 import {
   getBattleRoom,
   joinBattleRoom,
@@ -321,7 +322,7 @@ export function BattleRoomView({ code }: { code: string }) {
     }
   }
 
-  if (!mounted) return <div className="mx-auto h-96 max-w-3xl animate-pulse rounded-3xl bg-paper/5" />;
+  if (!mounted) return <PageLoader label="Battle room load ho raha hai" />;
 
   if (error) {
     return (

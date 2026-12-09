@@ -10,7 +10,6 @@ import {
   Lightbulb,
   Lock,
   Play,
-  Save,
   Send,
   ShieldCheck,
   Timer,
@@ -43,6 +42,36 @@ type Phase = "setup" | "focus" | "break" | "return" | "failed";
 
 type AnswerState = Record<string, { selected: number; correct: boolean }>;
 
+type DoubtSolution = {
+  academic?: boolean;
+  concept?: string;
+  method?: string[];
+  hints?: string[];
+  answer?: string;
+  commonMistake?: string;
+  practice?: string;
+  refusal?: string;
+};
+
+function formatDoubt(value: unknown) {
+  if (typeof value === "string") return value;
+  if (!value || typeof value !== "object") return "Jawab nahi mila. Doubt chhota karke try karo.";
+  const data = value as DoubtSolution;
+  if (data.academic === false) {
+    return data.refusal || "Bhai sirf academic doubts solve karta hai. Lecture topic par wapas aao.";
+  }
+  const parts: string[] = [];
+  if (data.concept) parts.push(`Concept: ${data.concept}`);
+  if (data.method?.length) {
+    parts.push(`Method:\n${data.method.map((step, index) => `${index + 1}. ${step}`).join("\n")}`);
+  }
+  if (data.hints?.length) parts.push(`Hints:\n${data.hints.map((hint) => `- ${hint}`).join("\n")}`);
+  if (data.answer) parts.push(`Answer: ${data.answer}`);
+  if (data.commonMistake) parts.push(`Common mistake: ${data.commonMistake}`);
+  if (data.practice) parts.push(`Try next: ${data.practice}`);
+  return parts.length ? parts.join("\n\n") : "Jawab nahi mila. Doubt chhota karke try karo.";
+}
+
 function formatClock(seconds: number) {
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
@@ -60,7 +89,6 @@ export function LectureFocus({ lecture, onClose }: Props) {
   const profile = useStore((state) => state.profile);
   const recordLecture = useStore((state) => state.recordLecture);
   const recordLectureFocus = useStore((state) => state.recordLectureFocus);
-  const upsertNote = useStore((state) => state.upsertNote);
 
   const focusSeconds = lectureFocusDefaults.focusMinutes * 60;
   const breakSeconds = lectureFocusDefaults.breakMinutes * 60;
@@ -71,8 +99,6 @@ export function LectureFocus({ lecture, onClose }: Props) {
   const [endsAt, setEndsAt] = useState<number | null>(null);
   const [cooldownRemaining, setCooldownRemaining] = useState(0);
   const [failureReason, setFailureReason] = useState("Tab chhoda");
-  const [noteText, setNoteText] = useState("");
-  const [noteSaved, setNoteSaved] = useState<string | null>(null);
   const [quiz, setQuiz] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<AnswerState>({});
   const [saved, setSaved] = useState(false);
@@ -250,8 +276,6 @@ export function LectureFocus({ lecture, onClose }: Props) {
     setCooldownRemaining(0);
     setFocusRemaining(focusSeconds);
     setBreakRemaining(breakSeconds);
-    setNoteText("");
-    setNoteSaved(null);
     setAskOpen(false);
     setAskText("");
     setAskAnswer(null);
@@ -292,39 +316,32 @@ export function LectureFocus({ lecture, onClose }: Props) {
     if (!question || askBusy) return;
     setAskBusy(true);
     setAskAnswer(null);
+    const stamp = formatTimestamp(focusSeconds - focusRemaining);
     try {
       const response = await fetch("/api/ai/doubt", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question, subject: lecture.subject }),
+        body: JSON.stringify({
+          subject: lecture.subject,
+          question: [
+            `Lecture: "${lecture.title}" by ${lecture.channel}.`,
+            lecture.chapter ? `Chapter: ${lecture.chapter}.` : "",
+            `Playback position: ${stamp}.`,
+            "The app does not have the lecture transcript. Do not quote the video; use the lecture topic and timestamp only as a hint.",
+            `Student doubt: ${question}`,
+          ]
+            .filter(Boolean)
+            .join(" "),
+        }),
       });
-      const data = (await response.json()) as { solution?: string; error?: string };
-      setAskAnswer(data.solution ?? data.error ?? "Jawab nahi mila. Phrase badal kar try karo.");
-    } catch {
-      setAskAnswer("Network issue. Lock me hi reh kar ek baar aur try karo.");
+      const data = (await response.json()) as { solution?: unknown; error?: string };
+      if (!response.ok) throw new Error(data.error ?? "Jawab nahi mila.");
+      setAskAnswer(formatDoubt(data.solution));
+    } catch (error) {
+      setAskAnswer(error instanceof Error ? error.message : "Network issue. Lock me hi reh kar ek baar aur try karo.");
     } finally {
       setAskBusy(false);
     }
-  }
-
-  function saveLockNote() {
-    if (!noteText.trim()) return;
-    const elapsed = Math.max(0, focusSeconds - focusRemaining);
-    const stamp = formatTimestamp(elapsed);
-    upsertNote({
-      id: `lecture-${lecture.videoId}-${Math.floor(elapsed)}`,
-      title: `${lecture.title} · ${stamp}`,
-      body: `[${stamp}] ${noteText.trim()}\n\nLecture: ${lecture.title}\nChannel: ${lecture.channel}\nURL: https://www.youtube.com/watch?v=${lecture.videoId}`,
-      subject: lecture.subject,
-      chapter: lecture.chapter ?? lecture.title,
-      tags: ["lecture", lecture.videoId],
-      updatedAt: new Date().toISOString(),
-      kind: "short",
-      pinned: false,
-    });
-    setNoteSaved(stamp);
-    setNoteText("");
-    window.setTimeout(() => setNoteSaved(null), 2200);
   }
 
   const quizCorrect = Object.values(answers).filter((answer) => answer.correct).length;
@@ -502,38 +519,16 @@ export function LectureFocus({ lecture, onClose }: Props) {
                     </Button>
                   </div>
                   {askAnswer ? (
-                    <p className="mt-2 rounded-xl border border-line bg-ink px-3 py-2 text-[11px] leading-relaxed text-paper/60">
+                    <p className="mt-2 whitespace-pre-wrap rounded-xl border border-line bg-ink px-3 py-2 text-[11px] leading-relaxed text-paper/60">
                       {askAnswer}
                     </p>
                   ) : null}
+                  <p className="mt-2 text-[10px] leading-relaxed text-paper/30">
+                    Bhai ko lecture title aur timestamp milta hai. Video ka transcript indexed nahi hai, isliye
+                    exact line quote nahi hogi.
+                  </p>
                 </div>
               ) : null}
-
-              <div className="mt-3 w-full max-w-xl rounded-2xl border border-line bg-ink-2 p-3 text-left">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="mono-label text-paper/35">Timestamp note</p>
-                  <span className="rounded-full border border-line px-2 py-0.5 font-mono text-[10px] tabular-nums text-lime/80">
-                    {formatTimestamp(focusSeconds - focusRemaining)}
-                  </span>
-                </div>
-                <textarea
-                  value={noteText}
-                  onChange={(event) => setNoteText(event.target.value.slice(0, 600))}
-                  rows={2}
-                  placeholder="Jo samajh aaya, ek line mein likh..."
-                  className="mt-2 w-full resize-none rounded-xl border border-line bg-ink px-3 py-2 text-[11px] leading-relaxed text-paper outline-none transition focus:border-lime"
-                />
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <Button onClick={saveLockNote} disabled={!noteText.trim()} size="sm">
-                    <Save className="h-3.5 w-3.5" /> Save at {formatTimestamp(focusSeconds - focusRemaining)}
-                  </Button>
-                  {noteSaved ? (
-                    <span className="text-[10px] text-lime/80">Saved at {noteSaved}</span>
-                  ) : (
-                    <span className="text-[10px] text-paper/30">Goes to Notes with a lecture tag.</span>
-                  )}
-                </div>
-              </div>
 
               <p className="mt-4 text-[10px] text-paper/25">
                 Lecture 45 minute par watched mark hogi. Break me 3 sawaal aayenge.
