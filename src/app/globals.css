@@ -272,6 +272,39 @@ a,
   .mask-fade-x {
     mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
   }
+
+  .aurora-mesh {
+    background-image:
+      radial-gradient(60% 55% at 12% 8%, rgba(215, 255, 62, 0.13), transparent 60%),
+      radial-gradient(50% 50% at 88% 12%, rgba(99, 199, 255, 0.12), transparent 62%),
+      radial-gradient(55% 55% at 78% 82%, rgba(255, 93, 143, 0.11), transparent 60%),
+      radial-gradient(60% 60% at 18% 88%, rgba(255, 138, 76, 0.1), transparent 62%);
+  }
+
+  .text-gradient {
+    background-image: linear-gradient(100deg, var(--color-lime), var(--color-mint) 42%, var(--color-sky) 72%, var(--color-berry));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .tape {
+    background-image: repeating-linear-gradient(45deg, rgba(11, 11, 12, 0.08) 0 6px, transparent 6px 12px);
+  }
+
+  .card-3d {
+    transition:
+      transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .animate-blob {
+    animation: blob 20s ease-in-out infinite;
+  }
+
+  .animate-blob-slow {
+    animation: blob 28s ease-in-out infinite reverse;
+  }
 }
 
 @keyframes marquee {
@@ -306,6 +339,19 @@ a,
 @keyframes spin-slow {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes blob {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(24px, -34px) scale(1.08);
+  }
+  66% {
+    transform: translate(-18px, 18px) scale(0.94);
   }
 }
 

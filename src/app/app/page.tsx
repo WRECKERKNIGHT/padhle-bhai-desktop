@@ -38,15 +38,19 @@ export default function DeskPage() {
   return (
     <div className="mx-auto max-w-6xl">
       <BetaNote />
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+      <div className="relative mt-1 flex flex-col gap-5 overflow-hidden rounded-[1.75rem] border-2 border-ink/15 bg-gradient-to-br from-lime/15 via-berry/10 to-tangerine/15 px-5 py-6 sm:flex-row sm:items-end sm:justify-between sm:px-7">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-berry/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-20 left-10 h-44 w-44 rounded-full bg-tangerine/20 blur-3xl" />
+        <div className="relative">
           <p className="mono-label text-lime">{timeGreeting()}</p>
-          <h1 className="display mt-2 text-4xl sm:text-5xl">Chal, {name}. Aaj ka step kal ka option hai.</h1>
-          <p className="mt-3 max-w-lg text-sm leading-relaxed text-paper/50">
+          <h1 className="display mt-2 text-4xl text-balance sm:text-5xl">
+            Chal, <span className="text-gradient">{name}.</span> Aaj ka step kal ka option hai.
+          </h1>
+          <p className="mt-3 max-w-lg text-sm leading-relaxed text-paper/55">
             Career banaane ka raasta bada nahi hota. Teen kaam, 25 minute, aur kal ka pehla question pehle se ready.
           </p>
         </div>
-        <ButtonLink href="/app/practice" size="md" className="shrink-0">
+        <ButtonLink href="/app/practice" size="md" className="relative shrink-0">
           Start today's 3
           <ArrowRight className="h-4 w-4" />
         </ButtonLink>

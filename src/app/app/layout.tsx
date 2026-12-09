@@ -18,7 +18,12 @@ export const metadata: Metadata = {
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <AppGate>
-      <div className="flex min-h-dvh overflow-x-clip">
+      <div className="relative isolate flex min-h-dvh overflow-x-clip">
+        <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 aurora-mesh">
+          <div className="animate-blob absolute -left-32 -top-40 h-[36rem] w-[36rem] rounded-full bg-lime/10 blur-[120px]" />
+          <div className="animate-blob-slow absolute -right-40 top-1/3 h-[32rem] w-[32rem] rounded-full bg-berry/10 blur-[120px]" />
+          <div className="animate-blob absolute -bottom-52 left-1/3 h-[34rem] w-[34rem] rounded-full bg-tangerine/10 blur-[130px]" />
+        </div>
         <Suspense fallback={null}>
           <Sidebar />
         </Suspense>

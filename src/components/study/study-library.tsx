@@ -36,6 +36,7 @@ import {
 } from "@/lib/study-library";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { subjectTone, toneStyles } from "@/lib/accents";
 
 const accentText: Record<BoardAccent, string> = {
   lime: "text-lime",
@@ -44,25 +45,11 @@ const accentText: Record<BoardAccent, string> = {
   ocean: "text-[#86c7d8]",
 };
 
-const accentBg: Record<BoardAccent, string> = {
-  lime: "bg-lime",
-  tangerine: "bg-tangerine",
-  butter: "bg-butter",
-  ocean: "bg-[#86c7d8]",
-};
-
 const accentBorder: Record<BoardAccent, string> = {
   lime: "border-lime/25",
   tangerine: "border-tangerine/25",
   butter: "border-butter/25",
   ocean: "border-[#86c7d8]/25",
-};
-
-const accentSoft: Record<BoardAccent, string> = {
-  lime: "bg-lime/35",
-  tangerine: "bg-tangerine/25",
-  butter: "bg-butter/45",
-  ocean: "bg-[#86c7d8]/30",
 };
 
 function isStudyClass(value: number): value is StudyClass {
@@ -119,6 +106,7 @@ export function StudyLibrary() {
   const book = bookState.key === bookKey ? bookState.book : null;
   const bookLoading = Boolean(bookKey) && bookState.key !== bookKey;
   const meta = subject ? subjectMeta[subject] ?? subjectMeta.Science : null;
+  const chapterTone = toneStyles[subjectTone(subject ?? "")];
   const pattern = useMemo(() => patternForSource(board.id, klass), [board.id, klass]);
   const material = useMemo(
     () =>
@@ -369,6 +357,7 @@ export function StudyLibrary() {
               <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 {subjects.map((item) => {
                   const itemMeta = subjectMeta[item] ?? subjectMeta.Science;
+                  const st = toneStyles[subjectTone(item)];
                   const count = chaptersForSource(board.id, klass, item).length;
                   const revised = revisedBySubject[item] ?? 0;
                   return (
@@ -380,10 +369,11 @@ export function StudyLibrary() {
                       whileTap={reduce ? undefined : { scale: 0.985 }}
                       className="group relative overflow-hidden rounded-[1.5rem] border-2 border-ink/20 bg-paper p-4 text-left text-ink shadow-[5px_5px_0_0_#0B0B0C] transition hover:-translate-y-1 hover:shadow-[7px_7px_0_0_#0B0B0C]"
                     >
-                      <div className={cn("absolute inset-x-0 top-0 h-2", accentBg[itemMeta.accent])} />
-                      <div className={cn("pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-25 blur-2xl", accentBg[itemMeta.accent])} />
+                      <div className={cn("pointer-events-none absolute inset-0 opacity-40", st.gradient)} />
+                      <div className={cn("absolute inset-x-0 top-0 h-2", st.bg)} />
+                      <div className={cn("pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-30 blur-2xl", st.bg)} />
                       <div className="relative flex items-start justify-between gap-3">
-                        <span className={cn("grid h-[76px] w-[88px] shrink-0 place-items-center rounded-2xl border-2 border-ink/15", accentSoft[itemMeta.accent])}>
+                        <span className={cn("grid h-[76px] w-[88px] shrink-0 place-items-center rounded-2xl border-2 border-ink/15", st.soft)}>
                           <ChapterVisual visual={itemMeta.visual} size={72} className="text-ink/70" />
                         </span>
                         <span className="rounded-full border-2 border-ink/15 bg-ink px-2 py-1 text-[9px] font-semibold text-paper">{count} ch</span>
@@ -395,13 +385,13 @@ export function StudyLibrary() {
                           {revised}/{count} revised
                         </span>
                         <span className="inline-flex items-center gap-1.5 font-semibold text-ink/75">
-                          <span className={cn("h-2 w-2 rounded-full", accentBg[itemMeta.accent])} />
+                          <span className={cn("h-2 w-2 rounded-full", st.bg)} />
                           Open shelf <ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" />
                         </span>
                       </div>
                       <div className="relative mt-2 h-1.5 overflow-hidden rounded-full bg-ink/10">
                         <div
-                          className={cn("h-full rounded-full", accentBg[itemMeta.accent])}
+                          className={cn("h-full rounded-full", st.bg)}
                           style={{ width: `${count ? Math.round((revised / count) * 100) : 0}%` }}
                         />
                       </div>
@@ -416,11 +406,11 @@ export function StudyLibrary() {
             <div>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div className="flex items-start gap-3">
-                  <span className={cn("grid h-14 w-14 shrink-0 place-items-center rounded-2xl border bg-ink-2", accentBorder[meta?.accent ?? "lime"])}>
+                  <span className={cn("grid h-14 w-14 shrink-0 place-items-center rounded-2xl border bg-ink-2", chapterTone.border)}>
                     <ChapterVisual
                       visual={meta?.visual ?? "book"}
                       size={48}
-                      className={accentText[meta?.accent ?? "lime"]}
+                      className={chapterTone.text}
                     />
                   </span>
                   <div>
@@ -455,8 +445,8 @@ export function StudyLibrary() {
                       whileTap={reduce ? undefined : { scale: 0.99 }}
                       className="group ink-card relative flex items-start gap-3 overflow-hidden p-3.5 text-left transition hover:border-lime/35 hover:bg-ink-3/50"
                     >
-                      <span className={cn("pointer-events-none absolute -right-8 -top-8 h-20 w-20 rounded-full opacity-20 blur-2xl", accentBg[meta?.accent ?? "lime"])} />
-                      <span className={cn("relative mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl border-2 border-ink/20 text-[10px] font-bold text-ink", accentBg[meta?.accent ?? "lime"])}>
+                      <span className={cn("pointer-events-none absolute -right-8 -top-8 h-20 w-20 rounded-full opacity-20 blur-2xl", chapterTone.bg)} />
+                      <span className={cn("relative mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl border-2 border-ink/20 text-[10px] font-bold text-ink", chapterTone.bg)}>
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <span className="relative min-w-0 flex-1">
@@ -466,7 +456,7 @@ export function StudyLibrary() {
                         </span>
                         <span className="mt-1.5 flex items-center gap-2 text-[10px] text-paper/30">
                           <span className="inline-flex items-center gap-1">
-                            <LibraryBig className={cn("h-3 w-3", accentText[meta?.accent ?? "lime"])} /> 4 material desks
+                            <LibraryBig className={cn("h-3 w-3", chapterTone.text)} /> 4 material desks
                           </span>
                           <span>·</span>
                           <span>{isExam ? "Exam syllabus" : classLabel(klass)}</span>
@@ -498,16 +488,24 @@ export function StudyLibrary() {
           {subject && selectedChapter && material ? (
             <div>
               <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                <div className="min-w-0">
-                  <p className="mono-label text-paper/30">
-                    {board.short} · {isExam ? "Exam syllabus" : classLabel(klass)} · {subject}
-                  </p>
-                  <h2 className="display mt-1 text-3xl sm:text-4xl">{selectedChapter.name}</h2>
-                  <p className="mt-1 text-[11px] text-paper/35">
-                    {isRevised
-                      ? "Marked revised. Keep it warm with a quick chapter practice run."
-                      : "Full book notes, short revision strip, formula sheet and chapter bank."}
-                  </p>
+                <div className={cn("relative min-w-0 overflow-hidden rounded-2xl border p-4", chapterTone.border, chapterTone.fainter)}>
+                  <div className={cn("pointer-events-none absolute inset-0 opacity-60", chapterTone.gradient)} />
+                  <ChapterVisual
+                    visual={meta?.visual ?? "book"}
+                    size={130}
+                    className={cn("pointer-events-none absolute -right-2 -top-5 opacity-20", chapterTone.text)}
+                  />
+                  <div className="relative">
+                    <p className="mono-label text-paper/40">
+                      {board.short} · {isExam ? "Exam syllabus" : classLabel(klass)} · {subject}
+                    </p>
+                    <h2 className="display mt-1 text-3xl sm:text-4xl">{selectedChapter.name}</h2>
+                    <p className="mt-1 text-[11px] text-paper/40">
+                      {isRevised
+                        ? "Marked revised. Keep it warm with a quick chapter practice run."
+                        : "Full book notes, short revision strip, formula sheet and chapter bank."}
+                    </p>
+                  </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button

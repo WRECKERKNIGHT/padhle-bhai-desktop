@@ -10,6 +10,7 @@ import { useStore } from "@/lib/store";
 import { chaptersFor, examLabel, syllabusSubjects } from "@/lib/syllabus";
 import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
+import { subjectTone, toneStyles, type Tone } from "@/lib/accents";
 
 const kinds: { id: ResourceKind | "all"; label: string }[] = [
   { id: "all", label: "Everything" },
@@ -19,6 +20,14 @@ const kinds: { id: ResourceKind | "all"; label: string }[] = [
   { id: "book", label: "Books" },
   { id: "pyq", label: "PYQs" },
 ];
+
+const kindTone: Record<ResourceKind, Tone> = {
+  lecture: "sky",
+  notes: "mint",
+  ebook: "tangerine",
+  book: "butter",
+  pyq: "berry",
+};
 
 export default function ResourcesPage() {
   return (
@@ -72,7 +81,9 @@ function ResourcesContent() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="mono-label text-lime">Chapter resource desk</p>
-          <h1 className="display mt-2 text-4xl sm:text-5xl">Sab kuch ek jagah.</h1>
+          <h1 className="display mt-2 text-4xl text-balance sm:text-5xl">
+            Sab kuch <span className="text-gradient">ek jagah.</span>
+          </h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-paper/50">
             Lectures, notes, textbooks, PYQ desks and honest search shortcuts. Every external link is labelled with
             its real source. Nothing here is a paid unlock or a guessed PDF.
@@ -143,35 +154,43 @@ function ResourcesContent() {
       </section>
 
       {chapter ? (
-        <div className="paper-card mt-5 p-4 sm:p-5">
-          <p className="mono-label text-ink/40">Selected chapter</p>
-          <p className="display mt-1 text-2xl">{chapter}</p>
-          <p className="mt-1 text-xs text-ink/55">
-            {subject === "All" ? "All subjects" : subject} / {examLabel(exam)}
-          </p>
+        <div className={cn("paper-card relative mt-5 overflow-hidden p-4 sm:p-5", toneStyles[subjectTone(subject)].borderSolid)}>
+          <div className={cn("pointer-events-none absolute inset-0 opacity-50", toneStyles[subjectTone(subject)].gradient)} />
+          <div className="relative">
+            <p className="mono-label text-ink/40">Selected chapter</p>
+            <p className="display mt-1 text-2xl">{chapter}</p>
+            <p className="mt-1 text-xs text-ink/55">
+              {subject === "All" ? "All subjects" : subject} / {examLabel(exam)}
+            </p>
+          </div>
         </div>
       ) : null}
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        {items.map((item) => (
-          <a
-            key={item.id}
-            href={item.url}
-            target="_blank"
-            rel="noreferrer"
-            className="paper-card group flex flex-col p-4 transition-transform hover:-translate-y-0.5"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <span className="mono-label text-ink/40">{item.kind}</span>
-                <h2 className="mt-1 text-sm font-semibold text-ink">{item.title}</h2>
+        {items.map((item) => {
+          const t = toneStyles[kindTone[item.kind]];
+          return (
+            <a
+              key={item.id}
+              href={item.url}
+              target="_blank"
+              rel="noreferrer"
+              className="paper-card group relative flex flex-col overflow-hidden p-4 transition-transform hover:-translate-y-0.5"
+            >
+              <div className={cn("absolute inset-x-0 top-0 h-1.5", t.bg)} />
+              <div className={cn("pointer-events-none absolute -right-10 -top-10 h-24 w-24 rounded-full opacity-25 blur-2xl", t.bg)} />
+              <div className="relative flex items-start justify-between gap-3">
+                <div>
+                  <span className={cn("mono-label inline-flex items-center gap-1 rounded-full px-2 py-0.5", t.soft, "text-ink/70")}>{item.kind}</span>
+                  <h2 className="mt-1 text-sm font-semibold text-ink">{item.title}</h2>
+                </div>
+                <ExternalLink className="h-4 w-4 shrink-0 text-ink/35 transition group-hover:text-ink" />
               </div>
-              <ExternalLink className="h-4 w-4 shrink-0 text-ink/35 transition group-hover:text-ink" />
-            </div>
-            <p className="mt-3 flex-1 text-xs leading-relaxed text-ink/60">{item.note}</p>
-            <p className="mt-4 text-[10px] font-semibold uppercase tracking-wider text-ink/40">{item.source}</p>
-          </a>
-        ))}
+              <p className="relative mt-3 flex-1 text-xs leading-relaxed text-ink/60">{item.note}</p>
+              <p className="relative mt-4 text-[10px] font-semibold uppercase tracking-wider text-ink/40">{item.source}</p>
+            </a>
+          );
+        })}
       </div>
 
       {items.length === 0 ? (

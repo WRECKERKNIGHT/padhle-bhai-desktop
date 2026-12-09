@@ -111,7 +111,7 @@ export default async function StudyBookPage({ searchParams }: { searchParams: Se
 
         <div className="mt-6">
           {book ? (
-            <BookNotes book={book} />
+            <BookNotes book={book} subject={subject} chapter={chapter || "Chapter"} />
           ) : (
             <div className="rounded-2xl border border-dashed border-ink/20 bg-ink/[0.03] p-6">
               <h2 className="display text-xl">{chapter || "Yeh chapter"} ka full book abhi ready nahi hai.</h2>
