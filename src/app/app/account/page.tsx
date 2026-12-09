@@ -26,7 +26,6 @@ export default function AccountPage() {
   const [name, setName] = useState(profile?.name ?? "");
   const [targetExam, setTargetExam] = useState(profile?.exam ?? "jee-main");
   const [attemptYear, setAttemptYear] = useState(profile?.attemptYear ?? "");
-  const [profileSaved, setProfileSaved] = useState(false);
   const [email, setEmail] = useState("");
   const [token, setToken] = useState("");
   const [sent, setSent] = useState(false);
@@ -48,19 +47,18 @@ export default function AccountPage() {
     return () => data.subscription.unsubscribe();
   }, [supabase]);
 
-  function saveProfile() {
+  useEffect(() => {
     const nextName = name.trim().slice(0, 40);
     if (!nextName) return;
-    updateProfile({
-      name: nextName,
-      exam: targetExam,
-      attemptYear: attemptYear.trim().slice(0, 4),
-    });
-    setName(nextName);
-    setAttemptYear(attemptYear.trim().slice(0, 4));
-    setProfileSaved(true);
-    window.setTimeout(() => setProfileSaved(false), 1800);
-  }
+    const timer = window.setTimeout(() => {
+      updateProfile({
+        name: nextName,
+        exam: targetExam,
+        attemptYear: attemptYear.trim().slice(0, 4),
+      });
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [name, targetExam, attemptYear, updateProfile]);
 
   async function sendCode() {
     if (!supabase || !email.trim()) return;
@@ -151,13 +149,13 @@ export default function AccountPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <p className="mono-label text-lime">Account</p>
+      <p className="mono-label text-lime">Profile</p>
       <h1 className="display mt-2 text-4xl sm:text-5xl">
-        Your progress. <span className="serif italic text-paper/50">Wherever you are.</span>
+        Tera setup. <span className="serif italic text-paper/50">Ek jagah.</span>
       </h1>
       <p className="mt-3 max-w-xl text-sm leading-relaxed text-paper/50">
-        Sign in once and your progress keeps itself up to date everywhere. Google and email both work. No
-        sync buttons, no phone number, no ads, no public profile.
+        Naam, exam aur attempt year yahin set hote hain. Jo bhi badlega, apne aap save ho jaata hai — koi
+        save button nahi. Sign-in optional hai, sirf tab jab tu doosre device pe bhi chahe.
       </p>
 
       <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -219,12 +217,6 @@ export default function AccountPage() {
               className="mt-1.5 h-11 w-full rounded-2xl border border-line bg-ink px-4 text-sm text-paper outline-none transition focus:border-lime"
             />
           </label>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <Button onClick={saveProfile} disabled={!name.trim()} size="md">
-            Save profile
-          </Button>
-          {profileSaved ? <span className="text-[11px] font-semibold text-lime">Saved</span> : null}
         </div>
       </section>
 

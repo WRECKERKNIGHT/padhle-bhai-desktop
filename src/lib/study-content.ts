@@ -1457,6 +1457,15 @@ const fallbackNotes = (subject: string, chapter: string): NoteSection[] => [
     margin: "If you can explain it in three sentences, you can usually write the 3-mark answer.",
   },
   {
+    title: "Big idea in one line",
+    body: `Har ${chapter} chapter ek core idea pe khada hota hai. Pehle us idea ko apne shabdon mein likho, phir uske baad wale saare topics usi idea ki branches hain.`,
+    bullets: [
+      "Core idea ko ek line mein likho.",
+      "Uske 2-3 consequences ya cases list karo.",
+      "Har case ka ek chhota example socho.",
+    ],
+  },
+  {
     title: "Board answer shape",
     body: `Start with a one-line definition of ${chapter}. Then show the main relation, diagram or sequence. Add one example only if it earns a mark.`,
     bullets: [
@@ -1465,6 +1474,16 @@ const fallbackNotes = (subject: string, chapter: string): NoteSection[] => [
       "Application or conclusion.",
       "Units, labels and final line.",
     ],
+  },
+  {
+    title: "How to revise in 10 minutes",
+    body: `Ek page pe ${chapter} ka mini-map banao: beech mein core idea, uske charon taraf topics, aur har topic ke saath ek formula, ek example ya ek date. Phir map dekh ke bina notes ke bolke dekho.`,
+    bullets: [
+      "Map banao, notes copy mat karo.",
+      "Jo bhool gaye wahi weak spot hai.",
+      "Kal wahi weak spot dobara kholo.",
+    ],
+    margin: "Active recall > dobara padhna.",
   },
   {
     title: "Common trap",
@@ -1616,7 +1635,7 @@ export function materialForChapter(
 
 export function materialCountForChapter(subject: string, chapter: string) {
   const key = chapterKey(subject, chapter);
-  const notes = noteSeeds[key] ? 3 : 3;
+  const notes = noteSeeds[key]?.length ?? 5;
   const formulas = formulaSeeds[key]?.length ?? 1;
   const bank = bankSeeds[key]?.length ?? 5;
   return { notes, formulas, bank, paper: 5 };

@@ -45,7 +45,7 @@ export type PetAccessory = "auto" | "none" | "shades" | "crown" | "headphones" |
 
 export type ProfileTheme = "lime" | "tangerine" | "butter" | "ocean" | "violet";
 
-export type ProfileEffect = "none" | "glow" | "spark" | "orbit" | "flame";
+export type ProfileEffect = "none" | "glow" | "spark" | "orbit" | "flame" | "aurora" | "neon" | "legend";
 
 export type PetMood =
   | "idle"

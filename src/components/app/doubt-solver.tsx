@@ -2,24 +2,27 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
   BookOpen,
   Camera,
-  CheckCircle2,
-  Copy,
+  ChevronLeft,
+  ChevronRight,
+  GraduationCap,
   ImagePlus,
-  Lightbulb,
   Loader2,
   RotateCcw,
   ScanLine,
   ShieldCheck,
   Sparkles,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { prepareImage } from "@/lib/image";
+import { speakPet, stopPetVoice } from "@/lib/pet-voice";
 import { useStore } from "@/lib/store";
 import { coachPrompts } from "@/lib/upgrades";
 import { cn } from "@/lib/utils";
@@ -38,6 +41,152 @@ type DoubtSolution = {
 
 const subjects = ["Auto", "Physics", "Chemistry", "Maths", "Biology"];
 
+type TeacherStep = {
+  kicker: string;
+  body: string;
+  tone: "concept" | "method" | "hint" | "answer" | "mistake" | "practice";
+};
+
+function buildTeacherSteps(solution: DoubtSolution): TeacherStep[] {
+  const steps: TeacherStep[] = [{ kicker: "Pehle concept", body: solution.concept, tone: "concept" }];
+  solution.method.forEach((step, index) => {
+    steps.push({ kicker: `Step ${index + 1}`, body: step, tone: "method" });
+  });
+  solution.hints.forEach((hint, index) => {
+    steps.push({ kicker: `Hint ${index + 1}`, body: hint, tone: "hint" });
+  });
+  steps.push({ kicker: "Final answer", body: solution.answer, tone: "answer" });
+  if (solution.commonMistake?.trim()) {
+    steps.push({ kicker: "Yeh galti mat karna", body: solution.commonMistake, tone: "mistake" });
+  }
+  if (solution.practice?.trim()) {
+    steps.push({ kicker: "Aage ka practice", body: solution.practice, tone: "practice" });
+  }
+  return steps.filter((step) => step.body?.trim());
+}
+
+const toneChip: Record<TeacherStep["tone"], string> = {
+  concept: "border-cyan-300/40 bg-cyan-300/10 text-cyan-200",
+  method: "border-lime/40 bg-lime/10 text-lime",
+  hint: "border-butter/40 bg-butter/10 text-butter",
+  answer: "border-lime/50 bg-lime/15 text-lime",
+  mistake: "border-tangerine/40 bg-tangerine/10 text-tangerine",
+  practice: "border-violet-400/40 bg-violet-400/10 text-violet-200",
+};
+
+function TeacherBoard({
+  solution,
+  onNew,
+}: {
+  solution: DoubtSolution;
+  onNew: () => void;
+}) {
+  const steps = useMemo(() => buildTeacherSteps(solution), [solution]);
+  const [step, setStep] = useState(0);
+  const [voiceOn, setVoiceOn] = useState(true);
+  const current = steps[Math.min(step, steps.length - 1)];
+  const last = step >= steps.length - 1;
+
+  useEffect(() => {
+    if (!voiceOn || !current) return;
+    speakPet(`${current.kicker}. ${current.body}`);
+    return () => stopPetVoice();
+  }, [current, voiceOn]);
+
+  useEffect(() => stopPetVoice, []);
+
+  function go(next: number) {
+    setStep(Math.max(0, Math.min(steps.length - 1, next)));
+  }
+
+  return (
+    <section className="mt-5 overflow-hidden rounded-[1.75rem] border border-line bg-gradient-to-br from-ink-2 via-ink to-ink" aria-live="polite">
+      <div className="flex items-center gap-3 border-b border-line/70 bg-ink/60 px-4 py-3 sm:px-6">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-lime/30 bg-lime/10 text-2xl animate-float">
+          🧑‍🏫
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-paper">
+            <GraduationCap className="h-3.5 w-3.5 text-lime" /> Bhai ka class
+          </p>
+          <p className="truncate text-[11px] text-paper/45">Step by step, Hinglish mein. Koi jaldi nahi.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setVoiceOn((value) => !value)}
+          aria-pressed={voiceOn}
+          aria-label={voiceOn ? "Mute voice" : "Unmute voice"}
+          className={cn(
+            "grid h-9 w-9 place-items-center rounded-full border transition",
+            voiceOn ? "border-lime/40 bg-lime/10 text-lime" : "border-line text-paper/40",
+          )}
+        >
+          {voiceOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+        </button>
+      </div>
+
+      <div className="px-4 py-5 sm:px-6 sm:py-6">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <span className={cn("rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider", toneChip[current.tone])}>
+            {current.kicker}
+          </span>
+          <span className="font-mono text-[10px] text-paper/35">
+            {step + 1} / {steps.length}
+          </span>
+        </div>
+
+        <div
+          key={step}
+          className="pb-pop rounded-2xl border border-line bg-ink px-4 py-4 sm:px-5 sm:py-5"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.05) 1px, transparent 0)",
+            backgroundSize: "18px 18px",
+          }}
+        >
+          <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-paper/85">{current.body}</p>
+        </div>
+
+        <div className="mt-4 flex gap-1">
+          {steps.map((item, index) => (
+            <button
+              key={`${index}-${item.kicker}`}
+              type="button"
+              onClick={() => go(index)}
+              aria-label={`Go to ${item.kicker}`}
+              className={cn(
+                "h-1.5 flex-1 rounded-full transition",
+                index <= step ? "bg-lime" : "bg-paper/12",
+                index === step && "bg-lime shadow-[0_0_10px_rgba(190,255,80,0.6)]",
+              )}
+            />
+          ))}
+        </div>
+
+        <div className="mt-4 flex items-center justify-between gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={() => go(step - 1)} disabled={step === 0}>
+            <ChevronLeft className="h-4 w-4" /> Peeche
+          </Button>
+          {last ? (
+            <div className="flex items-center gap-2">
+              <Button type="button" variant="outline" size="sm" onClick={onNew}>
+                <RotateCcw className="h-3.5 w-3.5" /> Naya doubt
+              </Button>
+              <ButtonLink href="/app/practice" size="sm">
+                Practice <ArrowRight className="h-3.5 w-3.5" />
+              </ButtonLink>
+            </div>
+          ) : (
+            <Button type="button" size="sm" onClick={() => go(step + 1)}>
+              Aage <ChevronRight className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function DoubtSolver({ variant = "text" }: { variant?: "text" | "lens" }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [question, setQuestion] = useState("");
@@ -47,7 +196,6 @@ export function DoubtSolver({ variant = "text" }: { variant?: "text" | "lens" })
   const [busy, setBusy] = useState(false);
   const [reading, setReading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const hasCoachCards = useStore((state) => state.ownedUpgrades.includes("coach-cards"));
 
   const lens = variant === "lens";
@@ -93,17 +241,6 @@ export function DoubtSolver({ variant = "text" }: { variant?: "text" | "lens" })
       setError(submitError instanceof Error ? submitError.message : "Doubt solve nahi hua.");
     } finally {
       setBusy(false);
-    }
-  }
-
-  async function copyAnswer() {
-    if (!result?.answer) return;
-    try {
-      await navigator.clipboard.writeText(result.answer);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      setError("Copy nahi hua. Answer select karke copy karo.");
     }
   }
 
@@ -274,81 +411,7 @@ export function DoubtSolver({ variant = "text" }: { variant?: "text" | "lens" })
 
       {result ? (
         result.academic ? (
-          <div className="mt-5 space-y-3" aria-live="polite">
-            <section className="ink-card p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="mono-label text-lime">Step 1 / Concept</p>
-                <span className="rounded-full border border-line px-2.5 py-1 text-[10px] text-paper/40">{result.subject}</span>
-              </div>
-              <p className="mt-3 whitespace-pre-wrap text-[15px] leading-relaxed text-paper/80">{result.concept}</p>
-            </section>
-
-            <section className="ink-card p-5 sm:p-6">
-              <p className="mono-label text-lime">Step 2 / Kaise solve karein</p>
-              <ol className="mt-3 space-y-2.5">
-                {result.method.map((step, index) => (
-                  <li key={`${index}-${step}`} className="flex gap-3 text-sm leading-relaxed text-paper/75">
-                    <span className="mono-label mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-lime/30 text-[9px] text-lime">
-                      {index + 1}
-                    </span>
-                    {step}
-                  </li>
-                ))}
-              </ol>
-            </section>
-
-            <section className="rounded-3xl border border-lime/25 bg-lime/[0.04] p-5 sm:p-6">
-              <p className="mono-label flex items-center gap-1.5 text-lime">
-                <Lightbulb className="h-3.5 w-3.5" /> Step 3 / Hints
-              </p>
-              <div className="mt-3 space-y-2">
-                {result.hints.map((hint, index) => (
-                  <p key={`${index}-${hint}`} className="rounded-2xl border border-line bg-ink px-4 py-2.5 text-xs leading-relaxed text-paper/65">
-                    <span className="font-semibold text-lime">Hint {index + 1}: </span>
-                    {hint}
-                  </p>
-                ))}
-              </div>
-            </section>
-
-            <section className="ink-card overflow-hidden">
-              <div className="border-b border-line bg-lime/[0.06] px-5 py-3 sm:px-6">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="mono-label flex items-center gap-1.5 text-lime">
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Step 4 / Final answer
-                  </p>
-                  <button
-                    type="button"
-                    onClick={copyAnswer}
-                    className="inline-flex items-center gap-1.5 text-[10px] text-paper/40 transition hover:text-lime"
-                  >
-                    <Copy className="h-3 w-3" /> {copied ? "Copied" : "Copy"}
-                  </button>
-                </div>
-              </div>
-              <p className="whitespace-pre-wrap px-5 py-5 text-base font-medium leading-relaxed text-paper sm:px-6">{result.answer}</p>
-            </section>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <section className="ink-card p-5">
-                <p className="mono-label text-paper/35">Common mistake</p>
-                <p className="mt-2 text-xs leading-relaxed text-paper/60">{result.commonMistake}</p>
-              </section>
-              <section className="ink-card p-5">
-                <p className="mono-label text-paper/35">Try this next</p>
-                <p className="mt-2 text-xs leading-relaxed text-paper/60">{result.practice}</p>
-              </section>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" size="md" onClick={reset}>
-                <RotateCcw className="h-4 w-4" /> New doubt
-              </Button>
-              <ButtonLink href="/app/practice" size="md">
-                Practice this topic <ArrowRight className="h-4 w-4" />
-              </ButtonLink>
-            </div>
-          </div>
+          <TeacherBoard solution={result} onNew={reset} />
         ) : (
           <section className="ink-card mt-5 p-6" aria-live="polite">
             <div className="flex items-start gap-3">

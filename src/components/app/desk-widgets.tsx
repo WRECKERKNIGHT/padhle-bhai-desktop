@@ -551,6 +551,19 @@ export function StreakStrip() {
             ? `Freeze used on ${lastFreezeAt.slice(8, 10)}/${lastFreezeAt.slice(5, 7)}. Show up today.`
             : "No freeze left. One small session keeps it alive."}
       </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <Link href="/app/focus" className="rounded-2xl border border-lime/20 bg-lime/10 p-3 transition hover:-translate-y-0.5">
+          <p className="mono-label text-lime/70">Quick boost</p>
+          <p className="mt-1 text-sm font-semibold text-paper">25 min focus</p>
+          <p className="mt-1 text-[10px] text-paper/45">Phone door, dimaag on.</p>
+        </Link>
+        <Link href="/app/mistakes" className="rounded-2xl border border-tangerine/20 bg-tangerine/10 p-3 transition hover:-translate-y-0.5">
+          <p className="mono-label text-tangerine/70">Next win</p>
+          <p className="mt-1 text-sm font-semibold text-paper">Fix 1 mistake</p>
+          <p className="mt-1 text-[10px] text-paper/45">Chhota kaam, bada impact.</p>
+        </Link>
+      </div>
     </section>
   );
 }

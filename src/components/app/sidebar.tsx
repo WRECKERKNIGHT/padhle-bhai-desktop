@@ -66,14 +66,10 @@ export function Sidebar() {
         <span className="rounded-full bg-lime/15 px-2 py-0.5 text-[10px] font-semibold text-lime">FREE</span>
       </Link>
 
-      <Link
-        href="/app/account#app-version"
-        className="mt-2 flex items-center justify-between px-2 text-[10px] text-paper/25 transition hover:text-paper/55"
-        aria-label={`PADHLE MITTAR version ${APP_VERSION}`}
-      >
+      <div className="mt-2 flex items-center justify-between px-2 text-[10px] text-paper/25" aria-label={`PADHLE MITTAR version ${APP_VERSION}`}>
         <span>PADHLE MITTAR</span>
         <span className="font-mono">v{APP_VERSION}</span>
-      </Link>
+      </div>
     </aside>
   );
 }

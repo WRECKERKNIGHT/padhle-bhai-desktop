@@ -37,7 +37,10 @@ function ResourcesContent() {
   const [chapter, setChapter] = useState(params.get("chapter") ?? "");
   const [kind, setKind] = useState<ResourceKind | "all">("all");
 
-  const subjects = useMemo(() => ["All", ...syllabusSubjects(exam)], [exam]);
+  const subjects = useMemo(() => {
+    const list = syllabusSubjects(exam);
+    return ["All", ...(list.length ? list : ["Physics", "Chemistry", "Mathematics", "Biology", "General"])];
+  }, [exam]);
   const chapters = useMemo(
     () => (subject === "All" ? [] : chaptersFor(exam, subject)),
     [exam, subject],
@@ -45,11 +48,15 @@ function ResourcesContent() {
   const items = useMemo(() => {
     const list = resourcesFor({ exam, subject: subject === "All" ? undefined : subject, chapter: chapter || undefined });
     const filtered = kind === "all" ? list : list.filter((item) => item.kind === kind);
+    const fallback = filtered.length
+      ? filtered
+      : resourcesFor({ exam, subject: undefined, chapter: undefined }).filter((item) => kind === "all" || item.kind === kind);
     const search =
       chapter && subject !== "All" && (kind === "all" || kind === "lecture")
         ? chapterSearchResource(chapter, subject)
         : null;
-    return search ? [search, ...filtered] : filtered;
+    const base = fallback.length ? fallback : filtered;
+    return search ? [search, ...base] : base;
   }, [chapter, exam, kind, subject]);
 
   function resetFilters() {

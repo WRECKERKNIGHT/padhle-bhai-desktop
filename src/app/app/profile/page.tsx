@@ -32,6 +32,7 @@ import {
   type ProfileStatsInput,
 } from "@/lib/profile-data";
 import { ratingStats } from "@/lib/rating";
+import { levelFromXp, levelLabel, levelProgress } from "@/lib/level";
 import { useStore } from "@/lib/store";
 import type { Profile, ProfileEffect, ProfileTheme } from "@/lib/types";
 import { useMounted } from "@/lib/use-mounted";
@@ -182,6 +183,8 @@ export default function ProfilePage() {
   );
   const theme = themeFor(banner);
   const effect = effectFor(equippedEffect);
+  const level = levelFromXp(xp);
+  const levelPct = Math.round(levelProgress(xp) * 100);
   const owned = useMemo(() => new Set<ProfileEffect>(profile?.ownedEffects ?? ["none"]), [profile?.ownedEffects]);
   const earnedBadges = badges.filter((badge) => badge.earned).length;
   const baseProfile: Profile = profile ?? {
@@ -255,7 +258,7 @@ export default function ProfilePage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="display text-3xl sm:text-4xl">{name.trim() || "Bhai"}</h2>
                   <span className={cn("rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider", theme.chip)}>
-                    {profile?.level ?? "Just starting"}
+                    {levelLabel(xp)}
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-paper/45">
@@ -263,6 +266,15 @@ export default function ProfilePage() {
                   {profile?.exam?.replace(/-/g, " ").toUpperCase() ?? "EXAM"} ·{" "}
                   {profile?.attemptYear ?? "2027"}
                 </p>
+                <div className="mt-2 max-w-xs">
+                  <div className="flex items-center justify-between text-[10px] text-paper/35">
+                    <span>{level.minXp} XP</span>
+                    <span>{level.nextXp !== null ? `${level.nextXp} XP` : "Max"}</span>
+                  </div>
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink/60">
+                    <div className={cn("h-full rounded-full", theme.dot)} style={{ width: `${levelPct}%` }} />
+                  </div>
+                </div>
                 <p className="mt-2 text-sm text-paper/70">{status.trim() || "Status set nahi kiya abhi tak."}</p>
               </div>
             </div>

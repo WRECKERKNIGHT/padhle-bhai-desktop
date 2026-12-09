@@ -13,17 +13,23 @@ import type {
 
 export const avatarPresets = [
   { id: "student", emoji: "🧑‍🎓", label: "Student" },
+  { id: "topper", emoji: "🥇", label: "Topper" },
   { id: "genius", emoji: "🧠", label: "Genius" },
   { id: "rocket", emoji: "🚀", label: "Rocket" },
   { id: "chai", emoji: "☕", label: "Chai" },
   { id: "lion", emoji: "🦁", label: "Lion" },
   { id: "fox", emoji: "🦊", label: "Fox" },
   { id: "panda", emoji: "🐼", label: "Panda" },
+  { id: "tiger", emoji: "🐯", label: "Tiger" },
+  { id: "dragon", emoji: "🐉", label: "Dragon" },
+  { id: "ninja", emoji: "🥷", label: "Ninja" },
+  { id: "astro", emoji: "👨‍🚀", label: "Astronaut" },
   { id: "alien", emoji: "👽", label: "Alien" },
   { id: "captain", emoji: "🧢", label: "Captain" },
   { id: "star", emoji: "⭐", label: "Star" },
   { id: "fire", emoji: "🔥", label: "Fire" },
   { id: "ghost", emoji: "👻", label: "Ghost" },
+  { id: "crown", emoji: "👑", label: "Crown" },
 ] as const;
 
 export const profileThemes: Record<
@@ -99,7 +105,7 @@ export const profileEffects: {
     detail: "A quiet little halo.",
     price: 120,
     emoji: "✦",
-    className: "shadow-[0_0_0_4px_rgba(190,255,80,0.12)]",
+    className: "shadow-[0_0_0_4px_rgba(190,255,80,0.14),0_0_26px_rgba(190,255,80,0.28)]",
   },
   {
     id: "spark",
@@ -107,7 +113,7 @@ export const profileEffects: {
     detail: "Thoda sa chamak.",
     price: 220,
     emoji: "✨",
-    className: "shadow-[0_0_28px_rgba(190,255,80,0.35)]",
+    className: "animate-wiggle shadow-[0_0_30px_rgba(190,255,80,0.45),0_0_60px_rgba(190,255,80,0.18)]",
   },
   {
     id: "orbit",
@@ -115,7 +121,7 @@ export const profileEffects: {
     detail: "Satellite energy.",
     price: 360,
     emoji: "🛰️",
-    className: "ring-2 ring-cyan-300/40 ring-offset-2 ring-offset-ink",
+    className: "ring-2 ring-cyan-300/60 ring-offset-2 ring-offset-ink shadow-[0_0_30px_rgba(56,189,248,0.4)]",
   },
   {
     id: "flame",
@@ -123,7 +129,34 @@ export const profileEffects: {
     detail: "Streak flex enabled.",
     price: 480,
     emoji: "🔥",
-    className: "shadow-[0_0_36px_rgba(255,140,60,0.45)]",
+    className: "animate-wiggle shadow-[0_0_36px_rgba(255,140,60,0.55),0_0_70px_rgba(255,90,0,0.28)] ring-2 ring-orange-400/50",
+  },
+  {
+    id: "aurora",
+    label: "Aurora",
+    detail: "Rangeen lehrein.",
+    price: 640,
+    emoji: "🌈",
+    className:
+      "animate-float-slow shadow-[0_0_34px_rgba(168,85,247,0.45),0_0_64px_rgba(34,211,238,0.3)] ring-2 ring-violet-400/50",
+  },
+  {
+    id: "neon",
+    label: "Neon",
+    detail: "Dhoom machale.",
+    price: 820,
+    emoji: "⚡",
+    className:
+      "ring-2 ring-lime/70 ring-offset-2 ring-offset-ink shadow-[0_0_24px_rgba(190,255,80,0.7),0_0_52px_rgba(190,255,80,0.35)]",
+  },
+  {
+    id: "legend",
+    label: "Legend",
+    detail: "Sabse upar.",
+    price: 1200,
+    emoji: "👑",
+    className:
+      "animate-float ring-2 ring-amber-300/80 ring-offset-2 ring-offset-ink shadow-[0_0_30px_rgba(251,191,36,0.6),0_0_70px_rgba(251,191,36,0.35)]",
   },
 ];
 

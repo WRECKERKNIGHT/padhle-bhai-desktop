@@ -10,23 +10,48 @@ export function speechText(content: string) {
     .slice(0, 900);
 }
 
+function pickIndianVoice(voices: SpeechSynthesisVoice[]) {
+  const hindi = voices.filter((voice) => /hi([-_]IN)?/i.test(voice.lang));
+  const indian = voices.filter((voice) => /[-_]IN\b/i.test(voice.lang));
+  const pool = hindi.length ? hindi : indian;
+  if (!pool.length) return voices.find((voice) => voice.default) ?? null;
+  const friendly = pool.find((voice) => /priya|female|google|lekha|swara|kalpana/i.test(voice.name));
+  return friendly ?? pool[0];
+}
+
 export function speakPet(content: string) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  const synth = window.speechSynthesis;
   const text = speechText(content);
   if (!text) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  const voices = window.speechSynthesis.getVoices();
-  const preferred =
-    voices.find((voice) => /hi[-_]IN/i.test(voice.lang)) ??
-    voices.find((voice) => /^hi/i.test(voice.lang)) ??
-    voices.find((voice) => /en[-_]IN/i.test(voice.lang)) ??
-    voices.find((voice) => voice.default);
-  if (preferred) utterance.voice = preferred;
-  utterance.lang = preferred?.lang ?? "hi-IN";
-  utterance.rate = 0.96;
-  utterance.pitch = 1.06;
-  window.speechSynthesis.speak(utterance);
+
+  const speakNow = () => {
+    synth.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    const voice = pickIndianVoice(synth.getVoices());
+    if (voice) utterance.voice = voice;
+    utterance.lang = voice?.lang ?? "hi-IN";
+    utterance.rate = 1.04;
+    utterance.pitch = 1.22;
+    synth.speak(utterance);
+  };
+
+  if (synth.getVoices().length) {
+    speakNow();
+    return;
+  }
+
+  let started = false;
+  const onVoices = () => {
+    if (started) return;
+    started = true;
+    synth.removeEventListener("voiceschanged", onVoices);
+    speakNow();
+  };
+  synth.addEventListener("voiceschanged", onVoices);
+  window.setTimeout(() => {
+    if (!started) onVoices();
+  }, 350);
 }
 
 export function stopPetVoice() {
