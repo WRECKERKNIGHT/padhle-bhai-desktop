@@ -24,6 +24,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { ChapterVisual } from "@/components/study/chapter-visual";
+import { ChapterDiagram } from "@/components/study/chapter-diagram";
 import { useStore } from "@/lib/store";
 import { cn, formatNumber } from "@/lib/utils";
 import type { PaperPattern, StudyBoard, StudyClass } from "@/lib/study-library";
@@ -228,6 +229,8 @@ export function BookNotes({ book, subject, chapter }: { book: ChapterBook; subje
       </section>
 
       <ChapterMapFigure book={book} visual={visual} st={st} />
+
+      <ChapterDiagram subject={subject} chapter={chapter} />
 
       <section>
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
