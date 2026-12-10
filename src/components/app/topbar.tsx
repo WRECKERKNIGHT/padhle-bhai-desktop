@@ -47,20 +47,20 @@ export function Topbar() {
             <Bell className="h-3.5 w-3.5" />
             <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-berry" aria-hidden="true" />
           </Link>
-          <span className="flex h-8 items-center gap-1.5 rounded-full border border-line bg-ink-2 px-3 text-xs font-medium text-paper/70">
-            <Flame className="h-3.5 w-3.5 text-lime" />
+          <span className="flex h-8 items-center gap-1.5 rounded-full border-2 border-ink bg-lime px-3 text-xs font-bold text-ink shadow-[2px_2px_0_0_#0B0B0C]">
+            <Flame className="h-3.5 w-3.5 text-ink" />
             {mounted ? streak : 0}
           </span>
-          <span className="flex h-8 items-center gap-1.5 rounded-full border border-line bg-ink-2 px-3 text-xs font-medium text-paper/70">
-            <Zap className="h-3.5 w-3.5 text-lime" />
+          <span className="flex h-8 items-center gap-1.5 rounded-full border-2 border-ink bg-sky px-3 text-xs font-bold text-ink shadow-[2px_2px_0_0_#0B0B0C]">
+            <Zap className="h-3.5 w-3.5 text-ink" />
             {mounted ? formatNumber(xp) : "0"} XP
           </span>
-          <Link href="/app/analytics" className="hidden h-8 items-center gap-1.5 rounded-full border border-lime/25 bg-lime/5 px-3 text-xs font-medium text-lime md:flex">
-            <Gauge className="h-3.5 w-3.5" />
+          <Link href="/app/analytics" className="hidden h-8 items-center gap-1.5 rounded-full border-2 border-ink bg-berry px-3 text-xs font-bold text-ink shadow-[2px_2px_0_0_#0B0B0C] md:flex">
+            <Gauge className="h-3.5 w-3.5 text-ink" />
             {mounted ? formatNumber(rating) : "0"} rating
           </Link>
-          <span className="hidden h-8 items-center gap-1.5 rounded-full border border-line bg-ink-2 px-3 text-xs font-medium text-paper/70 sm:flex">
-            <Gem className="h-3.5 w-3.5 text-lime" />
+          <span className="hidden h-8 items-center gap-1.5 rounded-full border-2 border-ink bg-butter px-3 text-xs font-bold text-ink shadow-[2px_2px_0_0_#0B0B0C] sm:flex">
+            <Gem className="h-3.5 w-3.5 text-ink" />
             {mounted ? formatNumber(coins) : "0"}
           </span>
           <Link href="/app/profile" className="rounded-full" aria-label="Your profile">

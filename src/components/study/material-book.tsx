@@ -9,7 +9,6 @@ import {
   Check,
   GitBranch,
   GraduationCap,
-  Layers,
   Lightbulb,
   ListChecks,
   Loader2,
@@ -17,7 +16,6 @@ import {
   NotebookPen,
   PenLine,
   Plus,
-  Quote,
   Ruler,
   Sigma,
   Sparkles,
@@ -34,6 +32,7 @@ import type { ChapterMaterial } from "@/lib/study-content";
 import type { BookFormula, ChapterBook } from "@/lib/study-book";
 import type { Difficulty } from "@/lib/types";
 import { subjectTone, toneAt, toneStyles, type ToneStyle } from "@/lib/accents";
+import { topicEmoji } from "@/lib/topic-emoji";
 
 export type MaterialKind = "notes" | "short" | "formula" | "bank";
 
@@ -77,7 +76,6 @@ function splitSentences(text: string): string[] {
     .filter(Boolean);
   return parts.length ? parts : [text];
 }
-
 function FoundationBox({ formula, t }: { formula: BookFormula; t: ToneStyle }) {
   return (
     <div className="rounded-xl border-2 border-dashed border-ink/20 bg-butter/[0.12] p-3">
@@ -95,43 +93,45 @@ function FoundationBox({ formula, t }: { formula: BookFormula; t: ToneStyle }) {
 
 function ChapterMapFigure({ book, visual, st }: { book: ChapterBook; visual: ReturnType<typeof visualForChapter>; st: ToneStyle }) {
   return (
-    <figure className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink/15 bg-[#fffdf6] p-4 sm:p-5">
-      <div className="pointer-events-none absolute inset-0 dot-grid opacity-[0.07]" />
+    <figure className="notebook-page relative overflow-hidden rounded-[1.5rem] border-2 border-ink/15 p-4 sm:p-5">
+      <div className="pointer-events-none absolute inset-0 notebook-lines opacity-40" />
       <div className="relative flex flex-wrap items-center justify-between gap-2">
-        <p className="mono-label flex items-center gap-1.5 text-ink/40">
-          <Layers className="h-3.5 w-3.5" /> Fig 1.1 · Chapter map
+        <p className="mono-label flex items-center gap-1.5 text-ink/50">
+          🧭 Fig 1.1 · Chapter map
         </p>
-        <span className="rounded-full border border-ink/15 bg-white/60 px-2 py-0.5 text-[9px] font-semibold text-ink/40">
+        <span className="rounded-full border-2 border-ink/20 bg-paper/70 px-2 py-0.5 text-[9px] font-semibold text-ink/50">
           in-house diagram
         </span>
       </div>
       <div className="relative mt-4 grid items-center gap-3 lg:grid-cols-[1fr_auto_1.1fr]">
-        <div className="relative overflow-hidden rounded-2xl bg-ink p-4 text-paper">
-          <div className={cn("pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full opacity-30 blur-2xl", st.bg)} />
-          <ChapterVisual visual={visual} size={52} className={cn("relative", st.text)} />
-          <p className="serif relative mt-2 text-[15px] leading-snug text-paper/90">{book.definition}</p>
+        <div className={cn("relative overflow-hidden rounded-2xl border-2 border-ink p-4 text-ink", st.bg, st.solidShadow)}>
+          <ChapterVisual visual={visual} size={52} className="relative text-ink/70" />
+          <p className="serif relative mt-2 text-[15px] font-medium leading-snug text-ink/85">{book.definition}</p>
         </div>
-        <div className="flex items-center justify-center text-ink/25">
+        <div className="flex items-center justify-center text-ink/35">
           <ArrowRight className="h-5 w-5 rotate-90 lg:rotate-0" />
         </div>
         <div className="grid gap-2">
           {book.topics.slice(0, 4).map((topic, index) => {
             const t = toneStyles[toneAt(index)];
             return (
-              <div key={topic.title} className="flex items-center gap-2 rounded-xl border-2 border-ink/10 bg-white/70 p-2.5">
-                <span className={cn("grid h-6 w-6 shrink-0 place-items-center rounded-lg text-[10px] font-black text-ink", t.bg)}>
+              <div key={topic.title} className="flex items-center gap-2 rounded-xl border-2 border-ink/15 bg-white/75 p-2.5">
+                <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 border-ink/20 text-[10px] font-black text-ink", t.bg)}>
                   {index + 1}
                 </span>
-                <span className="text-[12px] font-semibold leading-tight text-ink/75">{topic.title}</span>
+                <span className="flex-1 text-[12px] font-semibold leading-tight text-ink/75">
+                  <span className="mr-1">{topicEmoji(topic.title, index)}</span>
+                  {topic.title}
+                </span>
               </div>
             );
           })}
           {book.topics.length > 4 ? (
-            <p className="text-[10px] font-semibold text-ink/40">+{book.topics.length - 4} more sections below</p>
+            <p className="text-[10px] font-semibold text-ink/40">+{book.topics.length - 4} more sections below 👇</p>
           ) : null}
         </div>
       </div>
-      <figcaption className="relative mt-3 flex items-center gap-1.5 text-[10px] leading-relaxed text-ink/40">
+      <figcaption className="relative mt-3 flex items-center gap-1.5 text-[10px] leading-relaxed text-ink/50">
         <Ruler className="h-3 w-3" /> Poore chapter ka naksha. Har topic neeche detail mein khula hua hai.
       </figcaption>
     </figure>
@@ -151,54 +151,74 @@ export function BookNotes({ book, subject, chapter }: { book: ChapterBook; subje
   const definitionLines = splitSentences(book.definition);
   return (
     <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink/15 bg-[#fffdf6]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/10 px-4 py-2.5 sm:px-5">
-          <p className="mono-label flex items-center gap-1.5 text-ink/40">
-            <BookOpenText className="h-3.5 w-3.5" /> Padhle Mittar · textbook edition
+      <section className="notebook-page notebook-margin relative overflow-hidden rounded-[1.5rem] border-2 border-ink/20">
+        <div className={cn("h-2 w-full", st.bg)} />
+        <div className="pointer-events-none absolute inset-0 notebook-lines opacity-30" aria-hidden />
+        <div className="relative flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink/10 px-4 py-2.5 sm:px-5">
+          <p className="mono-label flex items-center gap-1.5 text-ink/50">
+            📖 Padhle Mittar · textbook edition
           </p>
-          <span className={cn("rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-ink", st.bg)}>
+          <span className={cn("rounded-full border-2 border-ink/20 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-ink", st.bg)}>
             {subject}
           </span>
         </div>
         <div className="relative grid gap-5 p-4 sm:p-6 lg:grid-cols-[1.3fr_0.7fr]">
-          <div className={cn("pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-20 blur-3xl", st.bg)} />
           <div className="relative">
-            <p className="mono-label text-ink/35">Chapter</p>
-            <h2 className="serif mt-1 text-4xl leading-[0.95] sm:text-5xl">{chapter}</h2>
-            <span className={cn("mt-3 block h-1.5 w-24 rounded-full", st.bg)} />
-            <div className="mt-4 space-y-2">
+            <p className="mono-label text-ink/40">Chapter</p>
+            <h2 className="serif mt-1 text-4xl leading-[0.95] sm:text-5xl">
+              <span className="marker-under">{chapter}</span>
+            </h2>
+            <span className={cn("mt-3 block h-2 w-24 rounded-full border border-ink/10", st.bg)} />
+            <div className="mt-5 flex items-center gap-2">
+              <span className={cn("grid h-9 w-9 place-items-center rounded-xl border-2 border-ink text-lg", st.bg, st.solidShadow)}>
+                {topicEmoji(chapter, 0)}
+              </span>
+              <div>
+                <p className="mono-label text-ink/45">Definition · one-line base</p>
+                <p className="text-[11px] font-semibold text-cocoa">Is chapter ka core matlab</p>
+              </div>
+            </div>
+            <div className="mt-3 space-y-2">
               {definitionLines.map((line, index) => (
                 <p key={line} className={cn("serif text-[16px] leading-8 text-cocoa", index === 0 && "dropcap")}>
                   {line}
                 </p>
               ))}
             </div>
-            <div className={cn("relative mt-4 rounded-xl border-2 p-3.5", st.border, st.fainter)}>
-              <p className={cn("mono-label flex items-center gap-1.5", st.text)}>
-                <Sparkles className="h-3.5 w-3.5" /> Hinglish mein samjho
+            <div className={cn("relative mt-5 overflow-hidden rounded-2xl border-2 border-ink p-4 text-ink", st.bg, st.solidShadow)}>
+              <p className="mono-label flex items-center gap-1.5 text-ink/60">
+                🗣️ Hinglish mein samjho
               </p>
-              <p className="hand mt-1 text-[21px] leading-snug text-ink/85">{book.hinglish}</p>
+              <p className="hand mt-2 text-[22px] leading-snug text-ink/85">{book.hinglish}</p>
+              <span className="pointer-events-none absolute -bottom-6 -right-2 text-6xl opacity-15">{topicEmoji(chapter, 3)}</span>
             </div>
           </div>
           <aside className="relative space-y-3">
-            <div className="rounded-2xl border-2 border-ink/15 bg-white/60 p-4">
-              <p className="mono-label flex items-center gap-1.5 text-ink/45">
-                <Target className="h-3.5 w-3.5" /> Learning outcomes
+            <div className="rounded-2xl border-2 border-ink/15 bg-white/75 p-4">
+              <p className="mono-label flex items-center gap-1.5 text-ink/50">
+                🎯 Learning outcomes
               </p>
-              <ol className="mt-2 space-y-1.5">
-                {book.topics.map((topic, index) => (
-                  <li key={topic.title} className="flex gap-2 text-[12px] leading-snug text-cocoa">
-                    <span className="font-mono text-[10px] font-bold text-ink/30">{String(index + 1).padStart(2, "0")}</span>
-                    <span>{topic.title}</span>
-                  </li>
-                ))}
+              <ol className="mt-2.5 space-y-2">
+                {book.topics.map((topic, index) => {
+                  const t = toneStyles[toneAt(index)];
+                  return (
+                    <li key={topic.title} className="flex items-center gap-2 text-[12px] leading-snug text-cocoa">
+                      <span className={cn("grid h-6 w-6 shrink-0 place-items-center rounded-lg border border-ink/15 text-[11px]", t.soft)}>
+                        {topicEmoji(topic.title, index)}
+                      </span>
+                      <span>{topic.title}</span>
+                    </li>
+                  );
+                })}
               </ol>
             </div>
-            <div className={cn("rounded-2xl border-2 p-4", st.border, st.fainter)}>
-              <p className="mono-label text-ink/45">Chapter figure</p>
-              <div className="mt-2 flex items-center gap-3">
-                <ChapterVisual visual={visual} size={60} className="shrink-0 text-ink/60" />
-                <p className="text-[11px] leading-relaxed text-ink/55">
+            <div className={cn("relative overflow-hidden rounded-2xl border-2 border-ink p-4 text-ink", st.bg, st.solidShadow)}>
+              <p className="mono-label text-ink/60">🔎 Chapter figure</p>
+              <div className="mt-3 flex items-center gap-3">
+                <span className="grid h-16 w-16 shrink-0 place-items-center rounded-xl border-2 border-ink/20 bg-paper/55">
+                  <ChapterVisual visual={visual} size={54} className="text-ink/70" />
+                </span>
+                <p className="text-[11px] font-medium leading-relaxed text-ink/70">
                   {book.visualCues[0] ?? "Visual map aur diagrams neeche milenge."}
                 </p>
               </div>
@@ -212,7 +232,7 @@ export function BookNotes({ book, subject, chapter }: { book: ChapterBook; subje
       <section>
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <p className="mono-label text-ink/40">Topic by topic</p>
+            <p className="mono-label text-ink/40">🧩 Topic by topic</p>
             <h3 className="display mt-1 text-2xl leading-tight sm:text-3xl">Chapter, section by section</h3>
           </div>
           <Chip tone={tone}>
@@ -221,54 +241,61 @@ export function BookNotes({ book, subject, chapter }: { book: ChapterBook; subje
         </div>
         <div className="space-y-4">
           {book.topics.map((topic, index) => {
-            const t = toneStyles[toneAt(index)];
+            const topicTone = toneAt(index);
+            const t = toneStyles[topicTone];
             const example = topic.example;
             const formula = book.formulas.length ? book.formulas[index % book.formulas.length] : null;
             const cue = book.visualCues.length ? book.visualCues[index % book.visualCues.length] : "";
             const concept = splitSentences(topic.english);
+            const emoji = topicEmoji(topic.title, index);
             return (
               <article
                 key={`${topic.title}-${index}`}
-                className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink/10 bg-[#fffdf6] p-4 shadow-[0_16px_40px_-32px_rgba(11,11,12,0.7)] sm:p-5"
+                className="notebook-lines relative overflow-hidden rounded-[1.5rem] border-2 border-ink/20 bg-[#fffdf6] p-4 shadow-[0_16px_40px_-32px_rgba(11,11,12,0.7)] sm:p-5"
               >
-                <span className={cn("absolute inset-y-0 left-0 w-1.5", t.bg)} />
-                <div className={cn("pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full opacity-[0.12] blur-2xl", t.bg)} />
-                <div className="relative">
+                <span className={cn("absolute inset-y-0 left-0 w-2", t.bg)} />
+                <div className="relative sm:pl-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[11px] font-black text-ink shadow-[2px_2px_0_0_#0B0B0C]", t.bg)}>
-                        {index + 1}
+                      <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl border-2 border-ink text-lg", t.bg, t.solidShadow)}>
+                        {emoji}
                       </span>
-                      <p className="mono-label text-ink/35">Section 1.{index + 1}</p>
+                      <div>
+                        <p className="mono-label text-ink/45">Section 1.{index + 1}</p>
+                        <p className="text-[10px] font-semibold text-ink/50">Key idea + example</p>
+                      </div>
                     </div>
-                    <span className="rounded-full border border-ink/10 bg-white/60 px-2 py-0.5 text-[9px] font-semibold text-ink/35">
+                    <span className="rounded-full border-2 border-ink/15 bg-white/70 px-2.5 py-0.5 text-[9px] font-bold text-ink/45">
                       Topic {index + 1} / {book.topics.length}
                     </span>
                   </div>
-                  <h4 className="hand mt-2 text-3xl leading-tight text-ink underline decoration-ink/25 decoration-2 underline-offset-4">
+                  <h4
+                    className="hand mt-3 text-3xl leading-tight text-ink underline decoration-4 underline-offset-4"
+                    style={{ textDecorationColor: `var(--color-${topicTone})` }}
+                  >
                     {topic.title}
                   </h4>
-                  <div className="mt-2.5 space-y-1.5">
+                  <div className="mt-3 space-y-1.5">
                     {concept.map((line, lineIndex) => (
                       <p key={line} className={cn("serif text-[15px] leading-7 text-cocoa", lineIndex === 0 && "dropcap")}>
-                        {line}
+                        {lineIndex === 0 ? <span className="marker-under">{line}</span> : line}
                       </p>
                     ))}
                   </div>
 
                   <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                    <div className={cn("rounded-xl border-2 p-3", t.border, t.fainter)}>
-                      <p className={cn("mono-label flex items-center gap-1.5", t.text)}>
-                        <Quote className="h-3 w-3" /> Hinglish samjho
+                    <div className={cn("rounded-xl border-2 border-ink/20 p-3", t.soft)}>
+                      <p className="mono-label flex items-center gap-1.5 text-ink/55">
+                        🧠 Hinglish samjho
                       </p>
-                      <p className="hand mt-1 text-[19px] leading-snug text-ink/80">{topic.hinglish}</p>
+                      <p className="hand mt-1.5 text-[19px] leading-snug text-ink/80">{topic.hinglish}</p>
                     </div>
                     {example ? (
-                      <div className="rounded-xl border-2 border-ink/15 bg-white/70 p-3">
-                        <p className="mono-label flex items-center gap-1.5 text-ink/45">
-                          <PenLine className="h-3 w-3" /> Example 1.{index + 1}
+                      <div className="rounded-xl border-2 border-ink/15 bg-white/80 p-3">
+                        <p className="mono-label flex items-center gap-1.5 text-ink/50">
+                          ✍️ Example 1.{index + 1}
                         </p>
-                        <p className="serif mt-1 text-[13px] leading-relaxed text-ink/70">{example}</p>
+                        <p className="serif mt-1.5 text-[13px] leading-relaxed text-ink/75">{example}</p>
                       </div>
                     ) : formula ? (
                       <FoundationBox formula={formula} t={t} />
@@ -282,13 +309,18 @@ export function BookNotes({ book, subject, chapter }: { book: ChapterBook; subje
                   ) : null}
 
                   {cue ? (
-                    <div className="mt-2.5 flex items-start gap-3 rounded-xl border border-ink/10 bg-white/50 p-3">
-                      <ChapterVisual visual={visual} size={44} className="shrink-0 text-ink/55" />
+                    <div className={cn("mt-3 flex items-start gap-3 rounded-xl border-2 border-ink/15 p-3", t.solidSoft)}>
+                      <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl border-2 border-ink/20 bg-white/50">
+                        <ChapterVisual visual={visual} size={44} className="text-ink/65" />
+                      </span>
                       <div>
-                        <p className="mono-label flex items-center gap-1.5 text-ink/40">
-                          <Ruler className="h-3 w-3" /> Visual cue 1.{index + 1}
+                        <p className="mono-label flex items-center gap-1.5 text-ink/55">
+                          📌 Visual cue 1.{index + 1}
                         </p>
-                        <p className="mt-1 text-[11px] leading-relaxed text-ink/60">{cue}</p>
+                        <p className="mt-1 text-[11px] leading-relaxed text-ink/65">{cue}</p>
+                        <p className="mt-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-ink/35">
+                          in-house diagram · notebook page
+                        </p>
                       </div>
                     </div>
                   ) : null}
@@ -301,43 +333,47 @@ export function BookNotes({ book, subject, chapter }: { book: ChapterBook; subje
 
       <div className="flex items-center gap-3 pt-2">
         <span className="h-px flex-1 bg-ink/15" />
-        <p className="mono-label text-ink/40">Chapter appendix</p>
+        <p className="mono-label text-ink/40">📚 Chapter appendix</p>
         <span className="h-px flex-1 bg-ink/15" />
       </div>
 
       <section className="grid gap-4 lg:grid-cols-2">
-        <div className="relative overflow-hidden rounded-[1.5rem] border-2 border-mint/30 bg-mint/[0.08] p-4 sm:p-5">
-          <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-mint/30 blur-2xl" />
-          <div className="relative flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-mint text-ink">
-              <Check className="h-4 w-4" strokeWidth={3} />
+        <div className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink bg-mint p-4 text-ink shadow-[5px_5px_0_0_#0B0B0C] sm:p-5">
+          <div className="flex items-center gap-2">
+            <span className="grid h-9 w-9 place-items-center rounded-xl border-2 border-ink/25 bg-paper/45 text-lg">
+              ✅
             </span>
-            <p className="mono-label text-ink/50">Key points</p>
+            <div>
+              <p className="mono-label text-ink/55">Key points</p>
+              <p className="text-[11px] font-semibold text-ink/60">Yaad rakhne wali baatein</p>
+            </div>
           </div>
-          <ul className="relative mt-3 space-y-2">
+          <ul className="mt-3 space-y-2">
             {book.keyPoints.map((point, index) => {
               const t = toneStyles[toneAt(index)];
               return (
-                <li key={point} className="flex gap-2.5 rounded-xl border border-ink/10 bg-white/60 p-2.5 text-[12px] leading-relaxed text-ink/70">
-                  <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", t.bg)} />
+                <li key={point} className="flex gap-2.5 rounded-xl border-2 border-ink/10 bg-paper/60 p-2.5 text-[12px] leading-relaxed text-ink/80">
+                  <span className={cn("mt-1 h-2.5 w-2.5 shrink-0 rounded-full border border-ink/20", t.bg)} />
                   <span>{point}</span>
                 </li>
               );
             })}
           </ul>
         </div>
-        <div className="relative overflow-hidden rounded-[1.5rem] border-2 border-red-900/20 bg-red-50/70 p-4 sm:p-5">
-          <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-red-400/20 blur-2xl" />
-          <div className="relative flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-red-800 text-red-50">
-              <AlertTriangle className="h-4 w-4" />
+        <div className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink bg-coral p-4 text-ink shadow-[5px_5px_0_0_#0B0B0C] sm:p-5">
+          <div className="flex items-center gap-2">
+            <span className="grid h-9 w-9 place-items-center rounded-xl border-2 border-ink/25 bg-paper/45 text-lg">
+              ⚠️
             </span>
-            <p className="mono-label text-red-900/50">Common mistakes</p>
+            <div>
+              <p className="mono-label text-ink/60">Common mistakes</p>
+              <p className="text-[11px] font-semibold text-ink/60">Yahan marks katte hain</p>
+            </div>
           </div>
-          <ul className="relative mt-3 space-y-2">
+          <ul className="mt-3 space-y-2">
             {book.mistakes.map((mistake) => (
-              <li key={mistake} className="flex gap-2.5 rounded-xl border border-red-900/10 bg-white/50 p-2.5 text-[12px] leading-relaxed text-ink/70">
-                <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-red-800/60" />
+              <li key={mistake} className="flex gap-2.5 rounded-xl border-2 border-ink/10 bg-paper/60 p-2.5 text-[12px] leading-relaxed text-ink/80">
+                <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full border border-ink/20 bg-ink/70" />
                 <span>{mistake}</span>
               </li>
             ))}
@@ -347,8 +383,8 @@ export function BookNotes({ book, subject, chapter }: { book: ChapterBook; subje
 
       <section>
         <div className="mb-4 flex items-center gap-2">
-          <span className={cn("grid h-8 w-8 place-items-center rounded-xl text-ink", st.bg)}>
-            <Sparkles className="h-4 w-4" />
+          <span className={cn("grid h-9 w-9 place-items-center rounded-xl border-2 border-ink text-lg", st.bg, st.solidShadow)}>
+            ✍️
           </span>
           <div>
             <p className="mono-label text-ink/40">Worked examples</p>
@@ -359,26 +395,25 @@ export function BookNotes({ book, subject, chapter }: { book: ChapterBook; subje
           {book.examples.map((example, index) => {
             const t = toneStyles[toneAt(index + 2)];
             return (
-              <article key={`${example.question}-${index}`} className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink/10 bg-white/70 p-4 sm:p-5">
-                <div className={cn("pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full opacity-[0.14] blur-2xl", t.bg)} />
+              <article key={`${example.question}-${index}`} className="notebook-lines relative overflow-hidden rounded-[1.5rem] border-2 border-ink/20 bg-white/80 p-4 sm:p-5">
                 <div className="relative flex items-start gap-3">
-                  <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-full text-[11px] font-black text-ink", t.bg)}>
+                  <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-ink text-[11px] font-black text-ink", t.bg, t.solidShadow)}>
                     {index + 1}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="serif text-[16px] leading-7 text-ink/85">{example.question}</p>
                     <ol className="mt-3 space-y-1.5">
                       {example.steps.map((step, stepIndex) => (
-                        <li key={`${step}-${stepIndex}`} className="flex gap-2.5 text-[12px] leading-relaxed text-ink/65">
-                          <span className={cn("mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md text-[10px] font-bold text-ink", t.soft)}>
+                        <li key={`${step}-${stepIndex}`} className="flex gap-2.5 text-[12px] leading-relaxed text-ink/70">
+                          <span className={cn("mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border border-ink/15 text-[10px] font-bold text-ink", t.soft)}>
                             {stepIndex + 1}
                           </span>
                           <span>{step}</span>
                         </li>
                       ))}
                     </ol>
-                    <p className={cn("mt-3 rounded-xl border-2 px-3 py-2 text-[12px] font-bold leading-relaxed text-ink/80", t.border, t.soft)}>
-                      Answer: <span className="underline decoration-2 underline-offset-2">{example.answer}</span>
+                    <p className={cn("mt-3 rounded-xl border-2 border-ink/20 px-3 py-2 text-[12px] font-bold leading-relaxed text-ink/85", t.soft)}>
+                      ✅ Answer: <span className="marker-under-mint">{example.answer}</span>
                     </p>
                   </div>
                 </div>
@@ -389,37 +424,42 @@ export function BookNotes({ book, subject, chapter }: { book: ChapterBook; subje
       </section>
 
       <section className="grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
-        <div className="relative overflow-hidden rounded-[1.5rem] border-2 border-butter/40 bg-butter/[0.12] p-4 sm:p-5">
-          <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-butter/40 blur-2xl" />
-          <div className="relative flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-butter text-ink">
-              <Lightbulb className="h-4 w-4" />
+        <div className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink bg-butter p-4 text-ink shadow-[5px_5px_0_0_#0B0B0C] sm:p-5">
+          <div className="flex items-center gap-2">
+            <span className="grid h-9 w-9 place-items-center rounded-xl border-2 border-ink/25 bg-paper/45 text-lg">
+              👀
             </span>
-            <p className="mono-label text-ink/50">Visual cues</p>
+            <div>
+              <p className="mono-label text-ink/55">Visual cues</p>
+              <p className="text-[11px] font-semibold text-ink/60">Diagram se yaad karo</p>
+            </div>
           </div>
           <div className="relative mt-3 flex items-start gap-3">
-            <div className="grid h-24 w-24 shrink-0 place-items-center rounded-2xl border-2 border-ink/15 bg-white/70">
+            <div className="grid h-24 w-24 shrink-0 place-items-center rounded-2xl border-2 border-ink/20 bg-paper/55">
               <ChapterVisual visual={visual} size={72} className="text-ink/70" />
             </div>
             <ul className="space-y-1.5">
               {book.visualCues.map((cue) => (
-                <li key={cue} className="text-[12px] leading-relaxed text-ink/65">
-                  {cue}
+                <li key={cue} className="text-[12px] font-medium leading-relaxed text-ink/70">
+                  • {cue}
                 </li>
               ))}
             </ul>
           </div>
         </div>
-        <div className="rounded-[1.5rem] border-2 border-ink/10 bg-ink/[0.03] p-4 sm:p-5">
+        <div className="rounded-[1.5rem] border-2 border-ink/20 bg-ink/[0.04] p-4 sm:p-5">
           <div className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-xl border border-ink/15 text-ink/60">
-              <Target className="h-4 w-4" />
+            <span className="grid h-9 w-9 place-items-center rounded-xl border-2 border-ink/20 bg-paper text-lg">
+              📎
             </span>
-            <p className="mono-label text-ink/45">References</p>
+            <div>
+              <p className="mono-label text-ink/50">References</p>
+              <p className="text-[11px] font-semibold text-ink/50">Aage padhna ho to</p>
+            </div>
           </div>
           <ul className="mt-3 flex flex-wrap gap-1.5">
             {book.references.map((reference) => (
-              <li key={reference} className="rounded-full border border-ink/15 bg-white/60 px-2.5 py-1 text-[10px] leading-relaxed text-ink/55">
+              <li key={reference} className="rounded-full border-2 border-ink/15 bg-white/70 px-2.5 py-1 text-[10px] leading-relaxed text-ink/60">
                 {reference}
               </li>
             ))}

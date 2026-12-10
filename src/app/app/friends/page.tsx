@@ -213,16 +213,17 @@ export default function FriendsPage() {
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-[1.5rem] border border-line bg-ink-2/60 p-5 sm:p-6">
-          <div className="flex items-center gap-2">
-            <Copy className="h-4 w-4 text-lime" />
-            <h2 className="text-lg font-semibold">Your friend code</h2>
+        <section className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink bg-sky p-5 text-ink shadow-[5px_5px_0_0_#0B0B0C] sm:p-6">
+          <span className="pointer-events-none absolute -right-3 -top-4 text-5xl opacity-20">🔑</span>
+          <div className="relative flex items-center gap-2">
+            <Copy className="h-4 w-4 text-ink" />
+            <h2 className="text-lg font-bold">Your friend code</h2>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-paper/45">
+          <p className="relative mt-2 text-xs font-medium leading-relaxed text-ink/60">
             Ye code sirf trusted logon ko bhejo. Isse koi tumhare progress ke ranks nahi dekhega.
           </p>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <code className="rounded-xl border border-lime/30 bg-lime/5 px-4 py-3 font-mono text-xl tracking-widest text-lime">
+          <div className="relative mt-4 flex flex-wrap items-center gap-3">
+            <code className="rounded-xl border-2 border-ink bg-paper px-4 py-3 font-mono text-xl tracking-widest text-ink">
               {data?.myCode || "......"}
             </code>
             <Button onClick={() => void copyCode()} variant="outline" size="sm" disabled={!data?.myCode}>
@@ -231,12 +232,13 @@ export default function FriendsPage() {
           </div>
         </section>
 
-        <section className="rounded-[1.5rem] border border-line bg-ink-2/60 p-5 sm:p-6">
-          <div className="flex items-center gap-2">
-            <Wifi className="h-4 w-4 text-lime" />
-            <h2 className="text-lg font-semibold">Your status</h2>
+        <section className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink bg-mint p-5 text-ink shadow-[5px_5px_0_0_#0B0B0C] sm:p-6">
+          <span className="pointer-events-none absolute -right-3 -top-4 text-5xl opacity-20">🟢</span>
+          <div className="relative flex items-center gap-2">
+            <Wifi className="h-4 w-4 text-ink" />
+            <h2 className="text-lg font-bold">Your status</h2>
           </div>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="relative mt-4 flex flex-wrap gap-2">
             {statusOptions.map((option) => {
               const Icon = option.icon;
               return (
@@ -245,10 +247,10 @@ export default function FriendsPage() {
                   type="button"
                   onClick={() => setStatus(option.id)}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition",
+                    "inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-xs font-semibold transition",
                     myStatus === option.id
-                      ? "border-lime bg-lime/10 text-lime"
-                      : "border-line text-paper/50 hover:border-paper/40 hover:text-paper",
+                      ? "border-ink bg-ink text-lime"
+                      : "border-ink/25 text-ink/65 hover:border-ink hover:text-ink",
                   )}
                 >
                   <Icon className="h-3.5 w-3.5" /> {option.label}
@@ -256,13 +258,13 @@ export default function FriendsPage() {
               );
             })}
           </div>
-          <div className="mt-4 flex gap-2">
+          <div className="relative mt-4 flex gap-2">
             <input
               value={statusDetail}
               onChange={(event) => setStatusDetail(event.target.value)}
               maxLength={60}
               placeholder="Kya kar rahe ho?"
-              className="min-w-0 flex-1 rounded-xl border border-line bg-ink px-3 py-2.5 text-sm text-paper outline-none transition placeholder:text-paper/25 focus:border-lime/60 focus:ring-2 focus:ring-lime/15"
+              className="min-w-0 flex-1 rounded-xl border-2 border-ink/25 bg-paper px-3 py-2.5 text-sm font-medium text-ink outline-none transition placeholder:text-ink/35 focus:border-ink"
             />
             <Button onClick={saveStatus} size="sm" disabled={busy}>
               Set
@@ -271,18 +273,19 @@ export default function FriendsPage() {
         </section>
       </div>
 
-      <section className="rounded-[1.5rem] border border-line bg-ink-2/60 p-5 sm:p-6">
-        <div className="flex items-center gap-2">
-          <UserPlus className="h-4 w-4 text-lime" />
-          <h2 className="text-lg font-semibold">Add a friend</h2>
+      <section className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink bg-butter p-5 text-ink shadow-[5px_5px_0_0_#0B0B0C] sm:p-6">
+        <span className="pointer-events-none absolute -right-3 -top-4 text-5xl opacity-20">🤝</span>
+        <div className="relative flex items-center gap-2">
+          <UserPlus className="h-4 w-4 text-ink" />
+          <h2 className="text-lg font-bold">Add a friend</h2>
         </div>
-        <form onSubmit={sendRequest} className="mt-4 flex flex-col gap-2 sm:flex-row">
+        <form onSubmit={sendRequest} className="relative mt-4 flex flex-col gap-2 sm:flex-row">
           <input
             value={code}
             onChange={(event) => setCode(event.target.value.toUpperCase())}
             placeholder="PM-XXXXXX"
             maxLength={12}
-            className="min-w-0 flex-1 rounded-xl border border-line bg-ink px-3 py-3 font-mono text-sm uppercase tracking-widest text-paper outline-none transition placeholder:text-paper/25 focus:border-lime/60 focus:ring-2 focus:ring-lime/15"
+            className="min-w-0 flex-1 rounded-xl border-2 border-ink/25 bg-paper px-3 py-3 font-mono text-sm font-semibold uppercase tracking-widest text-ink outline-none transition placeholder:text-ink/30 focus:border-ink"
           />
           <Button type="submit" disabled={busy}>
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send request
@@ -351,11 +354,12 @@ export default function FriendsPage() {
         </section>
       ) : null}
 
-      <section className="rounded-[1.5rem] border border-line bg-ink-2/60 p-5 sm:p-6">
-        <div className="flex items-center gap-2">
-          <Users className="h-4 w-4 text-lime" />
-          <h2 className="text-lg font-semibold">Your friends</h2>
-          <span className="ml-auto text-[11px] text-paper/40">{data?.friends.length ?? 0} total</span>
+      <section className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink bg-paper p-5 text-ink shadow-[5px_5px_0_0_#0B0B0C] sm:p-6">
+        <span className="pointer-events-none absolute -right-3 -top-4 text-6xl opacity-10">👥</span>
+        <div className="relative flex items-center gap-2">
+          <Users className="h-4 w-4 text-ink" />
+          <h2 className="text-lg font-bold">Your friends</h2>
+          <span className="ml-auto text-[11px] font-semibold text-ink/50">{data?.friends.length ?? 0} total</span>
         </div>
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
           {data?.friends.length ? (
@@ -398,9 +402,9 @@ export default function FriendsPage() {
               </article>
             ))
           ) : (
-            <div className="col-span-full rounded-2xl border border-dashed border-line px-4 py-10 text-center">
-              <p className="text-sm text-paper/50">Abhi koi friend nahi hai.</p>
-              <p className="mt-1 text-xs text-paper/35">Upar code bhej kar pehla friend bana lo.</p>
+            <div className="col-span-full rounded-2xl border-2 border-dashed border-ink/25 px-4 py-10 text-center">
+              <p className="text-sm font-semibold text-ink/65">Abhi koi friend nahi hai.</p>
+              <p className="mt-1 text-xs font-medium text-ink/45">Upar code bhej kar pehla friend bana lo.</p>
             </div>
           )}
         </div>

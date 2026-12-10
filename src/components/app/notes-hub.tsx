@@ -165,18 +165,21 @@ export function NotesHub() {
                     chapter: chapter.name,
                   },
                 }}
-                className="group flex items-center gap-3 rounded-2xl border border-line bg-ink-2 p-3 transition hover:border-paper/25 hover:bg-ink-3"
+                className={cn(
+                  "group flex items-center gap-3 rounded-2xl border-2 border-ink p-3 text-ink shadow-[3px_3px_0_0_#0B0B0C] transition hover:-translate-y-0.5",
+                  accent,
+                )}
               >
-                <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl text-ink", accent)}>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-ink/20 bg-paper text-ink">
                   <BookOpen className="h-4 w-4" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-paper/75">{chapter.name}</span>
-                  <span className="mt-0.5 block text-[10px] text-paper/30">
+                  <span className="block truncate text-sm font-bold text-ink">{chapter.name}</span>
+                  <span className="mt-0.5 block text-[10px] font-semibold text-ink/55">
                     Full-page notebook, seedha open
                   </span>
                 </span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-paper/20 transition group-hover:text-lime" />
+                <ChevronRight className="h-4 w-4 shrink-0 text-ink/40 transition group-hover:text-ink" />
               </Link>
             );
           })}

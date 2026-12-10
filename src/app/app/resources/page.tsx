@@ -2,9 +2,10 @@
 
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight, ExternalLink, Filter, RotateCcw } from "lucide-react";
+import { ArrowRight, BookOpen, ExternalLink, FileText, Filter, Layers, RotateCcw } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { PageLoader } from "@/components/ui/page-loader";
+import { VividStat, VividStatGrid } from "@/components/ui/vivid";
 import { chapterSearchResource, resourcesFor, type ResourceKind } from "@/lib/resources";
 import { useStore } from "@/lib/store";
 import { chaptersFor, examLabel, syllabusSubjects } from "@/lib/syllabus";
@@ -54,6 +55,8 @@ function ResourcesContent() {
     () => (subject === "All" ? [] : chaptersFor(exam, subject)),
     [exam, subject],
   );
+  const totalDesks = useMemo(() => resourcesFor({ exam }).length, [exam]);
+  const lectureDesks = useMemo(() => resourcesFor({ exam }).filter((item) => item.kind === "lecture").length, [exam]);
   const items = useMemo(() => {
     const list = resourcesFor({ exam, subject: subject === "All" ? undefined : subject, chapter: chapter || undefined });
     const filtered = kind === "all" ? list : list.filter((item) => item.kind === kind);
@@ -93,6 +96,30 @@ function ResourcesContent() {
           Back to syllabus <ArrowRight className="h-4 w-4" />
         </ButtonLink>
       </div>
+
+      <VividStatGrid className="mt-6">
+        <VividStat
+          tone="tangerine"
+          icon={BookOpen}
+          value={totalDesks}
+          label="Resource desks"
+          hint={examLabel(exam)}
+        />
+        <VividStat
+          tone="sky"
+          icon={Layers}
+          value={items.length}
+          label="Matching right now"
+          hint={kind === "all" ? "all types" : kind}
+        />
+        <VividStat
+          tone="berry"
+          icon={FileText}
+          value={lectureDesks}
+          label="Lecture desks"
+          hint={`${Math.max(subjects.length - 1, 0)} subjects`}
+        />
+      </VividStatGrid>
 
       <section className="ink-card mt-6 p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">

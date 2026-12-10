@@ -6,6 +6,7 @@ import { ArrowRight, Brain, Check, Eye, RotateCcw } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { MathText } from "@/components/ui/math-text";
 import { PageLoader } from "@/components/ui/page-loader";
+import { VividStat, VividStatGrid } from "@/components/ui/vivid";
 import { publishedQuestionById as questionById } from "@/lib/question-bank";
 import { useStore } from "@/lib/store";
 import { useMounted } from "@/lib/use-mounted";
@@ -43,6 +44,31 @@ export default function MistakesPage() {
           {items.length} in the bank
         </span>
       </div>
+
+      <VividStatGrid className="mt-6">
+        <VividStat
+          tone="coral"
+          icon={Brain}
+          value={items.length}
+          label="Questions in the bank"
+          hint="open"
+        />
+        <VividStat
+          tone="mint"
+          icon={Check}
+          value={items.filter((question) => (fixes[question.id] ?? 0) >= 1).length}
+          label="Fixed at least once"
+          hint="recovering"
+        />
+        <VividStat
+          tone="butter"
+          icon={Eye}
+          value={items.filter((question) => (fixes[question.id] ?? 0) >= 2).length}
+          label="Ready to leave"
+          hint="2 correct"
+        />
+      </VividStatGrid>
+
 
       {items.length === 0 ? (
         <div className="mt-10 ink-card flex flex-col items-center px-6 py-16 text-center">

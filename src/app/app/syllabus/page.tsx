@@ -119,21 +119,24 @@ export default function SyllabusPage() {
                 onClick={() => setSubject(item.subject)}
                 aria-pressed={activeItem}
                 className={cn(
-                  "rounded-2xl border p-3 text-left transition",
-                  activeItem ? "border-lime/50 bg-paper/[0.06]" : "border-line bg-ink hover:border-paper/25",
+                  "rounded-2xl border-2 border-ink p-3 text-left text-ink shadow-[3px_3px_0_0_#0B0B0C] transition hover:-translate-y-0.5",
+                  t.bg,
+                  activeItem && "ring-2 ring-ink ring-offset-2 ring-offset-ink-2",
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold text-paper/75">
-                    <span className={cn("h-2 w-2 shrink-0 rounded-full", t.bg)} />
+                  <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-bold text-ink">
+                    <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-ink/25 bg-paper/50 text-[9px]">
+                      {item.percent >= 100 ? "✓" : ""}
+                    </span>
                     <span className="truncate">{item.subject}</span>
                   </span>
-                  <span className="font-mono text-[10px] text-paper/35">
+                  <span className="font-mono text-[10px] font-bold text-ink/60">
                     {item.done}/{item.total}
                   </span>
                 </div>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper/10">
-                  <div className={cn("h-full rounded-full transition-all", t.bg)} style={{ width: `${item.percent}%` }} />
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full border border-ink/15 bg-paper/40">
+                  <div className="h-full rounded-full bg-ink transition-all" style={{ width: `${item.percent}%` }} />
                 </div>
               </button>
             );

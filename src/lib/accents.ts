@@ -13,6 +13,10 @@ export type ToneStyle = {
   shadow: string;
   ring: string;
   from: string;
+  solid: string;
+  solidSoft: string;
+  solidShadow: string;
+  solidText: string;
 };
 
 export const toneStyles: Record<Tone, ToneStyle> = {
@@ -27,6 +31,10 @@ export const toneStyles: Record<Tone, ToneStyle> = {
     shadow: "shadow-[0_18px_50px_-22px_rgba(215,255,62,0.65)]",
     ring: "ring-lime/40",
     from: "from-lime/30",
+    solid: "bg-lime text-ink",
+    solidSoft: "bg-lime/25 text-ink",
+    solidShadow: "shadow-[5px_5px_0_0_#0B0B0C]",
+    solidText: "text-lime",
   },
   tangerine: {
     text: "text-tangerine",
@@ -39,6 +47,10 @@ export const toneStyles: Record<Tone, ToneStyle> = {
     shadow: "shadow-[0_18px_50px_-22px_rgba(255,138,76,0.65)]",
     ring: "ring-tangerine/40",
     from: "from-tangerine/30",
+    solid: "bg-tangerine text-ink",
+    solidSoft: "bg-tangerine/25 text-ink",
+    solidShadow: "shadow-[5px_5px_0_0_#0B0B0C]",
+    solidText: "text-tangerine",
   },
   butter: {
     text: "text-butter",
@@ -51,6 +63,10 @@ export const toneStyles: Record<Tone, ToneStyle> = {
     shadow: "shadow-[0_18px_50px_-22px_rgba(244,211,94,0.65)]",
     ring: "ring-butter/40",
     from: "from-butter/30",
+    solid: "bg-butter text-ink",
+    solidSoft: "bg-butter/25 text-ink",
+    solidShadow: "shadow-[5px_5px_0_0_#0B0B0C]",
+    solidText: "text-butter",
   },
   berry: {
     text: "text-berry",
@@ -63,6 +79,10 @@ export const toneStyles: Record<Tone, ToneStyle> = {
     shadow: "shadow-[0_18px_50px_-22px_rgba(255,93,143,0.6)]",
     ring: "ring-berry/40",
     from: "from-berry/30",
+    solid: "bg-berry text-ink",
+    solidSoft: "bg-berry/25 text-ink",
+    solidShadow: "shadow-[5px_5px_0_0_#0B0B0C]",
+    solidText: "text-berry",
   },
   sky: {
     text: "text-sky",
@@ -75,6 +95,10 @@ export const toneStyles: Record<Tone, ToneStyle> = {
     shadow: "shadow-[0_18px_50px_-22px_rgba(99,199,255,0.6)]",
     ring: "ring-sky/40",
     from: "from-sky/30",
+    solid: "bg-sky text-ink",
+    solidSoft: "bg-sky/25 text-ink",
+    solidShadow: "shadow-[5px_5px_0_0_#0B0B0C]",
+    solidText: "text-sky",
   },
   mint: {
     text: "text-mint",
@@ -87,6 +111,10 @@ export const toneStyles: Record<Tone, ToneStyle> = {
     shadow: "shadow-[0_18px_50px_-22px_rgba(93,242,196,0.6)]",
     ring: "ring-mint/40",
     from: "from-mint/30",
+    solid: "bg-mint text-ink",
+    solidSoft: "bg-mint/25 text-ink",
+    solidShadow: "shadow-[5px_5px_0_0_#0B0B0C]",
+    solidText: "text-mint",
   },
   coral: {
     text: "text-coral",
@@ -99,6 +127,10 @@ export const toneStyles: Record<Tone, ToneStyle> = {
     shadow: "shadow-[0_18px_50px_-22px_rgba(255,122,102,0.6)]",
     ring: "ring-coral/40",
     from: "from-coral/30",
+    solid: "bg-coral text-ink",
+    solidSoft: "bg-coral/25 text-ink",
+    solidShadow: "shadow-[5px_5px_0_0_#0B0B0C]",
+    solidText: "text-coral",
   },
 };
 

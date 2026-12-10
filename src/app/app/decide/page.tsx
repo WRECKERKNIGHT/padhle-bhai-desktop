@@ -63,10 +63,10 @@ export default function DecidePage() {
       </p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <section className="ink-card p-4 sm:col-span-3">
+        <section className="rounded-[1.25rem] border-2 border-ink bg-sky p-4 text-ink shadow-[4px_4px_0_0_#0B0B0C] sm:col-span-3">
           <div className="flex items-center gap-2">
-            <Clock className="h-4 w-4 text-lime" />
-            <p className="text-sm font-semibold">Time available</p>
+            <Clock className="h-4 w-4 text-ink" />
+            <p className="text-sm font-bold">Time available</p>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             {minuteOptions.map((item) => (
@@ -75,8 +75,8 @@ export default function DecidePage() {
                 type="button"
                 onClick={() => setMinutes(item)}
                 className={cn(
-                  "rounded-full border px-4 py-2 text-xs transition",
-                  minutes === item ? "border-lime bg-lime text-ink" : "border-line text-paper/55",
+                  "rounded-full border-2 px-4 py-2 text-xs font-semibold transition",
+                  minutes === item ? "border-ink bg-ink text-lime" : "border-ink/25 text-ink/65 hover:border-ink",
                 )}
               >
                 {item} min
@@ -85,10 +85,10 @@ export default function DecidePage() {
           </div>
         </section>
 
-        <section className="ink-card p-4">
+        <section className="rounded-[1.25rem] border-2 border-ink bg-tangerine p-4 text-ink shadow-[4px_4px_0_0_#0B0B0C]">
           <div className="flex items-center gap-2">
-            <Battery className="h-4 w-4 text-lime" />
-            <p className="text-sm font-semibold">Energy</p>
+            <Battery className="h-4 w-4 text-ink" />
+            <p className="text-sm font-bold">Energy</p>
           </div>
           <div className="mt-3 grid gap-2">
             {(["low", "medium", "high"] as const).map((item) => (
@@ -97,8 +97,8 @@ export default function DecidePage() {
                 type="button"
                 onClick={() => setEnergy(item)}
                 className={cn(
-                  "rounded-xl border px-3 py-2 text-xs capitalize transition",
-                  energy === item ? "border-lime bg-lime/10 text-lime" : "border-line text-paper/50",
+                  "rounded-xl border-2 px-3 py-2 text-xs font-semibold capitalize transition",
+                  energy === item ? "border-ink bg-ink text-lime" : "border-ink/25 text-ink/65 hover:border-ink",
                 )}
               >
                 {item}
@@ -107,10 +107,10 @@ export default function DecidePage() {
           </div>
         </section>
 
-        <section className="ink-card p-4">
+        <section className="rounded-[1.25rem] border-2 border-ink bg-mint p-4 text-ink shadow-[4px_4px_0_0_#0B0B0C]">
           <div className="flex items-center gap-2">
-            <Brain className="h-4 w-4 text-lime" />
-            <p className="text-sm font-semibold">Mood</p>
+            <Brain className="h-4 w-4 text-ink" />
+            <p className="text-sm font-bold">Mood</p>
           </div>
           <div className="mt-3 grid gap-2">
             {(["panic", "okay", "bored"] as const).map((item) => (
@@ -119,8 +119,8 @@ export default function DecidePage() {
                 type="button"
                 onClick={() => setMood(item)}
                 className={cn(
-                  "rounded-xl border px-3 py-2 text-xs capitalize transition",
-                  mood === item ? "border-lime bg-lime/10 text-lime" : "border-line text-paper/50",
+                  "rounded-xl border-2 px-3 py-2 text-xs font-semibold capitalize transition",
+                  mood === item ? "border-ink bg-ink text-lime" : "border-ink/25 text-ink/65 hover:border-ink",
                 )}
               >
                 {item}
@@ -129,9 +129,9 @@ export default function DecidePage() {
           </div>
         </section>
 
-        <section className="ink-card flex flex-col justify-center p-4">
-          <p className="mono-label text-paper/30">Context</p>
-          <ul className="mt-2 space-y-1 text-[11px] text-paper/45">
+        <section className="flex flex-col justify-center rounded-[1.25rem] border-2 border-ink bg-paper p-4 text-ink shadow-[4px_4px_0_0_#0B0B0C]">
+          <p className="mono-label text-ink/50">Context</p>
+          <ul className="mt-2 space-y-1 text-[11px] font-semibold text-ink/65">
             <li>{mistakes.length} mistakes waiting</li>
             <li>{dueBlocks} pending planner blocks</li>
             <li>{focusMinutesToday} focus min today</li>
@@ -149,21 +149,22 @@ export default function DecidePage() {
       </button>
 
       {revealed ? (
-        <section className="mt-3 overflow-hidden rounded-[1.75rem] border border-lime/30 bg-lime/[0.06] p-5 sm:p-7">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+        <section className="relative mt-3 overflow-hidden rounded-[1.75rem] border-2 border-ink bg-lime p-5 text-ink shadow-[6px_6px_0_0_#0B0B0C] sm:p-7">
+          <span className="pointer-events-none absolute -right-4 -top-6 text-7xl opacity-15">🧠</span>
+          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
             <Pet mood="focus" color={profile?.petColor ?? "lime"} size={110} />
             <div className="min-w-0 flex-1">
-              <p className="mono-label text-lime">Do this now</p>
+              <p className="mono-label text-ink/55">Do this now</p>
               <h2 className="display mt-1 text-3xl">{decision.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-paper/60">{decision.reason}</p>
-              <p className="mt-3 rounded-xl border border-line bg-ink/60 px-3 py-2 text-xs text-paper/55">
+              <p className="mt-2 text-sm font-medium leading-relaxed text-ink/65">{decision.reason}</p>
+              <p className="mt-3 rounded-xl border-2 border-ink/20 bg-paper/60 px-3 py-2 text-xs font-medium text-ink/70">
                 “{decision.pet}”
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <ButtonLink href={decision.href} size="md">
                   Start · {decision.minutes} min <ArrowRight className="h-4 w-4" />
                 </ButtonLink>
-                <Link href="/app/planner" className="text-xs text-paper/40 hover:text-lime">
+                <Link href="/app/planner" className="text-xs font-semibold text-ink/60 hover:text-ink">
                   <Wand2 className="mr-1 inline h-3 w-3" /> Change the plan
                 </Link>
               </div>

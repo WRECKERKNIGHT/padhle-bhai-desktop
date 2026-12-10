@@ -95,7 +95,7 @@ export function StarterQuest() {
         : "Open my desk";
 
   return (
-    <section className="relative overflow-hidden rounded-[1.75rem] border-2 border-lime/40 bg-lime p-5 text-ink sm:p-6">
+    <section className="relative overflow-hidden rounded-[1.75rem] border-2 border-ink bg-lime p-5 text-ink shadow-[6px_6px_0_0_#0B0B0C] sm:p-6">
       <div className="pointer-events-none absolute inset-0 dot-grid opacity-20" />
       <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
@@ -166,32 +166,32 @@ export function CareerAnchor() {
   };
 
   return (
-    <section className="relative overflow-hidden rounded-[1.75rem] border border-lime/25 bg-ink-2 p-5 sm:p-6">
-      <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-lime/10 blur-3xl" />
+    <section className="relative overflow-hidden rounded-[1.75rem] border-2 border-ink bg-sky p-5 text-ink shadow-[6px_6px_0_0_#0B0B0C] sm:p-6">
+      <span className="pointer-events-none absolute -right-6 -top-10 text-9xl opacity-15">🎯</span>
       <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="mono-label text-lime">Career anchor</p>
+          <p className="mono-label text-ink/55">Career anchor</p>
           <h2 className="display mt-2 max-w-2xl text-3xl text-balance sm:text-4xl">
             {exam.name} ke {days} din.{" "}
-            <span className="serif italic text-paper/55">Aaj ka step, kal ka option.</span>
+            <span className="serif italic text-ink/60">Aaj ka step, kal ka option.</span>
           </h2>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-paper/55">
+          <p className="mt-3 max-w-2xl text-sm font-medium leading-relaxed text-ink/65">
             Ye mood app nahi hai. {exam.seats} tak ka raasta har din thoda chhota karta hai. Teen kaam, 25 minute —
             poore karoge to kal ka pehla question pehle se ready hoga.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-end">
-          <div className="rounded-2xl border border-lime/30 bg-ink px-5 py-4 text-center">
+          <div className="rounded-2xl border-2 border-ink bg-ink px-5 py-4 text-center">
             <p className="display text-5xl leading-none text-lime">{days}</p>
-            <p className="mt-1 text-[10px] uppercase tracking-widest text-paper/40">days left</p>
+            <p className="mt-1 text-[10px] uppercase tracking-widest text-paper/60">days left</p>
           </div>
-          <p className="text-[11px] text-paper/40">today {done}/3</p>
+          <p className="text-[11px] font-semibold text-ink/60">today {done}/3</p>
         </div>
       </div>
 
       <div className="relative mt-5 grid gap-2 sm:grid-cols-3">
-        <div className="rounded-2xl border border-lime/25 bg-lime/10 px-4 py-3">
-          <p className="mono-label text-lime/70">Private goal</p>
+        <div className="rounded-2xl border-2 border-ink/25 bg-paper px-4 py-3">
+          <p className="mono-label text-ink/55">Private goal</p>
           <input
             key={goal}
             id="career-goal"
@@ -202,42 +202,42 @@ export function CareerAnchor() {
             onKeyDown={(event) => {
               if (event.key === "Enter") event.currentTarget.blur();
             }}
-            className="mt-1.5 w-full rounded-lg border border-line bg-ink px-2 py-1 text-sm text-paper outline-none transition placeholder:text-paper/20 focus:border-lime"
+            className="mt-1.5 w-full rounded-lg border border-ink/20 bg-paper px-2 py-1 text-sm font-medium text-ink outline-none transition placeholder:text-ink/30 focus:border-ink"
             aria-label="Private career goal. Only visible to you."
           />
-          <p className="mt-1 text-[10px] text-paper/25">
+          <p className="mt-1 text-[10px] font-medium text-ink/45">
             {target ? `${target} · ` : ""}Sirf tum dekh sakte ho.
           </p>
         </div>
-        <div className="rounded-2xl border border-tangerine/25 bg-tangerine/10 px-4 py-3">
-          <p className="mono-label text-tangerine/70">Aaj ka non-negotiable</p>
-          <p className="mt-1.5 text-sm text-paper/75">
+        <div className="rounded-2xl border-2 border-ink bg-tangerine px-4 py-3">
+          <p className="mono-label text-ink/55">Aaj ka non-negotiable</p>
+          <p className="mt-1.5 text-sm font-semibold text-ink/80">
             {mistakes.length > 0
               ? `Pehla mistake fix karo. ${mistakes.length} bank me hain.`
               : "Ek 60-second drill. Bas shuru."}
           </p>
           <Link
             href={mistakes.length > 0 ? "/app/mistakes" : "/app/practice"}
-            className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-lime"
+            className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-ink"
           >
             {mistakes.length > 0 ? "Open mistake bank" : "Start drill"} <ArrowRight className="h-3 w-3" />
           </Link>
         </div>
-        <div className="rounded-2xl border border-paper/15 bg-paper/5 px-4 py-3">
-          <p className="mono-label text-butter/70">Kal ka reason</p>
-          <p className="mt-1.5 text-sm text-paper/75">
+        <div className="rounded-2xl border-2 border-ink bg-butter px-4 py-3">
+          <p className="mono-label text-ink/55">Kal ka reason</p>
+          <p className="mt-1.5 text-sm font-semibold text-ink/80">
             {mistakes.length > 0
               ? "Aaj fix kiya to kal wahi question dobara nahi khayega."
               : "Aaj ka drill kal ke plan ko clear rakhega."}
           </p>
-          <p className="mt-2 text-[10px] text-paper/30">
+          <p className="mt-2 text-[10px] font-medium text-ink/50">
             Serious matlab daantna nahi. Aaj ka step poora karna.
           </p>
         </div>
       </div>
 
-      <div className="relative mt-4 flex items-center gap-2 text-[11px] text-paper/35">
-        <Target className="h-3.5 w-3.5 text-lime" />
+      <div className="relative mt-4 flex items-center gap-2 text-[11px] font-medium text-ink/55">
+        <Target className="h-3.5 w-3.5 text-ink/70" />
         <span>Goal private hai. Koi leaderboard nahi, koi public comparison nahi.</span>
       </div>
     </section>
@@ -256,50 +256,51 @@ export function TodayMissions() {
   const bonusClaimed = Boolean(missionClaims[`${today}:all`]);
 
   return (
-    <section className="ink-card p-5 sm:p-6">
-      <div className="flex items-start justify-between gap-3">
+    <section className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink bg-butter p-5 text-ink shadow-[5px_5px_0_0_#0B0B0C] sm:p-6">
+      <span className="pointer-events-none absolute -right-4 -top-6 text-7xl opacity-15">🎯</span>
+      <div className="relative flex items-start justify-between gap-3">
         <div>
-          <p className="mono-label text-paper/35">Today's 3</p>
+          <p className="mono-label text-ink/55">Today's 3</p>
           <h2 className="display mt-1 text-2xl">Aaj ka 3-step.</h2>
         </div>
-        <span className="rounded-full border border-line px-3 py-1 text-xs font-medium text-paper/60">
+        <span className="rounded-full border-2 border-ink/20 bg-paper/50 px-3 py-1 text-xs font-bold text-ink/70">
           {done}/3 done
         </span>
       </div>
 
-      <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-paper/10">
+      <div className="relative mt-4 h-2 overflow-hidden rounded-full border border-ink/15 bg-paper/45">
         <div
-          className="h-full rounded-full bg-lime transition-all duration-500"
+          className="h-full rounded-full bg-ink transition-all duration-500"
           style={{ width: `${(done / missionDefs.length) * 100}%` }}
         />
       </div>
 
-      <ul className="mt-5 space-y-1">
+      <ul className="relative mt-5 space-y-1">
         {missionDefs.map((mission) => {
           const checked = Boolean(missions[`${today}:${mission.id}`]);
           const claimed = Boolean(missionClaims[`${today}:${mission.id}`]);
           const Icon = missionIcons[mission.id];
           return (
-            <li key={mission.id} className="flex items-center gap-3 rounded-2xl px-1 py-3">
+            <li key={mission.id} className="flex items-center gap-3 rounded-2xl border border-ink/10 bg-paper/35 px-2.5 py-2.5">
               <button
                 type="button"
                 onClick={() => toggleMission(mission.id)}
                 aria-pressed={checked}
                 aria-label={`Mark ${mission.title} as ${checked ? "not done" : "done"}`}
                 className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition ${
-                  checked ? "border-lime bg-lime text-ink" : "border-paper/25 text-transparent hover:border-lime/60"
+                  checked ? "border-ink bg-ink text-lime" : "border-ink/30 text-transparent hover:border-ink/60"
                 }`}
               >
                 <Check className="h-3.5 w-3.5" strokeWidth={3} />
               </button>
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-paper/5 text-paper/50">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-ink/15 bg-paper/60 text-ink/65">
                 <Icon className="h-4 w-4" />
               </span>
               <Link href={mission.href} className="min-w-0 flex-1">
-                <span className={`block truncate text-sm font-medium ${checked ? "text-paper/35 line-through" : ""}`}>
+                <span className={`block truncate text-sm font-semibold ${checked ? "text-ink/40 line-through" : "text-ink"}`}>
                   {mission.title}
                 </span>
-                <span className="block truncate text-xs text-paper/40">
+                <span className="block truncate text-xs font-medium text-ink/55">
                   {claimed
                     ? "Reward claimed. Good."
                     : mission.id === "fix" && mistakes.length > 0
@@ -307,10 +308,10 @@ export function TodayMissions() {
                       : mission.meta}
                 </span>
               </Link>
-              <span className="hidden rounded-full border border-line px-2 py-0.5 text-[10px] text-paper/40 sm:block">
+              <span className="hidden rounded-full border border-ink/20 bg-paper/40 px-2 py-0.5 text-[10px] font-semibold text-ink/55 sm:block">
                 +{mission.xp} XP · {mission.coins} coins
               </span>
-              <Link href={mission.href} aria-label={`Open ${mission.title}`} className="text-paper/25 hover:text-lime">
+              <Link href={mission.href} aria-label={`Open ${mission.title}`} className="text-ink/40 hover:text-ink">
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </li>
@@ -319,21 +320,21 @@ export function TodayMissions() {
       </ul>
 
       {allDone ? (
-        <div className="mt-4 rounded-2xl bg-lime px-4 py-3 text-ink">
+        <div className="mt-4 rounded-2xl border-2 border-ink bg-ink px-4 py-3 text-paper">
           <p className="flex items-center gap-2 text-sm font-semibold">
-            <Sparkles className="h-4 w-4" />
+            <Sparkles className="h-4 w-4 text-lime" />
             Desk clear. Aaj ka 1% done.
           </p>
-          <p className="mt-1 text-[11px] font-medium text-ink/60">
+          <p className="mt-1 text-[11px] font-medium text-paper/60">
             {bonusClaimed
               ? `${missionBonus.label} claimed: +${missionBonus.xp} XP, +${missionBonus.coins} coins.`
               : "Bonus is adding to your desk now."}
           </p>
         </div>
       ) : (
-        <div className="mt-4 flex flex-col gap-1 border-t border-line pt-4 text-xs text-paper/35 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-4 flex flex-col gap-1 border-t border-ink/15 pt-4 text-xs font-medium text-ink/50 sm:flex-row sm:items-center sm:justify-between">
           <span>Tap a circle to mark it. Countdown reset nahi hota.</span>
-          <span className="text-paper/25">
+          <span className="text-ink/40">
             All 3: +{missionBonus.xp} XP · +{missionBonus.coins} coins
           </span>
         </div>
@@ -420,27 +421,27 @@ export function StudyShelf() {
   const pattern = patternForSource(board.id, klass);
 
   return (
-    <section className="relative overflow-hidden rounded-[1.5rem] border border-line bg-ink-2 p-5">
-      <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-tangerine/10 blur-3xl" />
+    <section className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink bg-sky p-5 text-ink shadow-[5px_5px_0_0_#0B0B0C]">
+      <div className="pointer-events-none absolute -right-4 -top-8 text-8xl opacity-15">📚</div>
       <div className="relative flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <BookOpenCheck className="h-4 w-4 text-lime" />
+          <BookOpenCheck className="h-4 w-4 text-ink" />
           <h2 className="text-sm font-semibold">Study shelf</h2>
         </div>
-        <Link href="/app/study" className="text-[11px] text-paper/35 transition hover:text-lime">
+        <Link href="/app/study" className="text-[11px] font-semibold text-ink/60 transition hover:text-ink">
           Open all
         </Link>
       </div>
 
       <div className="relative mt-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="mono-label text-paper/30">{isExam ? "Entrance exam" : board.kind === "national" ? "National board" : "State board"}</p>
+          <p className="mono-label text-ink/50">{isExam ? "Entrance exam" : board.kind === "national" ? "National board" : "State board"}</p>
           <h3 className="display mt-1 text-2xl leading-tight">{board.short}</h3>
-          <p className="mt-1 text-[11px] leading-relaxed text-paper/40">
+          <p className="mt-1 text-[11px] font-medium leading-relaxed text-ink/60">
             {isExam ? "Class 11-12" : `Class ${klass}`} · {board.region}
           </p>
         </div>
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink/20 bg-lime text-ink shadow-[3px_3px_0_0_#0B0B0C]">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-paper text-ink shadow-[3px_3px_0_0_#0B0B0C]">
           <GraduationCap className="h-5 w-5" />
         </span>
       </div>
@@ -451,8 +452,8 @@ export function StudyShelf() {
           { label: "Chapters", value: String(chapters), tone: "bg-lime" },
           { label: "Paper", value: `${pattern.durationMinutes}m`, tone: "bg-tangerine" },
         ].map((item) => (
-          <div key={item.label} className={cn("rounded-xl border-2 border-ink/15 px-2 py-2 text-ink", item.tone)}>
-            <p className="mono-label text-ink/45">{item.label}</p>
+          <div key={item.label} className={cn("rounded-xl border-2 border-ink px-2 py-2 text-ink", item.tone)}>
+            <p className="mono-label text-ink/55">{item.label}</p>
             <p className="display mt-0.5 text-lg text-ink">{item.value}</p>
           </div>
         ))}
@@ -467,7 +468,7 @@ export function StudyShelf() {
                 ? `/app/study?source=${board.id}&subject=${encodeURIComponent(subject)}`
                 : `/app/study?board=${board.id}&class=${klass}&subject=${encodeURIComponent(subject)}`
             }
-            className="rounded-full border border-line px-2.5 py-1 text-[10px] text-paper/40 transition hover:border-lime/35 hover:text-lime"
+            className="rounded-full border-2 border-ink/20 bg-paper/50 px-2.5 py-1 text-[10px] font-semibold text-ink/70 transition hover:border-ink hover:bg-paper"
           >
             {subject}
           </Link>
@@ -476,7 +477,7 @@ export function StudyShelf() {
 
       <Link
         href={isExam ? `/app/study?source=${board.id}` : `/app/study?board=${board.id}&class=${klass}`}
-        className="relative mt-4 flex h-10 items-center justify-center gap-2 rounded-full bg-lime text-xs font-semibold text-ink transition hover:brightness-105"
+        className="relative mt-4 flex h-10 items-center justify-center gap-2 rounded-full border-2 border-ink bg-ink text-xs font-semibold text-paper transition hover:bg-ink-3"
       >
         Open chapter shelf <ArrowRight className="h-3.5 w-3.5" />
       </Link>
@@ -508,16 +509,17 @@ export function StreakStrip() {
   });
 
   return (
-    <section className="ink-card p-5">
-      <div className="flex items-center justify-between">
+    <section className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink bg-tangerine p-5 text-ink shadow-[5px_5px_0_0_#0B0B0C]">
+      <span className="pointer-events-none absolute -right-3 -top-5 text-6xl opacity-20">🔥</span>
+      <div className="relative flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Flame className="h-4 w-4 text-lime" />
-          <h2 className="text-sm font-semibold">Streak</h2>
+          <Flame className="h-4 w-4 text-ink" />
+          <h2 className="text-sm font-bold">Streak</h2>
         </div>
-        <span className="text-xs text-paper/40">best {bestStreak}</span>
+        <span className="text-xs font-semibold text-ink/55">best {bestStreak}</span>
       </div>
 
-      <div className="mt-4 flex items-end justify-between gap-1.5">
+      <div className="relative mt-4 flex items-end justify-between gap-1.5">
         {days.map((day) => {
           const key = dateKey(day);
           const isActive = active.has(key);
@@ -525,17 +527,17 @@ export function StreakStrip() {
           return (
             <div key={key} className="flex flex-1 flex-col items-center gap-1.5">
               <span
-                className={`grid h-8 w-8 place-items-center rounded-full border text-[10px] font-semibold ${
+                className={`grid h-8 w-8 place-items-center rounded-full border-2 text-[10px] font-bold ${
                   isActive
-                    ? "border-lime bg-lime text-ink"
+                    ? "border-ink bg-ink text-lime"
                     : isToday
-                      ? "border-lime/40 text-paper/60"
-                      : "border-line text-paper/25"
+                      ? "border-ink/50 bg-paper/50 text-ink/70"
+                      : "border-ink/20 text-ink/35"
                 }`}
               >
                 {day.toLocaleDateString("en-IN", { weekday: "narrow" })}
               </span>
-              <span className={`text-[9px] ${isToday ? "text-lime" : "text-paper/20"}`}>
+              <span className={`text-[9px] font-semibold ${isToday ? "text-ink" : "text-ink/35"}`}>
                 {day.getDate()}
               </span>
             </div>
@@ -543,8 +545,8 @@ export function StreakStrip() {
         })}
       </div>
 
-      <div className="mt-4 flex items-center gap-2 rounded-xl bg-paper/5 px-3 py-2 text-[11px] text-paper/40">
-        <Snowflake className="h-3.5 w-3.5 shrink-0 text-lime/70" />
+      <div className="relative mt-4 flex items-center gap-2 rounded-xl border border-ink/15 bg-paper/45 px-3 py-2 text-[11px] font-medium text-ink/60">
+        <Snowflake className="h-3.5 w-3.5 shrink-0 text-ink/60" />
         {streakFreezes > 0
           ? `${streakFreezes} freeze ${streakFreezes === 1 ? "is" : "are"} ready. Miss one day, streak stays.`
           : lastFreezeAt
@@ -552,16 +554,16 @@ export function StreakStrip() {
             : "No freeze left. One small session keeps it alive."}
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <Link href="/app/focus" className="rounded-2xl border border-lime/20 bg-lime/10 p-3 transition hover:-translate-y-0.5">
-          <p className="mono-label text-lime/70">Quick boost</p>
-          <p className="mt-1 text-sm font-semibold text-paper">25 min focus</p>
-          <p className="mt-1 text-[10px] text-paper/45">Phone door, dimaag on.</p>
+      <div className="relative mt-3 grid grid-cols-2 gap-2">
+        <Link href="/app/focus" className="rounded-2xl border-2 border-ink bg-lime p-3 text-ink transition hover:-translate-y-0.5">
+          <p className="mono-label text-ink/60">Quick boost</p>
+          <p className="mt-1 text-sm font-bold text-ink">25 min focus</p>
+          <p className="mt-1 text-[10px] font-medium text-ink/55">Phone door, dimaag on.</p>
         </Link>
-        <Link href="/app/mistakes" className="rounded-2xl border border-tangerine/20 bg-tangerine/10 p-3 transition hover:-translate-y-0.5">
-          <p className="mono-label text-tangerine/70">Next win</p>
-          <p className="mt-1 text-sm font-semibold text-paper">Fix 1 mistake</p>
-          <p className="mt-1 text-[10px] text-paper/45">Chhota kaam, bada impact.</p>
+        <Link href="/app/mistakes" className="rounded-2xl border-2 border-ink bg-paper p-3 text-ink transition hover:-translate-y-0.5">
+          <p className="mono-label text-ink/60">Next win</p>
+          <p className="mt-1 text-sm font-bold text-ink">Fix 1 mistake</p>
+          <p className="mt-1 text-[10px] font-medium text-ink/55">Chhota kaam, bada impact.</p>
         </Link>
       </div>
     </section>
@@ -600,23 +602,23 @@ export function PetCard() {
           : "3 done. Kal ka raasta clear.";
 
   return (
-    <section className="relative overflow-hidden rounded-[1.5rem] border border-line bg-ink-2 p-5">
-      <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-lime/10 blur-3xl" />
+    <section className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink bg-berry p-5 text-ink shadow-[5px_5px_0_0_#0B0B0C]">
+      <span className="pointer-events-none absolute -right-8 -top-8 text-7xl opacity-15">🐣</span>
       <div className="relative flex items-start justify-between gap-3">
         <div>
-          <p className="mono-label text-paper/35">Your bhai</p>
+          <p className="mono-label text-ink/55">Your bhai</p>
           <h2 className="display mt-1 text-xl">{profile?.petName ?? "Bhai"}</h2>
         </div>
         <Link
           href="/app/pet"
-          className="rounded-full border border-line px-3 py-1 text-[11px] text-paper/50 transition hover:border-lime hover:text-lime"
+          className="rounded-full border-2 border-ink/25 bg-paper/40 px-3 py-1 text-[11px] font-semibold text-ink/70 transition hover:border-ink hover:text-ink"
         >
           Customise
         </Link>
       </div>
 
       <div className="relative mt-2 flex items-center justify-center">
-        <div className="absolute left-0 top-6 max-w-[130px] rounded-2xl rounded-bl-sm border border-line bg-ink px-3 py-2 text-xs leading-snug text-paper/70">
+        <div className="absolute left-0 top-6 max-w-[130px] rounded-2xl rounded-bl-sm border-2 border-ink bg-paper px-3 py-2 text-xs font-medium leading-snug text-ink/75">
           {line}
         </div>
         <Pet mood={mood} color={profile?.petColor ?? "lime"} kind={profile?.petKind ?? "blob"} accessory={accessory} name={profile?.petName ?? "Bhai"} size={180} />
@@ -624,7 +626,7 @@ export function PetCard() {
 
       <Link
         href="/app/practice"
-        className="mt-2 flex h-10 items-center justify-center gap-2 rounded-full bg-lime text-xs font-semibold text-ink transition hover:brightness-105"
+        className="mt-2 flex h-10 items-center justify-center gap-2 rounded-full border-2 border-ink bg-ink text-xs font-bold text-paper transition hover:brightness-110"
       >
         Feed me XP
         <ArrowRight className="h-3.5 w-3.5" />
@@ -639,24 +641,25 @@ export function ExamCountdown() {
   const days = daysUntil(exam.date);
 
   return (
-    <section className="ink-card flex flex-col justify-between p-5">
-      <div className="flex items-start justify-between">
-        <p className="mono-label text-paper/35">Countdown</p>
-        <span className="rounded-full bg-lime/10 px-2.5 py-1 text-[10px] font-semibold text-lime">
+    <section className="relative flex flex-col justify-between overflow-hidden rounded-[1.5rem] border-2 border-ink bg-coral p-5 text-ink shadow-[5px_5px_0_0_#0B0B0C]">
+      <span className="pointer-events-none absolute -right-3 -top-4 text-5xl opacity-20">⏳</span>
+      <div className="relative flex items-start justify-between">
+        <p className="mono-label text-ink/55">Countdown</p>
+        <span className="rounded-full border-2 border-ink/25 bg-paper/45 px-2.5 py-1 text-[10px] font-bold text-ink/70">
           {exam.short}
         </span>
       </div>
-      <div className="mt-4">
-        <p className="display text-5xl leading-none text-lime">{days}</p>
-        <p className="mt-1 text-xs uppercase tracking-widest text-paper/40">days to {exam.name}</p>
+      <div className="relative mt-4">
+        <p className="display text-5xl leading-none text-ink">{days}</p>
+        <p className="mt-1 text-xs font-semibold uppercase tracking-widest text-ink/55">days to {exam.name}</p>
       </div>
-      <div className="mt-5 flex items-center justify-between border-t border-line pt-3 text-[11px]">
-        <span className="text-paper/40">
+      <div className="relative mt-5 flex items-center justify-between border-t border-ink/20 pt-3 text-[11px]">
+        <span className="font-medium text-ink/55">
           {new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(
             new Date(exam.date),
           )}
         </span>
-        <Link href="/app/plan" className="font-medium text-lime hover:underline">
+        <Link href="/app/plan" className="font-bold text-ink hover:underline">
           Open plan
         </Link>
       </div>
@@ -706,35 +709,36 @@ export function WeakTopics() {
   const max = rows[0]?.[1] ?? 1;
 
   return (
-    <section className="ink-card flex flex-col p-5">
-      <div className="flex items-start justify-between">
-        <p className="mono-label text-paper/35">Weak spots</p>
-        <Link href="/app/mistakes" className="text-[11px] text-lime hover:underline">
+    <section className="relative flex flex-col overflow-hidden rounded-[1.5rem] border-2 border-ink bg-mint p-5 text-ink shadow-[5px_5px_0_0_#0B0B0C]">
+      <span className="pointer-events-none absolute -right-3 -top-4 text-5xl opacity-20">📊</span>
+      <div className="relative flex items-start justify-between">
+        <p className="mono-label text-ink/55">Weak spots</p>
+        <Link href="/app/mistakes" className="text-[11px] font-semibold text-ink/60 hover:text-ink">
           Bank
         </Link>
       </div>
 
       {rows.length === 0 ? (
-        <div className="flex flex-1 flex-col items-start justify-center py-4">
-          <p className="text-sm text-paper/50">No mistakes logged.</p>
-          <p className="mt-1 text-xs text-paper/30">Abhi data nahi. Ek drill se pata chalega.</p>
+        <div className="relative flex flex-1 flex-col items-start justify-center py-4">
+          <p className="text-sm font-semibold text-ink/70">No mistakes logged.</p>
+          <p className="mt-1 text-xs font-medium text-ink/50">Abhi data nahi. Ek drill se pata chalega.</p>
           <Link
             href="/app/practice"
-            className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-lime"
+            className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-ink"
           >
             Find out <ArrowRight className="h-3 w-3" />
           </Link>
         </div>
       ) : (
-        <ul className="mt-4 space-y-3">
+        <ul className="relative mt-4 space-y-3">
           {rows.map(([subject, count]) => (
             <li key={subject}>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-paper/70">{subject}</span>
-                <span className="text-paper/35">{count}</span>
+              <div className="flex items-center justify-between text-xs font-semibold">
+                <span className="text-ink/75">{subject}</span>
+                <span className="text-ink/45">{count}</span>
               </div>
-              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-paper/10">
-                <div className="h-full rounded-full bg-lime" style={{ width: `${(count / max) * 100}%` }} />
+              <div className="mt-1.5 h-2 overflow-hidden rounded-full border border-ink/15 bg-paper/45">
+                <div className="h-full rounded-full bg-ink" style={{ width: `${(count / max) * 100}%` }} />
               </div>
             </li>
           ))}
@@ -751,11 +755,12 @@ export function TodayPlan() {
 
   if (!planner || !today) {
     return (
-      <section className="ink-card p-5">
-        <p className="mono-label text-paper/35">Planner</p>
+      <section className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink bg-lime p-5 text-ink shadow-[5px_5px_0_0_#0B0B0C]">
+        <span className="pointer-events-none absolute -right-3 -top-4 text-5xl opacity-20">🗓️</span>
+        <p className="mono-label text-ink/55">Planner</p>
         <h2 className="display mt-1 text-2xl">Aaj ka plan?</h2>
-        <p className="mt-2 text-sm text-paper/45">Banao pehle. Four questions, seven days, zero colour coding.</p>
-        <Link href="/app/planner/setup" className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-lime">
+        <p className="mt-2 text-sm font-medium text-ink/65">Banao pehle. Four questions, seven days, zero colour coding.</p>
+        <Link href="/app/planner/setup" className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-ink">
           Build my planner <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </section>
@@ -766,48 +771,49 @@ export function TodayPlan() {
   const total = today.blocks.length;
 
   return (
-    <section className="ink-card p-5 sm:p-6">
-      <div className="flex items-start justify-between gap-3">
+    <section className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink bg-lime p-5 text-ink shadow-[5px_5px_0_0_#0B0B0C] sm:p-6">
+      <span className="pointer-events-none absolute -right-4 -top-6 text-7xl opacity-15">🗓️</span>
+      <div className="relative flex items-start justify-between gap-3">
         <div>
-          <p className="mono-label text-paper/35">Today's plan</p>
+          <p className="mono-label text-ink/55">Today's plan</p>
           <h2 className="display mt-1 text-2xl">{today.label} ka hisaab.</h2>
         </div>
-        <span className="rounded-full border border-line px-3 py-1 text-[11px] text-paper/50">
+        <span className="rounded-full border-2 border-ink/20 bg-paper/50 px-3 py-1 text-[11px] font-bold text-ink/70">
           {done}/{total} done
         </span>
       </div>
-      <ul className="mt-4 space-y-2">
+      <ul className="relative mt-4 space-y-2">
         {today.blocks.map((block) => (
-          <li key={block.id} className="flex items-center gap-2.5 rounded-xl border border-line bg-ink px-3 py-2.5">
+          <li key={block.id} className="flex items-center gap-2.5 rounded-xl border border-ink/15 bg-paper/45 px-3 py-2.5">
             <button
               type="button"
               onClick={() => togglePlanBlock(today.id, block.id)}
               aria-label={`${block.done ? "Unmark" : "Mark"} ${block.title}`}
-              className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border transition ${
-                block.done ? "border-lime bg-lime text-ink" : "border-paper/25 text-transparent hover:border-lime/60"
+              className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 transition ${
+                block.done ? "border-ink bg-ink text-lime" : "border-ink/30 text-transparent hover:border-ink/60"
               }`}
             >
               <Check className="h-3 w-3" strokeWidth={3} />
             </button>
             <div className="min-w-0 flex-1">
-              <p className={`truncate text-xs font-medium ${block.done ? "text-paper/35 line-through" : ""}`}>
+              <p className={`truncate text-xs font-semibold ${block.done ? "text-ink/40 line-through" : "text-ink"}`}>
                 {block.title}
               </p>
-              <p className="text-[10px] text-paper/30">
-                {block.minutes} min{block.subject ? ` Â· ${block.subject}` : ""}
+              <p className="text-[10px] font-medium text-ink/50">
+                {block.minutes} min{block.subject ? ` · ${block.subject}` : ""}
               </p>
             </div>
             {block.href ? (
-              <Link href={block.href} className="text-[10px] font-medium text-lime hover:underline">
+              <Link href={block.href} className="text-[10px] font-bold text-ink/65 hover:text-ink">
                 open
               </Link>
             ) : null}
           </li>
         ))}
       </ul>
-      <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
-        <span className="text-[10px] text-paper/30">{planner.source === "ai" ? "AI-edited plan" : "Your plan"}</span>
-        <Link href="/app/planner" className="inline-flex items-center gap-1 text-[11px] font-medium text-lime">
+      <div className="relative mt-3 flex items-center justify-between border-t border-ink/15 pt-3">
+        <span className="text-[10px] font-medium text-ink/45">{planner.source === "ai" ? "AI-edited plan" : "Your plan"}</span>
+        <Link href="/app/planner" className="inline-flex items-center gap-1 text-[11px] font-bold text-ink">
           Full week <ArrowRight className="h-3 w-3" />
         </Link>
       </div>

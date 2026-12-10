@@ -1,10 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BookOpenText } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpenText, Sigma, Sparkles } from "lucide-react";
 import { BookNotes } from "@/components/study/material-book";
 import { BookPrintButton } from "@/components/study/book-print-button";
+import { subjectTone, toneStyles } from "@/lib/accents";
+import { topicEmoji } from "@/lib/topic-emoji";
 import { bookSlug, normalizeChapterBook, type ChapterBook } from "@/lib/study-book";
+import { cn } from "@/lib/utils";
 
 export const instant = false;
 
@@ -55,6 +58,9 @@ export default async function StudyBookPage({ searchParams }: { searchParams: Se
   const source = param(params, "source");
   const klass = param(params, "class");
   const book = subject && chapter ? await readBook(subject, chapter) : null;
+  const tone = subjectTone(subject);
+  const st = toneStyles[tone];
+  const emoji = topicEmoji(chapter || subject, 0);
   const practiceHref =
     subject && chapter
       ? `/app/practice?exam=${encodeURIComponent(practiceExam(source, klass))}&subject=${encodeURIComponent(subject)}&chapter=${encodeURIComponent(chapter)}`
@@ -93,48 +99,87 @@ export default async function StudyBookPage({ searchParams }: { searchParams: Se
         </div>
       </div>
 
-      <article className="print-sheet mx-auto my-6 max-w-3xl border-[1.5px] border-ink/20 bg-[#fbf7ee] px-5 py-7 shadow-[10px_10px_0_0_rgba(11,11,12,0.08)] sm:px-10 sm:py-10">
-        <header className="border-b border-ink/15 pb-5">
-          <div className="flex items-center gap-2 text-ink/40">
-            <BookOpenText className="h-4 w-4" />
-            <p className="mono-label">Padhle Mittar / chapter book</p>
-          </div>
-          <h1 className="serif mt-2 text-3xl leading-tight sm:text-4xl">{chapter || "Chapter"}</h1>
-          <p className="mt-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-ink/40">
-            {[subject, source === "cbse" && klass ? `Class ${klass}` : source].filter(Boolean).join(" / ")}
-          </p>
-          <p className="mt-3 max-w-2xl text-[12px] leading-relaxed text-ink/50">
-            English concept + Hinglish explanation, key points, mistakes, worked examples, formula strip and
-            revision cues. Print karke copy mein lagao ya PDF save karo.
-          </p>
-        </header>
-
-        <div className="mt-6">
-          {book ? (
-            <BookNotes book={book} subject={subject} chapter={chapter || "Chapter"} />
-          ) : (
-            <div className="rounded-2xl border border-dashed border-ink/20 bg-ink/[0.03] p-6">
-              <h2 className="display text-xl">{chapter || "Yeh chapter"} ka full book abhi ready nahi hai.</h2>
-              <p className="mt-2 max-w-xl text-[11px] leading-relaxed text-ink/50">
-                Shelf par core notes, formula desk aur question bank available hain. Full book version generate hone ke
-                baad yahi page print/PDF ke liye ready ho jayega.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Link
-                  href="/app/study"
-                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-ink px-4 text-[11px] font-semibold text-paper"
-                >
-                  Open study shelf <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-                <Link
-                  href={practiceHref}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-full border border-ink/20 px-4 text-[11px] font-semibold text-ink/60"
-                >
-                  Practice chapter
-                </Link>
+      <article className="print-sheet notebook-page notebook-margin relative mx-auto my-6 max-w-3xl overflow-hidden border-2 border-ink/25 shadow-[10px_10px_0_0_rgba(11,11,12,0.12)]">
+        <div className={cn("h-2.5 w-full", st.bg)} />
+        <div className="pointer-events-none absolute inset-0 notebook-lines opacity-30" aria-hidden />
+        <div className="relative px-5 py-6 sm:px-10 sm:py-9">
+          <header className="border-b-2 border-ink/15 pb-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-ink/50">
+                <BookOpenText className="h-4 w-4" />
+                <p className="mono-label">📖 Padhle Mittar / chapter book</p>
+              </div>
+              <span className={cn("rounded-full border-2 border-ink/20 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-ink", st.bg)}>
+                {subject || "Chapter"}
+              </span>
+            </div>
+            <div className="mt-4 flex items-start gap-3">
+              <span className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-2 border-ink text-2xl", st.bg, st.solidShadow)}>
+                {emoji}
+              </span>
+              <div className="min-w-0">
+                <h1 className="serif text-3xl leading-tight sm:text-4xl">
+                  <span className="marker-under">{chapter || "Chapter"}</span>
+                </h1>
+                <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/50">
+                  {[subject, source === "cbse" && klass ? `Class ${klass}` : source].filter(Boolean).join(" / ")}
+                </p>
               </div>
             </div>
-          )}
+            <p className="mt-3 max-w-2xl text-[12px] leading-relaxed text-ink/60">
+              English concept + Hinglish explanation, key points, mistakes, worked examples, formula strip and
+              revision cues. Print karke copy mein lagao ya PDF save karo.
+            </p>
+            {book ? (
+              <div className="mt-4 grid grid-cols-3 gap-2">
+                <div className={cn("rounded-xl border-2 border-ink p-2.5 text-ink", st.bg)}>
+                  <p className="display text-2xl leading-none">{book.topics.length}</p>
+                  <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.12em] text-ink/60">topics 🧩</p>
+                </div>
+                <div className={cn("rounded-xl border-2 border-ink p-2.5 text-ink", toneStyles[tone === "sky" ? "berry" : "sky"].bg)}>
+                  <p className="display text-2xl leading-none">{book.examples.length}</p>
+                  <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.12em] text-ink/60">examples ✍️</p>
+                </div>
+                <div className={cn("rounded-xl border-2 border-ink p-2.5 text-ink", toneStyles[tone === "butter" ? "tangerine" : "butter"].bg)}>
+                  <p className="display text-2xl leading-none">{book.formulas.length}</p>
+                  <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.12em] text-ink/60">formulas 📐</p>
+                </div>
+              </div>
+            ) : null}
+          </header>
+
+          <div className="mt-6">
+            {book ? (
+              <BookNotes book={book} subject={subject} chapter={chapter || "Chapter"} />
+            ) : (
+              <div className="rounded-2xl border-2 border-dashed border-ink/25 bg-white/50 p-6">
+                <h2 className="display text-xl">{chapter || "Yeh chapter"} ka full book abhi ready nahi hai.</h2>
+                <p className="mt-2 max-w-xl text-[11px] leading-relaxed text-ink/55">
+                  Shelf par core notes, formula desk aur question bank available hain. Full book version generate hone ke
+                  baad yahi page print/PDF ke liye ready ho jayega.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Link
+                    href="/app/study"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-full bg-ink px-4 text-[11px] font-semibold text-paper"
+                  >
+                    Open study shelf <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                  <Link
+                    href={practiceHref}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-full border border-ink/20 px-4 text-[11px] font-semibold text-ink/60"
+                  >
+                    Practice chapter
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t-2 border-ink/10 pt-4 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink/40">
+            <span className="inline-flex items-center gap-1.5"><Sparkles className="h-3.5 w-3.5" /> in-house diagrams</span>
+            <span className="inline-flex items-center gap-1.5"><Sigma className="h-3.5 w-3.5" /> formula strip included</span>
+          </footer>
         </div>
       </article>
     </main>

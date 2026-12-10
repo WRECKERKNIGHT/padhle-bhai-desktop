@@ -4,6 +4,8 @@ import { ArrowRight, Brain, FileText, Play, Skull, Timer } from "lucide-react";
 import { MemeSticker } from "@/components/brand/meme-stickers";
 import { MockHistory } from "@/components/test/mock-history";
 import { ButtonLink } from "@/components/ui/button";
+import { toneStyles, toneCycle } from "@/lib/accents";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Test Center",
@@ -68,24 +70,26 @@ export default function TestCentrePage() {
       </p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        {tests.map((test) => {
+        {tests.map((test, index) => {
           const Icon = test.icon;
+          const tone = toneCycle[index % 5];
+          const t = toneStyles[tone];
           return (
             <section
               key={test.title}
-              className="ink-card flex flex-col p-5 sm:p-6"
+              className={cn("relative flex flex-col overflow-hidden rounded-[1.5rem] border-2 border-ink p-5 text-ink shadow-[5px_5px_0_0_#0B0B0C] transition hover:-translate-y-0.5 sm:p-6", t.bg)}
             >
-              <div className="flex items-start justify-between">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-lime/10 text-lime">
+              <div className="flex items-start justify-between gap-2">
+                <span className="grid h-9 w-9 place-items-center rounded-xl border-2 border-ink/25 bg-paper/50 text-ink">
                   <Icon className="h-4 w-4" />
                 </span>
-                <span className="mono-label text-paper/30">{test.meta}</span>
+                <span className="mono-label text-right text-ink/55">{test.meta}</span>
               </div>
-              <h2 className="mt-5 text-lg font-semibold">{test.title}</h2>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-paper/50">{test.body}</p>
+              <h2 className="mt-5 text-lg font-bold">{test.title}</h2>
+              <p className="mt-2 flex-1 text-sm font-medium leading-relaxed text-ink/65">{test.body}</p>
               <Link
                 href={test.href}
-                className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-lime hover:gap-2.5"
+                className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-ink hover:gap-2.5"
               >
                 {test.cta} <ArrowRight className="h-4 w-4" />
               </Link>

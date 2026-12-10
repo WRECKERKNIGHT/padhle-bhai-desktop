@@ -413,27 +413,28 @@ export default function FocusPage() {
             </section>
 
             <div className="space-y-4">
-              <section className="ink-card p-5">
-                <div className="flex items-center justify-between">
+              <section className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink bg-mint p-5 text-ink shadow-[5px_5px_0_0_#0B0B0C]">
+                <span className="pointer-events-none absolute -right-3 -top-4 text-5xl opacity-20">🔥</span>
+                <div className="relative flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Flame className="h-4 w-4 text-lime" />
-                    <h2 className="text-sm font-semibold">Focus stats</h2>
+                    <Flame className="h-4 w-4 text-ink" />
+                    <h2 className="text-sm font-bold">Focus stats</h2>
                   </div>
-                  <span className="text-[11px] text-paper/30">{totalMinutes} min lifetime</span>
+                  <span className="text-[11px] font-semibold text-ink/50">{totalMinutes} min lifetime</span>
                 </div>
-                <div className="mt-4 grid grid-cols-2 gap-2.5">
-                  <div className="rounded-2xl border border-line p-3">
-                    <p className="mono-label text-paper/30">Today</p>
+                <div className="relative mt-4 grid grid-cols-2 gap-2.5">
+                  <div className="rounded-2xl border-2 border-ink/20 bg-paper/55 p-3">
+                    <p className="mono-label text-ink/50">Today</p>
                     <p className="display mt-1 text-2xl">{todayMinutes}m</p>
                   </div>
-                  <div className="rounded-2xl border border-line p-3">
-                    <p className="mono-label text-paper/30">Sessions</p>
+                  <div className="rounded-2xl border-2 border-ink/20 bg-paper/55 p-3">
+                    <p className="mono-label text-ink/50">Sessions</p>
                     <p className="display mt-1 text-2xl">{focusSessions.length}</p>
                   </div>
                 </div>
-                <div className="mt-4 flex items-center gap-3 rounded-2xl bg-paper/5 p-3">
+                <div className="relative mt-4 flex items-center gap-3 rounded-2xl border border-ink/15 bg-paper/45 p-3">
                   <Pet mood={todayMinutes >= 25 ? "hype" : todayMinutes > 0 ? "happy" : "idle"} color={profile?.petColor ?? "lime"} size={64} float={false} />
-                  <p className="text-[11px] leading-relaxed text-paper/50">
+                  <p className="text-[11px] font-medium leading-relaxed text-ink/60">
                     {todayMinutes >= 25
                       ? "Pet is doing bhangra. 25+ focused minutes."
                       : todayMinutes > 0
@@ -443,30 +444,31 @@ export default function FocusPage() {
                 </div>
               </section>
 
-              <section className="ink-card p-5">
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-lime" />
-                  <h2 className="text-sm font-semibold">Today&apos;s blocks</h2>
+              <section className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink bg-butter p-5 text-ink shadow-[5px_5px_0_0_#0B0B0C]">
+                <span className="pointer-events-none absolute -right-3 -top-4 text-5xl opacity-20">📋</span>
+                <div className="relative flex items-center gap-2">
+                  <Clock className="h-4 w-4 text-ink" />
+                  <h2 className="text-sm font-bold">Today&apos;s blocks</h2>
                 </div>
                 {today ? (
-                  <ul className="mt-3 space-y-2">
+                  <ul className="relative mt-3 space-y-2">
                     {today.blocks.map((block) => (
                       <li key={block.id}>
                         <button
                           type="button"
                           onClick={() => setTask(`${block.title}${block.subject ? ` · ${block.subject}` : ""}`)}
-                          className="flex w-full items-center justify-between rounded-xl border border-line px-3 py-2 text-left text-[11px] text-paper/55 transition hover:border-lime/40"
+                          className="flex w-full items-center justify-between rounded-xl border-2 border-ink/20 bg-paper/55 px-3 py-2 text-left text-[11px] font-semibold text-ink/70 transition hover:border-ink"
                         >
                           <span className="truncate">{block.title}</span>
-                          <span className="shrink-0 text-paper/30">{block.minutes}m</span>
+                          <span className="shrink-0 text-ink/45">{block.minutes}m</span>
                         </button>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="mt-3 text-xs text-paper/35">
+                  <p className="relative mt-3 text-xs font-medium text-ink/55">
                     No planner yet.{" "}
-                    <Link href="/app/planner/setup" className="text-lime hover:underline">
+                    <Link href="/app/planner/setup" className="font-bold text-ink hover:underline">
                       Build one
                     </Link>
                     .

@@ -22,6 +22,7 @@ import {
 import { PlannerRoadmapCard } from "@/components/planner/planner-fields";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { PageLoader } from "@/components/ui/page-loader";
+import { VividStat } from "@/components/ui/vivid";
 import { useStore } from "@/lib/store";
 import { useMounted } from "@/lib/use-mounted";
 import {
@@ -207,18 +208,28 @@ export default function PlannerPage() {
         </p>
       ) : null}
 
-      <div className="mt-6 grid grid-cols-3 gap-2.5">
-        {[
-          { label: "Blocks done", value: stats ? `${stats.done}/${stats.total}` : "0/0", accent: "bg-lime" },
-          { label: "Completion", value: `${stats?.percent ?? 0}%`, accent: "bg-sky" },
-          { label: "Planned", value: `${formatNumber(totalMinutes)}m`, accent: "bg-butter" },
-        ].map((item) => (
-          <div key={item.label} className="rounded-2xl border border-line bg-ink-2 p-3.5">
-            <span className={cn("mb-2 block h-1 w-7 rounded-full", item.accent)} />
-            <p className="mono-label text-paper/30">{item.label}</p>
-            <p className="display mt-1.5 text-2xl">{item.value}</p>
-          </div>
-        ))}
+      <div className="mt-6 grid gap-3 sm:grid-cols-3">
+        <VividStat
+          tone="lime"
+          icon={Check}
+          value={stats ? `${stats.done}/${stats.total}` : "0/0"}
+          label="Blocks done"
+          hint={`${stats?.percent ?? 0}%`}
+        />
+        <VividStat
+          tone="sky"
+          icon={Timer}
+          value={`${stats?.percent ?? 0}%`}
+          label="Week completion"
+          hint={paceLabels[pace]}
+        />
+        <VividStat
+          tone="butter"
+          icon={Clock}
+          value={`${formatNumber(totalMinutes)}m`}
+          label="Planned study time"
+          hint={`${planner.minutesPerDay}m/day`}
+        />
       </div>
 
       <div className="mt-3 flex gap-2 overflow-x-auto pb-1">

@@ -3,6 +3,7 @@
 import { ArrowRight, Download, Flame, Gauge, Target, Zap } from "lucide-react";
 import { MockHistory } from "@/components/test/mock-history";
 import { ButtonLink } from "@/components/ui/button";
+import { VividStat, VividStatGrid } from "@/components/ui/vivid";
 import { PageLoader } from "@/components/ui/page-loader";
 import {
   dailyTrend,
@@ -96,6 +97,31 @@ export default function AnalyticsPage() {
           Download my data
         </button>
       </div>
+
+      <VividStatGrid className="mt-6">
+        <VividStat
+          tone="lime"
+          icon={Target}
+          value={`${accuracy}%`}
+          label="Overall accuracy"
+          hint={`${answered} tries`}
+        />
+        <VividStat
+          tone="sky"
+          icon={Gauge}
+          value={formatNumber(rating)}
+          label="Practice rating"
+          hint={`${ratingForm.form} form`}
+        />
+        <VividStat
+          tone="berry"
+          icon={Flame}
+          value={bestStreak}
+          label="Best streak"
+          hint={`${weekAccuracy}% this week`}
+        />
+      </VividStatGrid>
+
 
       {answered === 0 ? (
         <div className="mt-10 ink-card flex flex-col items-center px-6 py-16 text-center">
