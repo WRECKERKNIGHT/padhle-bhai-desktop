@@ -16,7 +16,6 @@ import {
   TodayPlan,
   WeakTopics,
 } from "@/components/app/desk-widgets";
-import { MemeDrop } from "@/components/app/meme-drop";
 import { BetaNote } from "@/components/app/beta-note";
 import { FeatureDeck } from "@/components/app/feature-deck";
 import { useMounted } from "@/lib/use-mounted";
@@ -102,7 +101,6 @@ export default function DeskPage() {
         <div className="space-y-5">
           <PetCard />
           <DeskStats />
-          <MemeDrop />
           <StreakStrip />
         </div>
       </div>

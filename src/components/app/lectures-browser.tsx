@@ -5,10 +5,12 @@ import { useSearchParams } from "next/navigation";
 import {
   BookOpen,
   Check,
+  ChevronUp,
   ExternalLink,
   Loader2,
   Lock,
   Maximize2,
+  MessageCircle,
   Minimize2,
   Play,
   Search,
@@ -86,7 +88,8 @@ export function LecturesBrowser() {
 
   useEffect(() => {
     function onFullscreenChange() {
-      setPlayerFullscreen(document.fullscreenElement === playerShellRef.current);
+      const active = document.fullscreenElement === playerShellRef.current;
+      setPlayerFullscreen(active);
     }
     document.addEventListener("fullscreenchange", onFullscreenChange);
     return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
@@ -264,6 +267,112 @@ export function LecturesBrowser() {
       : `${minutes}:${String(secs).padStart(2, "0")}`;
   }
 
+  const lectureInfo = selected ? (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold">{selected.title}</p>
+          <p className="mt-1 text-[11px] text-paper/40">
+            {selected.channel} {selected.publishedAt ? `· ${selected.publishedAt.slice(0, 10)}` : ""}
+          </p>
+        </div>
+        <span className="shrink-0 rounded-full border border-line px-2.5 py-1 text-[10px] text-paper/40">
+          45m lock · 0/3 switches
+        </span>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {selected.videoId ? (
+          <Button onClick={markWatched} disabled={selectedWatched} variant={selectedWatched ? "outline" : "primary"} size="sm">
+            <Check className="h-3.5 w-3.5" /> {selectedWatched ? "Watched" : "Mark watched"}
+          </Button>
+        ) : (
+          <a
+            href={selected.url}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-lime bg-lime px-4 text-xs font-semibold text-ink"
+          >
+            Open YouTube <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        )}
+        {selected.videoId ? (
+          <Button onClick={() => setLockOpen(true)} variant="outline" size="sm">
+            <Lock className="h-3.5 w-3.5" /> 45/15 lecture lock
+          </Button>
+        ) : null}
+        <Button onClick={togglePlayerFullscreen} variant="outline" size="sm">
+          {playerFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+          {playerFullscreen ? "Exit full screen" : "Full screen + controls"}
+        </Button>
+      </div>
+    </div>
+  ) : null;
+
+  const lectureAsk = selected ? (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-1.5">
+        <Sparkles className="h-3.5 w-3.5 text-lime" />
+        <p className="mono-label text-lime">Ask this lecture</p>
+      </div>
+      <div className="flex gap-2">
+        <input
+          value={question}
+          onChange={(event) => setQuestion(event.target.value.slice(0, 300))}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              askPet(question);
+              setQuestion("");
+            }
+          }}
+          placeholder="Poochh: is lecture ka main trap kya hai?"
+          className="h-9 min-w-0 flex-1 rounded-full border border-line bg-ink px-3 text-[11px] outline-none focus:border-lime"
+        />
+        <Button
+          onClick={() => {
+            askPet(question);
+            setQuestion("");
+          }}
+          disabled={busy || !question.trim()}
+          size="sm"
+        >
+          Ask
+        </Button>
+      </div>
+      <div className="flex flex-wrap gap-1">
+        {["5 quick revision points", "Give 3 PYQ angles", "Explain the hardest part simply"].map((prompt) => (
+          <button
+            key={prompt}
+            type="button"
+            onClick={() => askPet(prompt)}
+            disabled={busy}
+            className="rounded-full border border-line px-2.5 py-1 text-[10px] text-paper/45 transition hover:border-lime/50 hover:text-lime disabled:opacity-40"
+          >
+            {prompt}
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-ink px-3 py-2">
+        <p className="text-[10px] leading-relaxed text-paper/45">
+          AI is watching with you at{" "}
+          <span className="font-mono tabular-nums text-lime/80">{formatTimestamp(currentTime)}</span>.
+        </p>
+        <button
+          type="button"
+          onClick={() => askPet("Is timestamp par jo concept chal raha hai, use simple Hinglish mein samjhao.")}
+          disabled={busy}
+          className="rounded-full border border-line px-2.5 py-1 text-[10px] text-paper/50 transition hover:border-lime hover:text-lime disabled:opacity-40"
+        >
+          Explain this moment
+        </button>
+      </div>
+      {explain ? (
+        <p className="max-h-40 overflow-y-auto whitespace-pre-wrap rounded-xl border border-lime/25 bg-lime/10 px-3 py-2 text-xs leading-relaxed text-paper/75">
+          {explain}
+        </p>
+      ) : null}
+    </div>
+  ) : null;
+
   return (
     <div className="mx-auto max-w-6xl">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -328,8 +437,8 @@ export function LecturesBrowser() {
         <section
           ref={playerShellRef}
           className={cn(
-            "ink-card flex flex-col",
-            playerFullscreen && "h-dvh w-screen rounded-none border-0",
+            "ink-card relative flex flex-col",
+            playerFullscreen && "h-dvh w-screen overflow-hidden rounded-none border-0",
           )}
         >
           {selected?.videoId ? (
@@ -361,111 +470,40 @@ export function LecturesBrowser() {
             </div>
           )}
           {selected ? (
-            <div className={cn("p-4", playerFullscreen && "max-h-[42vh] overflow-y-auto")}>
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold">{selected.title}</p>
-                  <p className="mt-1 text-[11px] text-paper/35">
-                    {selected.channel} {selected.publishedAt ? `· ${selected.publishedAt.slice(0, 10)}` : ""}
-                  </p>
+            <>
+              {!playerFullscreen ? (
+                <div className="p-4">
+                  {lectureInfo}
+                  <div className="mt-4 border-t border-line pt-4">{lectureAsk}</div>
                 </div>
-                <span className="shrink-0 rounded-full border border-line px-2.5 py-1 text-[10px] text-paper/35">
-                  45m lock · 0/3 switches · time left after start
-                </span>
-              </div>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                {selected.videoId ? (
-                  <Button onClick={markWatched} disabled={selectedWatched} variant={selectedWatched ? "outline" : "primary"} size="sm">
-                    <Check className="h-3.5 w-3.5" /> {selectedWatched ? "Watched" : "Mark watched"}
-                  </Button>
-                ) : (
-                  <a
-                    href={selected.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-lime px-4 text-xs font-semibold text-ink"
-                  >
-                    Open YouTube <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                )}
-                {selected.videoId ? (
-                  <Button onClick={() => setLockOpen(true)} variant="outline" size="sm">
-                    <Lock className="h-3.5 w-3.5" /> 45/15 lecture lock
-                  </Button>
-                ) : null}
-                <Button onClick={() => askPet()} disabled={busy} variant="outline" size="sm">
-                  <Sparkles className="h-3.5 w-3.5" /> {busy ? "Thinking..." : "Ask about this lecture"}
-                </Button>
-                <Button onClick={togglePlayerFullscreen} variant="outline" size="sm">
-                  {playerFullscreen ? (
-                    <Minimize2 className="h-3.5 w-3.5" />
-                  ) : (
-                    <Maximize2 className="h-3.5 w-3.5" />
-                  )}
-                  {playerFullscreen ? "Exit full screen" : "Full screen + controls"}
-                </Button>
-              </div>
-
-              <div className="mt-2 flex gap-2">
-                <input
-                  value={question}
-                  onChange={(event) => setQuestion(event.target.value.slice(0, 300))}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      askPet(question);
-                      setQuestion("");
-                    }
-                  }}
-                  placeholder="Poochh: is lecture ka main trap kya hai?"
-                  className="h-9 min-w-0 flex-1 rounded-full border border-line bg-ink px-3 text-[11px] outline-none focus:border-lime"
-                />
-                <Button
-                  onClick={() => {
-                    askPet(question);
-                    setQuestion("");
-                  }}
-                  disabled={busy || !question.trim()}
-                  size="sm"
-                >
-                  Ask
-                </Button>
-              </div>
-              <div className="mt-1.5 flex flex-wrap gap-1">
-                {["5 quick revision points", "Give 3 PYQ angles", "Explain the hardest part simply"].map((prompt) => (
-                  <button
-                    key={prompt}
-                    type="button"
-                    onClick={() => askPet(prompt)}
-                    disabled={busy}
-                    className="rounded-full border border-line px-2.5 py-1 text-[10px] text-paper/40 transition hover:border-lime/50 hover:text-lime disabled:opacity-40"
-                  >
-                    {prompt}
-                  </button>
-                ))}
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-ink px-3 py-2">
-                <p className="text-[10px] leading-relaxed text-paper/40">
-                  AI is watching with you at{" "}
-                  <span className="font-mono tabular-nums text-lime/80">{formatTimestamp(currentTime)}</span>.
-                  Transcript is not indexed, so describe the frame if needed.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => askPet("Is timestamp par jo concept chal raha hai, use simple Hinglish mein samjhao.")}
-                  disabled={busy}
-                  className="rounded-full border border-line px-2.5 py-1 text-[10px] text-paper/45 transition hover:border-lime hover:text-lime disabled:opacity-40"
-                >
-                  Explain this moment
-                </button>
-              </div>
-
-              {explain ? (
-                <p className="mt-3 whitespace-pre-wrap rounded-xl border border-lime/20 bg-lime/5 px-3 py-2 text-xs leading-relaxed text-paper/65">
-                  {explain}
-                </p>
               ) : null}
-            </div>
+
+              {playerFullscreen ? (
+                <>
+                  <div className="group/controls absolute bottom-14 left-1/2 z-30 -translate-x-1/2">
+                    <div className="pointer-events-none absolute bottom-full left-1/2 w-[min(94vw,760px)] -translate-x-1/2 translate-y-2 opacity-0 transition-all duration-200 group-hover/controls:pointer-events-auto group-hover/controls:translate-y-0 group-hover/controls:opacity-100">
+                      <div className="rounded-2xl border border-line bg-ink/95 p-3 shadow-[0_10px_40px_rgba(0,0,0,0.45)] backdrop-blur">
+                        {lectureInfo}
+                      </div>
+                    </div>
+                    <div className="inline-flex cursor-default items-center gap-1.5 rounded-full border border-line bg-ink/80 px-3 py-1.5 text-[10px] font-semibold text-paper/70 backdrop-blur transition group-hover/controls:border-lime group-hover/controls:text-lime">
+                      <ChevronUp className="h-3 w-3" /> Controls
+                    </div>
+                  </div>
+
+                  <div className="group/ask absolute right-3 top-3 z-30">
+                    <div className="pointer-events-none absolute right-0 top-full w-[min(92vw,420px)] translate-y-2 opacity-0 transition-all duration-200 group-hover/ask:pointer-events-auto group-hover/ask:translate-y-0 group-hover/ask:opacity-100">
+                      <div className="max-h-[70vh] overflow-y-auto rounded-2xl border border-line bg-ink/95 p-3 shadow-[0_10px_40px_rgba(0,0,0,0.45)] backdrop-blur">
+                        {lectureAsk}
+                      </div>
+                    </div>
+                    <div className="inline-flex cursor-default items-center gap-1.5 rounded-full border border-line bg-ink/80 px-3 py-1.5 text-[10px] font-semibold text-paper/70 backdrop-blur transition group-hover/ask:border-lime group-hover/ask:text-lime">
+                      <MessageCircle className="h-3 w-3" /> Ask lecture
+                    </div>
+                  </div>
+                </>
+              ) : null}
+            </>
           ) : null}
         </section>
 
