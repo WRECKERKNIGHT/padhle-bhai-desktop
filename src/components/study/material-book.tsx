@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { ChapterVisual } from "@/components/study/chapter-visual";
 import { ChapterDiagram } from "@/components/study/chapter-diagram";
+import { TopicVisual, hasTopicVisuals } from "@/components/study/topic-visual";
 import { useStore } from "@/lib/store";
 import { cn, formatNumber } from "@/lib/utils";
 import type { PaperPattern, StudyBoard, StudyClass } from "@/lib/study-library";
@@ -145,10 +146,11 @@ function annotationKey(subject: string, chapter: string) {
   return `padhle:annotations:${subject}-${chapter}`.toLowerCase().replaceAll(/[^a-z0-9:-]+/g, "-");
 }
 
-export function BookNotes({ book, subject, chapter }: { book: ChapterBook; subject: string; chapter: string }) {
+export function BookNotes({ book, subject, chapter, wide = false }: { book: ChapterBook; subject: string; chapter: string; wide?: boolean }) {
   const tone = subjectTone(subject);
   const st = toneStyles[tone];
   const visual = visualForChapter(chapter);
+  const topicVisuals = hasTopicVisuals(subject, chapter);
   const definitionLines = splitSentences(book.definition);
   return (
     <div className="space-y-6">
@@ -254,7 +256,8 @@ export function BookNotes({ book, subject, chapter }: { book: ChapterBook; subje
             return (
               <article
                 key={`${topic.title}-${index}`}
-                className="notebook-lines relative overflow-hidden rounded-[1.5rem] border-2 border-ink/20 bg-[#fffdf6] p-4 shadow-[0_16px_40px_-32px_rgba(11,11,12,0.7)] sm:p-5"
+                id={`topic-${index + 1}`}
+                className="notebook-lines relative scroll-mt-24 overflow-hidden rounded-[1.5rem] border-2 border-ink/20 bg-[#fffdf6] p-4 shadow-[0_16px_40px_-32px_rgba(11,11,12,0.7)] sm:p-5"
               >
                 <span className={cn("absolute inset-y-0 left-0 w-2", t.bg)} />
                 <div className="relative sm:pl-2">
@@ -278,6 +281,18 @@ export function BookNotes({ book, subject, chapter }: { book: ChapterBook; subje
                   >
                     {topic.title}
                   </h4>
+                  {topicVisuals ? (
+                    <div
+                      className={cn(
+                        "mt-3",
+                        wide
+                          ? cn("lg:mb-3 lg:w-[280px]", index % 2 === 0 ? "lg:float-right lg:ml-5" : "lg:float-left lg:mr-5")
+                          : "clear-both",
+                      )}
+                    >
+                      <TopicVisual subject={subject} chapter={chapter} index={index} title={topic.title} compact={!wide} />
+                    </div>
+                  ) : null}
                   <div className="mt-3 space-y-1.5">
                     {concept.map((line, lineIndex) => (
                       <p key={line} className={cn("serif text-[15px] leading-7 text-cocoa", lineIndex === 0 && "dropcap")}>
@@ -286,7 +301,7 @@ export function BookNotes({ book, subject, chapter }: { book: ChapterBook; subje
                     ))}
                   </div>
 
-                  <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                  <div className="clear-both mt-3 grid gap-2.5 sm:grid-cols-2">
                     <div className={cn("rounded-xl border-2 border-ink/20 p-3", t.soft)}>
                       <p className="mono-label flex items-center gap-1.5 text-ink/55">
                         🧠 Hinglish samjho
