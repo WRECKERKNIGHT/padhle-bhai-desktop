@@ -71,10 +71,12 @@ function collectChapters() {
   const library = readFileSync(join(ROOT, "src", "lib", "study-library.ts"), "utf8");
   const nineBlock = library.match(/const classNineChapters: Record<string, string\[\]> = \{([\s\S]*?)\n\};/);
   if (nineBlock) {
-    const entryRe = /(\w[\w ]*):\s*\[([\s\S]*?)\]/g;
+    const entryRe = /(?:"([^"]+)"|(\w[\w ]*)):\s*\[([\s\S]*?)\]/g;
     let entry;
     while ((entry = entryRe.exec(nineBlock[1]))) {
-      for (const name of parseArray(entry[2])) add(entry[1].trim(), name);
+      const key = entry[1] || entry[2];
+      if (!key) continue;
+      for (const name of parseArray(entry[3])) add(key.trim(), name);
     }
   }
   const tenBlock = library.match(/const classTenEnglish = \[([\s\S]*?)\];/);
@@ -96,6 +98,24 @@ function existingSlugs() {
   return new Set(readdirSync(BOOKS_DIR).filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, "")));
 }
 
+function readBook(item) {
+  try {
+    return JSON.parse(readFileSync(join(BOOKS_DIR, `${item.slug}.json`), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+function isShallow(book) {
+  if (!book) return true;
+  return (
+    (book.definition?.length ?? 0) < 700 ||
+    (book.topics?.length ?? 0) < 8 ||
+    (book.keyPoints?.length ?? 0) < 10 ||
+    (book.shortNotes?.length ?? 0) < 10
+  );
+}
+
 function isValidBook(book) {
   if (!book || typeof book !== "object") return false;
   const text = (v) => typeof v === "string" && v.trim().length > 0;
@@ -107,26 +127,183 @@ function isValidBook(book) {
   const formulas = Array.isArray(book.formulas)
     ? book.formulas.filter((f) => f && text(f.expression) && text(f.meaning) && Array.isArray(f.variables) && f.variables.length)
     : [];
-  return topics.length >= 2 && examples.length >= 1 && formulas.length >= 1;
+  const keyPoints = Array.isArray(book.keyPoints) ? book.keyPoints.filter(text) : [];
+  const mistakes = Array.isArray(book.mistakes) ? book.mistakes.filter(text) : [];
+  const shortNotes = Array.isArray(book.shortNotes) ? book.shortNotes.filter(text) : [];
+  return (
+    topics.length >= 8 &&
+    examples.length >= 4 &&
+    formulas.length >= 4 &&
+    keyPoints.length >= 12 &&
+    mistakes.length >= 6 &&
+    shortNotes.length >= 12
+  );
 }
 
 function promptFor(subject, chapter) {
-  return `You are authoring original study content for an Indian teen exam-prep app (age 14-18). Write a single chapter book for: subject "${subject}", chapter "${chapter}".
+  return `You are authoring original, textbook-depth study content for an Indian teen exam-prep app (age 14-18). Write a complete chapter book for: subject "${subject}", chapter "${chapter}".
+
+Think like a patient teacher writing a real school textbook chapter, not a summary.
 
 Rules:
 - Original content only. Do NOT copy NCERT or any book text verbatim.
 - English explanation + friendly Hinglish (Roman script, no Devanagari) for the teen tone.
-- Exam-focused, accurate, safe for minors. No real statistics you cannot verify, no brand names, no shame or rank pressure.
-- Give 4-6 topics, 6-10 keyPoints, 4-6 mistakes (format "Mistake: ... Correction: ..."), 2-3 worked examples with steps, 6-10 shortNotes, 2-3 visualCues (how to draw/diagram), 2-3 references (generic like "NCERT Class X <Subject>") .
-- formulas: 1-3 entries. Even for non-math subjects, use a rule/framework (e.g. grammar structure, process flow) as the "expression", with a clear meaning and the parts listed in "variables".
+- Exam-focused, accurate, safe for minors. No invented statistics, dates or exam rules. No brand names. No shame or rank pressure.
+- definition: 120-180 words. Start from the real-world idea, then define the chapter precisely.
+- hinglish: 80-120 words. Warm senior-to-junior explanation of why this chapter matters.
+- topics: 8-10 core topics in teaching order. Each topic needs a clear title, English explanation of 180-260 words with cause-effect and one worked reasoning, Hinglish explanation of 80-120 words, and one short example/demonstration.
+- keyPoints: 12-16 sharp, self-contained revision points.
+- mistakes: 6-8 entries in the exact format "Mistake: ... Correction: ...".
+- examples: 4-6 fully worked examples. steps must have 5-8 clear steps. answer must include units or a one-line check.
+- shortNotes: 12-18 one-line facts, definitions or memory hooks.
+- formulas: 4-8 entries. Even for non-math subjects, use a rule/framework (grammar structure, process flow, map rule) as the "expression" with meaning, variables, and useWhen.
+- visualCues: 4-6 concrete diagrams or table layouts a student can draw on paper.
+- references: 2-4 generic sources such as "NCERT Class X Science" or "Standard practical handbook".
+- Never use LaTeX, backslashes, or dollar signs anywhere. Write every formula and chemical equation in plain text: x^2, H2SO4, sqrt(2), 1/2, ->, <=, degrees C.
+- Use plain ASCII double quotes only. Do not put unescaped double quotes inside a string. Prefer no quotes inside sentences.
+- The response must be complete and valid JSON. Include at least 8 topics, 12 keyPoints, 12 shortNotes, 6 mistakes, 4 examples and 4 formulas.
 - Return ONLY valid minified JSON matching exactly:
 {"definition":string,"hinglish":string,"topics":[{"title":string,"english":string,"hinglish":string,"example":string}],"keyPoints":string[],"mistakes":string[],"examples":[{"question":string,"steps":string[],"answer":string}],"shortNotes":string[],"formulas":[{"expression":string,"meaning":string,"variables":string[],"useWhen":string}],"visualCues":string[],"references":string[]}`;
 }
 
+const BOOK_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    definition: { type: "STRING" },
+    hinglish: { type: "STRING" },
+    topics: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          title: { type: "STRING" },
+          english: { type: "STRING" },
+          hinglish: { type: "STRING" },
+          example: { type: "STRING" },
+        },
+        required: ["title", "english", "hinglish", "example"],
+      },
+    },
+    keyPoints: { type: "ARRAY", items: { type: "STRING" } },
+    mistakes: { type: "ARRAY", items: { type: "STRING" } },
+    examples: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          question: { type: "STRING" },
+          steps: { type: "ARRAY", items: { type: "STRING" } },
+          answer: { type: "STRING" },
+        },
+        required: ["question", "steps", "answer"],
+      },
+    },
+    shortNotes: { type: "ARRAY", items: { type: "STRING" } },
+    formulas: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          expression: { type: "STRING" },
+          meaning: { type: "STRING" },
+          variables: { type: "ARRAY", items: { type: "STRING" } },
+          useWhen: { type: "STRING" },
+        },
+        required: ["expression", "meaning", "variables", "useWhen"],
+      },
+    },
+    visualCues: { type: "ARRAY", items: { type: "STRING" } },
+    references: { type: "ARRAY", items: { type: "STRING" } },
+  },
+  required: ["definition", "hinglish", "topics", "keyPoints", "mistakes", "examples", "shortNotes", "formulas", "visualCues", "references"],
+  propertyOrdering: ["definition", "hinglish", "topics", "keyPoints", "mistakes", "examples", "shortNotes", "formulas", "visualCues", "references"],
+};
+
+let PROVIDER = "openrouter";
+
+function firstJsonObject(text) {
+  const start = text.indexOf("{");
+  if (start < 0) return null;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < text.length; i += 1) {
+    const ch = text[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === "{") depth += 1;
+    else if (ch === "}") {
+      depth -= 1;
+      if (depth === 0) return text.slice(start, i + 1);
+    }
+  }
+  return null;
+}
+
+function parseBook(content) {
+  const cleaned = content.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
+  const candidates = [cleaned, firstJsonObject(cleaned)].filter(Boolean);
+  for (const candidate of candidates) {
+    try {
+      return JSON.parse(candidate);
+    } catch {
+      try {
+        return JSON.parse(candidate.replace(/,\s*([\]}])/g, "$1"));
+      } catch {}
+    }
+  }
+  throw new Error("Model output was not valid JSON.");
+}
+
+async function callGemini(env, subject, chapter) {
+  const key = env.GEMINI_API_KEY;
+  if (!key) throw new Error("GEMINI_API_KEY missing in .env.local or environment");
+  const model = env.GEMINI_MODEL || "gemini-3.8-flash";
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: "You output only valid JSON. No markdown fences, no commentary." }] },
+        contents: [{ role: "user", parts: [{ text: promptFor(subject, chapter) }] }],
+        generationConfig: {
+          temperature: 0.55,
+          maxOutputTokens: Math.max(4096, Number(env.GEMINI_MAX_TOKENS) || 8192),
+          responseMimeType: "application/json",
+          responseSchema: BOOK_SCHEMA,
+        },
+      }),
+    },
+  );
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`HTTP ${response.status}: ${text.slice(0, 240)}`);
+  }
+  const data = await response.json();
+  const content = (data?.candidates?.[0]?.content?.parts ?? []).map((part) => part.text ?? "").join("");
+  const finish = data?.candidates?.[0]?.finishReason;
+  if (!content) throw new Error(`Gemini returned an empty response (${finish ?? "unknown"}).`);
+  if (finish && finish !== "STOP") throw new Error(`Gemini stopped early: ${finish}`);
+  return {
+    book: parseBook(content),
+    usage: {
+      prompt_tokens: data?.usageMetadata?.promptTokenCount ?? 0,
+      completion_tokens: data?.usageMetadata?.candidatesTokenCount ?? 0,
+    },
+  };
+}
+
 async function callModel(env, subject, chapter) {
+  if (PROVIDER === "gemini") return callGemini(env, subject, chapter);
   const base = (env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1").replace(/\/$/, "");
   const model = env.OPENROUTER_MODEL || "google/gemini-3.8-flash";
-  const maxTokens = Math.max(1200, Number(env.OPENROUTER_MAX_TOKENS) || 1200);
+  const maxTokens = Math.max(6000, Number(env.OPENROUTER_MAX_TOKENS) || 0);
   const response = await fetch(`${base}/chat/completions`, {
     method: "POST",
     headers: {
@@ -137,7 +314,7 @@ async function callModel(env, subject, chapter) {
     },
     body: JSON.stringify({
       model,
-      temperature: 0.5,
+      temperature: 0.55,
       max_tokens: maxTokens,
       messages: [
         { role: "system", content: "You output only valid JSON. No markdown fences, no commentary." },
@@ -152,16 +329,7 @@ async function callModel(env, subject, chapter) {
   const data = await response.json();
   const content = data?.choices?.[0]?.message?.content ?? "";
   const usage = data?.usage ?? {};
-  const cleaned = content.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
-  let book;
-  try {
-    book = JSON.parse(cleaned);
-  } catch {
-    const start = cleaned.indexOf("{");
-    const end = cleaned.lastIndexOf("}");
-    book = JSON.parse(cleaned.slice(start, end + 1));
-  }
-  return { book, usage };
+  return { book: parseBook(content), usage };
 }
 
 async function generateOne(env, item, attempt = 1) {
@@ -172,11 +340,17 @@ async function generateOne(env, item, attempt = 1) {
     writeFileSync(file, JSON.stringify(book));
     return { ok: true, slug: item.slug, usage };
   } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const retryable = /HTTP (429|500|502|503|504)|temporarily|rate.?limit|empty response|stopped early/i.test(message);
+    if (retryable && attempt < 4) {
+      await new Promise((r) => setTimeout(r, attempt * 20_000));
+      return generateOne(env, item, attempt + 1);
+    }
     if (attempt < 2) {
       await new Promise((r) => setTimeout(r, 800));
       return generateOne(env, item, attempt + 1);
     }
-    return { ok: false, slug: item.slug, error: error.message };
+    return { ok: false, slug: item.slug, error: message };
   }
 }
 
@@ -202,19 +376,30 @@ async function main() {
     }),
   );
 
+  PROVIDER = String(args.provider || (args.gemini ? "gemini" : "openrouter"));
   const all = collectChapters();
   const have = existingSlugs();
-  let missing = all.filter((item) => !have.has(item.slug));
+  const missingAll = all.filter((item) => !have.has(item.slug));
+  const shallow = all.filter((item) => have.has(item.slug) && isShallow(readBook(item)));
+  let targets = args.enrich ? shallow : args.force ? all : missingAll;
 
-  if (args.only) missing = missing.filter((item) => item.slug === args.only);
-  if (args.limit) missing = missing.slice(0, Number(args.limit));
+  if (args.subject) targets = targets.filter((item) => item.subject.toLowerCase() === String(args.subject).toLowerCase());
+  if (args.only) targets = targets.filter((item) => item.slug === args.only);
+  if (args.limit) targets = targets.slice(0, Number(args.limit));
 
-  console.log(`Total chapters: ${all.length} | existing books: ${have.size} | missing: ${missing.length}`);
+  console.log(
+    `Total chapters: ${all.length} | existing books: ${have.size} | missing: ${missingAll.length} | shallow: ${shallow.length} | targets: ${targets.length}`,
+  );
   if (args.dry) {
-    for (const item of missing) console.log(`${item.slug}  (${item.subject} / ${item.chapter})`);
+    for (const item of targets) console.log(`${item.slug}  (${item.subject} / ${item.chapter})`);
     return;
   }
-  if (!env.OPENROUTER_API_KEY) {
+  const missing = targets;
+  if (PROVIDER === "gemini" && !env.GEMINI_API_KEY) {
+    console.error("GEMINI_API_KEY missing in .env.local or environment");
+    process.exit(1);
+  }
+  if (PROVIDER !== "gemini" && !env.OPENROUTER_API_KEY) {
     console.error("OPENROUTER_API_KEY missing in .env.local or environment");
     process.exit(1);
   }

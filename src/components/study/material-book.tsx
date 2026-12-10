@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
@@ -13,13 +13,17 @@ import {
   Lightbulb,
   ListChecks,
   Loader2,
+  Minus,
   NotebookPen,
   PenLine,
+  Plus,
   Quote,
   Ruler,
   Sigma,
   Sparkles,
+  StickyNote,
   Target,
+  Trash2,
 } from "lucide-react";
 import { ChapterVisual } from "@/components/study/chapter-visual";
 import { useStore } from "@/lib/store";
@@ -134,12 +138,17 @@ function ChapterMapFigure({ book, visual, st }: { book: ChapterBook; visual: Ret
   );
 }
 
+type Annotation = { id: string; text: string; createdAt: string };
+
+function annotationKey(subject: string, chapter: string) {
+  return `padhle:annotations:${subject}-${chapter}`.toLowerCase().replaceAll(/[^a-z0-9:-]+/g, "-");
+}
+
 export function BookNotes({ book, subject, chapter }: { book: ChapterBook; subject: string; chapter: string }) {
   const tone = subjectTone(subject);
   const st = toneStyles[tone];
   const visual = visualForChapter(chapter);
   const definitionLines = splitSentences(book.definition);
-
   return (
     <div className="space-y-6">
       <section className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink/15 bg-[#fffdf6]">
@@ -590,6 +599,66 @@ export function MaterialBook({
   const upsertNote = useStore((state) => state.upsertNote);
   const [saved, setSaved] = useState(false);
   const [level, setLevel] = useState<Difficulty | "all">("all");
+  const [zoom, setZoom] = useState(100);
+  const storeKey = annotationKey(subject, chapter);
+  const [annotations, setAnnotations] = useState<Annotation[]>([]);
+  const [draft, setDraft] = useState("");
+
+  useEffect(() => {
+    if (window.innerWidth < 640) return;
+    const timer = window.setTimeout(() => {
+      const raw = Number(window.localStorage.getItem("padhle:reader-zoom"));
+      if (Number.isFinite(raw) && raw >= 70 && raw <= 150) setZoom(raw);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const raw = window.localStorage.getItem(storeKey);
+        const parsed = raw ? JSON.parse(raw) : [];
+        setAnnotations(
+          Array.isArray(parsed)
+            ? parsed.filter((item): item is Annotation => Boolean(item && typeof item.text === "string" && typeof item.id === "string"))
+            : [],
+        );
+      } catch {
+        setAnnotations([]);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [storeKey]);
+
+  function persistAnnotations(next: Annotation[]) {
+    setAnnotations(next);
+    try {
+      window.localStorage.setItem(storeKey, JSON.stringify(next));
+    } catch {}
+  }
+
+  function addAnnotation() {
+    const text = draft.trim();
+    if (!text) return;
+    const id =
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    persistAnnotations([{ id, text, createdAt: new Date().toISOString() }, ...annotations]);
+    setDraft("");
+  }
+
+  function removeAnnotation(id: string) {
+    persistAnnotations(annotations.filter((item) => item.id !== id));
+  }
+
+  function changeZoom(next: number) {
+    const clamped = Math.min(150, Math.max(70, Math.round(next / 10) * 10));
+    setZoom(clamped);
+    try {
+      window.localStorage.setItem("padhle:reader-zoom", String(clamped));
+    } catch {}
+  }
   const tone = subjectTone(subject);
   const st = toneStyles[tone];
   const visual = visualForChapter(chapter);
@@ -684,40 +753,73 @@ export function MaterialBook({
 
   return (
     <div className="min-w-0">
-      <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="Chapter materials">
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
-          const selected = active === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => onChange(tab.id)}
-              className={cn(
-                "group relative flex min-h-11 items-center gap-2 overflow-hidden rounded-t-2xl border border-b-0 px-3.5 py-2.5 text-left transition sm:px-4",
-                selected
-                  ? "border-ink/20 bg-paper text-ink"
-                  : "border-line bg-ink-2 text-paper/50 hover:border-lime/30 hover:text-paper/75",
-              )}
-            >
-              {selected ? <span className={cn("absolute inset-x-2 top-0 h-1 rounded-full", st.bg)} /> : null}
-              <Icon className={cn("h-4 w-4 shrink-0", selected ? "text-ink/70" : st.text)} />
-              <span>
-                <span className="block text-[11px] font-semibold sm:text-xs">{tab.label}</span>
-                <span className={cn("block text-[9px]", selected ? "text-ink/40" : "text-paper/25")}>{tab.count}</span>
-              </span>
-            </button>
-          );
-        })}
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Chapter materials">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const selected = active === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => onChange(tab.id)}
+                className={cn(
+                  "group relative flex min-h-11 items-center gap-2 overflow-hidden rounded-t-2xl border border-b-0 px-3.5 py-2.5 text-left transition sm:px-4",
+                  selected
+                    ? "border-ink/20 bg-paper text-ink"
+                    : "border-line bg-ink-2 text-paper/50 hover:border-lime/30 hover:text-paper/75",
+                )}
+              >
+                {selected ? <span className={cn("absolute inset-x-2 top-0 h-1 rounded-full", st.bg)} /> : null}
+                <Icon className={cn("h-4 w-4 shrink-0", selected ? "text-ink/70" : st.text)} />
+                <span>
+                  <span className="block text-[11px] font-semibold sm:text-xs">{tab.label}</span>
+                  <span className={cn("block text-[9px]", selected ? "text-ink/40" : "text-paper/25")}>{tab.count}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="flex items-center gap-1 rounded-full border border-ink/15 bg-ink-2 p-1 text-paper/70" role="group" aria-label="Reader zoom">
+          <button
+            type="button"
+            onClick={() => changeZoom(zoom - 10)}
+            disabled={zoom <= 70}
+            aria-label="Zoom out"
+            className="grid h-8 w-8 place-items-center rounded-full transition hover:bg-paper/10 disabled:cursor-not-allowed disabled:opacity-30"
+          >
+            <Minus className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => changeZoom(100)}
+            aria-label="Reset zoom to 100 percent"
+            className="min-w-11 rounded-full px-1.5 text-[10px] font-bold tabular-nums"
+          >
+            {zoom}%
+          </button>
+          <button
+            type="button"
+            onClick={() => changeZoom(zoom + 10)}
+            disabled={zoom >= 150}
+            aria-label="Zoom in"
+            className="grid h-8 w-8 place-items-center rounded-full transition hover:bg-paper/10 disabled:cursor-not-allowed disabled:opacity-30"
+          >
+            <Plus className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </div>
 
-      <div className="paper-sheet relative overflow-hidden rounded-[1.75rem] border-[1.5px] border-ink/25 px-4 py-5 text-ink shadow-[10px_10px_0_0_rgba(11,11,12,0.28)] sm:px-6 sm:py-7 lg:px-8">
-        <div className={cn("absolute inset-x-0 top-0 h-2", st.gradient)} />
-        <div className={cn("pointer-events-none absolute inset-x-0 top-0 h-2", st.bg)} />
+      <div
+        className="paper-sheet relative overflow-hidden rounded-[1.75rem] border-[1.5px] border-ink/25 px-4 py-5 text-ink shadow-[10px_10px_0_0_rgba(11,11,12,0.28)] sm:px-6 sm:py-7 lg:px-8"
+        style={{ zoom: `${zoom}%` }}
+      >
+        <div className={cn("pointer-events-none absolute inset-x-0 top-0 z-20 h-2", st.bg)} />
+        <div className="notebook-lines pointer-events-none absolute inset-0 z-0 opacity-70" aria-hidden />
 
-        <div className={cn("relative mb-5 overflow-hidden rounded-2xl border-2 border-ink/10 p-4 sm:p-5", st.gradient)}>
+        <div className={cn("relative z-10 mb-5 overflow-hidden rounded-2xl border-2 border-ink/10 p-4 sm:p-5", st.soft)}>
           <div className="pointer-events-none absolute inset-0 dot-grid opacity-[0.1]" />
           <ChapterVisual visual={visual} size={150} className="pointer-events-none absolute -right-6 -top-6 text-ink/10 sm:opacity-100" />
           <div className="relative">
@@ -743,6 +845,7 @@ export function MaterialBook({
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={active}
+            className="relative z-10"
             initial={reduce ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? undefined : { opacity: 0, y: -6 }}
@@ -771,6 +874,52 @@ export function MaterialBook({
                     <p className="mt-2 text-[12px] leading-relaxed text-ink/65">
                       The paper does not reward a longer answer. It rewards a visible definition, relation and conclusion.
                     </p>
+                  </div>
+                  <div className="rounded-2xl border-2 border-lime/45 bg-lime/[0.14] p-4">
+                    <p className="mono-label flex items-center gap-1.5 text-ink/50">
+                      <StickyNote className="h-3.5 w-3.5" /> Your annotations
+                    </p>
+                    <textarea
+                      value={draft}
+                      onChange={(event) => setDraft(event.target.value)}
+                      rows={3}
+                      placeholder="Apna note likho: doubt, trick, ya jo yaad rakhna hai."
+                      className="mt-2 w-full resize-y rounded-xl border-2 border-ink/15 bg-white/75 p-2.5 text-[12px] leading-relaxed text-ink/75 outline-none placeholder:text-ink/35 focus-visible:border-ink/40 focus-visible:ring-2 focus-visible:ring-ink/15"
+                    />
+                    <button
+                      type="button"
+                      onClick={addAnnotation}
+                      disabled={!draft.trim()}
+                      className="mt-2 inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-full border-2 border-ink/25 px-3 text-[11px] font-semibold text-ink/65 transition hover:bg-ink hover:text-paper disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-ink/65"
+                    >
+                      <PenLine className="h-3.5 w-3.5" /> Pin annotation
+                    </button>
+                    {annotations.length ? (
+                      <ul className="mt-3 space-y-2">
+                        {annotations.map((annotation) => (
+                          <li key={annotation.id} className="group rounded-xl border border-ink/10 bg-white/70 p-2.5">
+                            <p className="text-[12px] leading-relaxed text-ink/70">{annotation.text}</p>
+                            <div className="mt-1.5 flex items-center justify-between gap-2">
+                              <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-ink/30">
+                                {new Date(annotation.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => removeAnnotation(annotation.id)}
+                                aria-label={`Delete annotation: ${annotation.text.slice(0, 40)}`}
+                                className="rounded-full p-1 text-ink/30 transition hover:bg-red-50 hover:text-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/25"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-2 text-[10px] leading-relaxed text-ink/40">
+                        Annotations sirf is device par save hoti hain. Chapter badalne par bhi yahin milengi.
+                      </p>
+                    )}
                   </div>
                   <button
                     type="button"

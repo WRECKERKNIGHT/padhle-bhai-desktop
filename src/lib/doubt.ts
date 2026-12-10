@@ -54,7 +54,7 @@ export async function solveDoubt(input: { question: string; subject: string; ima
       { role: "user", content },
     ],
     0.35,
-    1000,
+    2800,
   );
 
   const parsed = doubtSchema.safeParse(parseJsonObject<unknown>(raw));

@@ -369,9 +369,8 @@ export function StudyLibrary() {
                       whileTap={reduce ? undefined : { scale: 0.985 }}
                       className="group relative overflow-hidden rounded-[1.5rem] border-2 border-ink/20 bg-paper p-4 text-left text-ink shadow-[5px_5px_0_0_#0B0B0C] transition hover:-translate-y-1 hover:shadow-[7px_7px_0_0_#0B0B0C]"
                     >
-                      <div className={cn("pointer-events-none absolute inset-0 opacity-40", st.gradient)} />
                       <div className={cn("absolute inset-x-0 top-0 h-2", st.bg)} />
-                      <div className={cn("pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-30 blur-2xl", st.bg)} />
+                      <div className={cn("absolute right-4 top-4 h-2.5 w-2.5 rounded-full", st.bg)} />
                       <div className="relative flex items-start justify-between gap-3">
                         <span className={cn("grid h-[76px] w-[88px] shrink-0 place-items-center rounded-2xl border-2 border-ink/15", st.soft)}>
                           <ChapterVisual visual={itemMeta.visual} size={72} className="text-ink/70" />
@@ -489,7 +488,7 @@ export function StudyLibrary() {
             <div>
               <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div className={cn("relative min-w-0 overflow-hidden rounded-2xl border p-4", chapterTone.border, chapterTone.fainter)}>
-                  <div className={cn("pointer-events-none absolute inset-0 opacity-60", chapterTone.gradient)} />
+                  <div className={cn("absolute inset-x-0 top-0 h-1", chapterTone.bg)} />
                   <ChapterVisual
                     visual={meta?.visual ?? "book"}
                     size={130}

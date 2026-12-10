@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2, Circle, ExternalLink, FileText, Play } from "lucide-react";
 import { PageLoader } from "@/components/ui/page-loader";
+import { subjectTone, toneStyles } from "@/lib/accents";
 import { useStore } from "@/lib/store";
 import { useMounted } from "@/lib/use-mounted";
 import {
@@ -25,6 +26,13 @@ const statuses: { id: SyllabusStatus; label: string; short: string }[] = [
   { id: "revised", label: "Revised", short: "R" },
   { id: "confident", label: "Confident", short: "C" },
 ];
+
+const statusMeta: Record<SyllabusStatus, { label: string; chip: string; strip: string }> = {
+  not_started: { label: "Not started", chip: "border-paper/15 bg-paper/5 text-paper/45", strip: "bg-paper/10" },
+  learning: { label: "Learning", chip: "border-sky/40 bg-sky/15 text-sky", strip: "bg-sky" },
+  revised: { label: "Revised", chip: "border-butter/50 bg-butter/15 text-butter", strip: "bg-butter" },
+  confident: { label: "Confident", chip: "border-lime/40 bg-lime/15 text-lime", strip: "bg-lime" },
+};
 
 const nextStatus = (status: SyllabusStatus | undefined): SyllabusStatus => {
   if (status === "learning") return "revised";
@@ -54,6 +62,18 @@ export default function SyllabusPage() {
   const chapters = useMemo(() => chaptersFor(exam, activeSubject), [activeSubject, exam]);
   const stats = syllabusStats(exam, syllabus);
   const examChapters = syllabusForExam(exam);
+  const subjectProgress = useMemo(
+    () =>
+      subjects.map((item) => {
+        const list = chaptersFor(exam, item);
+        const done = list.filter((chapter) => {
+          const status = syllabus[syllabusKey(exam, chapter.subject, chapter.name)];
+          return status === "revised" || status === "confident";
+        }).length;
+        return { subject: item, done, total: list.length, percent: list.length ? Math.round((done / list.length) * 100) : 0 };
+      }),
+    [exam, subjects, syllabus],
+  );
 
   if (!mounted) return <PageLoader label="Syllabus tracker khul raha hai" />;
 
@@ -87,20 +107,37 @@ export default function SyllabusPage() {
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-paper/10">
           <div className="h-full rounded-full bg-lime transition-all" style={{ width: `${stats.percent}%` }} />
         </div>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {subjects.map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setSubject(item)}
-              className={cn(
-                "rounded-full border px-3 py-1.5 text-xs transition",
-                activeSubject === item ? "border-lime bg-lime text-ink" : "border-line text-paper/50",
-              )}
-            >
-              {item}
-            </button>
-          ))}
+        <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {subjectProgress.map((item) => {
+            const tone = subjectTone(item.subject);
+            const t = toneStyles[tone];
+            const activeItem = activeSubject === item.subject;
+            return (
+              <button
+                key={item.subject}
+                type="button"
+                onClick={() => setSubject(item.subject)}
+                aria-pressed={activeItem}
+                className={cn(
+                  "rounded-2xl border p-3 text-left transition",
+                  activeItem ? "border-lime/50 bg-paper/[0.06]" : "border-line bg-ink hover:border-paper/25",
+                )}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold text-paper/75">
+                    <span className={cn("h-2 w-2 shrink-0 rounded-full", t.bg)} />
+                    <span className="truncate">{item.subject}</span>
+                  </span>
+                  <span className="font-mono text-[10px] text-paper/35">
+                    {item.done}/{item.total}
+                  </span>
+                </div>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper/10">
+                  <div className={cn("h-full rounded-full transition-all", t.bg)} style={{ width: `${item.percent}%` }} />
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -108,6 +145,8 @@ export default function SyllabusPage() {
         {chapters.map((chapter) => {
           const key = syllabusKey(exam, chapter.subject, chapter.name);
           const status = syllabus[key];
+          const meta = statusMeta[status ?? "not_started"];
+          const after = statuses.find((item) => item.id === nextStatus(status))?.label ?? "Learning";
           const count = questionCountForChapter(exam, activeSubject, chapter.name);
           const noteCount = notes.filter(
             (note) => note.subject === chapter.subject && chapterForTopic(note.chapter) === chapter.name,
@@ -117,37 +156,42 @@ export default function SyllabusPage() {
           ).length;
 
           return (
-            <section key={key} className="ink-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
-              <button
-                type="button"
-                onClick={() => setSyllabusStatus(key, nextStatus(status))}
-                className={cn(
-                  "flex min-w-0 flex-1 items-center gap-3 text-left",
-                  status === "confident" ? "text-paper/45" : "text-paper",
-                )}
-              >
-                {status === "confident" ? (
-                  <CheckCircle2 className="h-5 w-5 shrink-0 text-lime" />
-                ) : status === "revised" ? (
-                  <CheckCircle2 className="h-5 w-5 shrink-0 text-lime/60" />
-                ) : status === "learning" ? (
-                  <Circle className="h-5 w-5 shrink-0 fill-lime/20 text-lime" />
-                ) : (
-                  <Circle className="h-5 w-5 shrink-0 text-paper/20" />
-                )}
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium">{chapter.name}</span>
-                  <span className="block text-[10px] text-paper/30">
-                    {count} questions · {noteCount} notes · {lectureCount} lectures
+            <section key={key} className="ink-card relative overflow-hidden p-0">
+              <span className={cn("absolute inset-y-0 left-0 w-1", meta.strip)} />
+              <div className="flex flex-col gap-3 p-4 pl-5 sm:flex-row sm:items-center">
+                <button
+                  type="button"
+                  onClick={() => setSyllabusStatus(key, nextStatus(status))}
+                  aria-label={`${chapter.name}: ${meta.label}. Tap to mark ${after}.`}
+                  className={cn(
+                    "flex min-w-0 flex-1 items-center gap-3 text-left",
+                    status === "confident" ? "text-paper/45" : "text-paper",
+                  )}
+                >
+                  {status === "confident" ? (
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-lime" />
+                  ) : status === "revised" ? (
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-lime/60" />
+                  ) : status === "learning" ? (
+                    <Circle className="h-5 w-5 shrink-0 fill-sky/20 text-sky" />
+                  ) : (
+                    <Circle className="h-5 w-5 shrink-0 text-paper/20" />
+                  )}
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium">{chapter.name}</span>
+                    <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                      <span className={cn("rounded-full border px-1.5 py-0.5 text-[9px] font-semibold", meta.chip)}>
+                        {meta.label}
+                      </span>
+                      <span className="text-[10px] text-paper/30">
+                        {count} questions · {noteCount} notes · {lectureCount} lectures
+                      </span>
+                    </span>
                   </span>
-                </span>
-              </button>
+                </button>
 
-              <div className="flex items-center gap-2 pl-8 sm:pl-0">
-                <span className="hidden text-[10px] uppercase tracking-wider text-paper/25 sm:block">
-                  {statuses.find((item) => item.id === (status ?? "not_started"))?.label}
-                </span>
-                <Link
+                <div className="flex items-center gap-2 pl-8 sm:pl-0">
+                  <Link
                   href={`/app/practice?subject=${encodeURIComponent(chapter.subject)}&chapter=${encodeURIComponent(chapter.name)}`}
                   className="grid h-8 w-8 place-items-center rounded-full border border-line text-paper/40 transition hover:border-lime hover:text-lime"
                   aria-label={`Practice ${chapter.name}`}
@@ -174,7 +218,8 @@ export default function SyllabusPage() {
                   aria-label={`Resources for ${chapter.name}`}
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
-                </Link>
+                  </Link>
+                </div>
               </div>
             </section>
           );

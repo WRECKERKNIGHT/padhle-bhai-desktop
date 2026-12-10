@@ -38,13 +38,11 @@ export default function DeskPage() {
   return (
     <div className="mx-auto max-w-6xl">
       <BetaNote />
-      <div className="relative mt-1 flex flex-col gap-5 overflow-hidden rounded-[1.75rem] border-2 border-ink/15 bg-gradient-to-br from-lime/15 via-berry/10 to-tangerine/15 px-5 py-6 sm:flex-row sm:items-end sm:justify-between sm:px-7">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-berry/25 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 left-10 h-44 w-44 rounded-full bg-tangerine/20 blur-3xl" />
+      <div className="relative mt-1 flex flex-col gap-5 overflow-hidden rounded-[1.75rem] border-2 border-ink/15 border-l-4 border-l-lime bg-ink-2 px-5 py-6 sm:flex-row sm:items-end sm:justify-between sm:px-7">
         <div className="relative">
           <p className="mono-label text-lime">{timeGreeting()}</p>
           <h1 className="display mt-2 text-4xl text-balance sm:text-5xl">
-            Chal, <span className="text-gradient">{name}.</span> Aaj ka step kal ka option hai.
+            Chal, <span className="text-lime">{name}.</span> Aaj ka step kal ka option hai.
           </h1>
           <p className="mt-3 max-w-lg text-sm leading-relaxed text-paper/55">
             Career banaane ka raasta bada nahi hota. Teen kaam, 25 minute, aur kal ka pehla question pehle se ready.

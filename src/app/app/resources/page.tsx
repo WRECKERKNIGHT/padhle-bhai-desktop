@@ -82,7 +82,7 @@ function ResourcesContent() {
         <div>
           <p className="mono-label text-lime">Chapter resource desk</p>
           <h1 className="display mt-2 text-4xl text-balance sm:text-5xl">
-            Sab kuch <span className="text-gradient">ek jagah.</span>
+            Sab kuch <span className="text-lime">ek jagah.</span>
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-paper/50">
             Lectures, notes, textbooks, PYQ desks and honest search shortcuts. Every external link is labelled with
@@ -155,9 +155,12 @@ function ResourcesContent() {
 
       {chapter ? (
         <div className={cn("paper-card relative mt-5 overflow-hidden p-4 sm:p-5", toneStyles[subjectTone(subject)].borderSolid)}>
-          <div className={cn("pointer-events-none absolute inset-0 opacity-50", toneStyles[subjectTone(subject)].gradient)} />
+          <div className={cn("absolute inset-x-0 top-0 h-1.5", toneStyles[subjectTone(subject)].bg)} />
           <div className="relative">
-            <p className="mono-label text-ink/40">Selected chapter</p>
+            <p className="mono-label flex items-center gap-1.5 text-ink/40">
+              <span className={cn("inline-block h-2 w-2 rounded-full", toneStyles[subjectTone(subject)].bg)} />
+              Selected chapter
+            </p>
             <p className="display mt-1 text-2xl">{chapter}</p>
             <p className="mt-1 text-xs text-ink/55">
               {subject === "All" ? "All subjects" : subject} / {examLabel(exam)}

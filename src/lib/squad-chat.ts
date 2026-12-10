@@ -23,11 +23,39 @@ function fromRow(row: SquadMessageRow): SquadMessage {
   };
 }
 
+let guestSession: Promise<string | null> | null = null;
+let watchingAuth = false;
+
+function watchAuthState() {
+  const supabase = getSupabase();
+  if (!supabase || watchingAuth) return;
+  watchingAuth = true;
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (session?.user.id) guestSession = Promise.resolve(session.user.id);
+    else if (event === "SIGNED_OUT") guestSession = null;
+  });
+}
+
 export async function signedInUserId() {
   const supabase = getSupabase();
   if (!supabase) return null;
+  watchAuthState();
   const { data } = await supabase.auth.getSession();
-  return data.session?.user.id ?? null;
+  if (data.session?.user.id) return data.session.user.id;
+  if (!guestSession) {
+    guestSession = supabase.auth
+      .signInAnonymously()
+      .then(({ data: signed, error }) => {
+        if (error) return null;
+        return signed.session?.user.id ?? signed.user?.id ?? null;
+      })
+      .catch(() => null)
+      .then((id) => {
+        if (!id) guestSession = null;
+        return id;
+      });
+  }
+  return guestSession;
 }
 
 export async function isRealtimeChatReady() {

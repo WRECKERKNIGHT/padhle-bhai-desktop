@@ -209,15 +209,43 @@ export default function PlannerPage() {
 
       <div className="mt-6 grid grid-cols-3 gap-2.5">
         {[
-          { label: "Blocks done", value: stats ? `${stats.done}/${stats.total}` : "0/0" },
-          { label: "Completion", value: `${stats?.percent ?? 0}%` },
-          { label: "Planned", value: `${formatNumber(totalMinutes)}m` },
+          { label: "Blocks done", value: stats ? `${stats.done}/${stats.total}` : "0/0", accent: "bg-lime" },
+          { label: "Completion", value: `${stats?.percent ?? 0}%`, accent: "bg-sky" },
+          { label: "Planned", value: `${formatNumber(totalMinutes)}m`, accent: "bg-butter" },
         ].map((item) => (
           <div key={item.label} className="rounded-2xl border border-line bg-ink-2 p-3.5">
+            <span className={cn("mb-2 block h-1 w-7 rounded-full", item.accent)} />
             <p className="mono-label text-paper/30">{item.label}</p>
             <p className="display mt-1.5 text-2xl">{item.value}</p>
           </div>
         ))}
+      </div>
+
+      <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+        {planner.days.map((day, index) => {
+          const done = day.blocks.filter((block) => block.done).length;
+          const total = day.blocks.length;
+          const pct = total ? Math.round((done / total) * 100) : 0;
+          const isToday = index === todayIndex;
+          return (
+            <a
+              key={day.id}
+              href={`#day-${day.id}`}
+              className={cn(
+                "min-w-[5.5rem] flex-1 rounded-2xl border p-2.5 transition",
+                isToday ? "border-lime bg-lime/10" : "border-line bg-ink-2 hover:border-paper/25",
+              )}
+            >
+              <span className={cn("block truncate text-[9px] font-bold uppercase tracking-[0.14em]", isToday ? "text-lime" : "text-paper/30")}>
+                {isToday ? "Today" : day.label}
+              </span>
+              <span className="display mt-1 block text-lg leading-none">{pct}%</span>
+              <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-paper/10">
+                <span className={cn("block h-full rounded-full", isToday ? "bg-lime" : "bg-paper/35")} style={{ width: `${pct}%` }} />
+              </span>
+            </a>
+          );
+        })}
       </div>
 
       <div className="mt-4">
@@ -258,8 +286,9 @@ export default function PlannerPage() {
           return (
             <section
               key={day.id}
+              id={`day-${day.id}`}
               className={cn(
-                "ink-card p-4 sm:p-5",
+                "ink-card scroll-mt-20 p-4 sm:p-5",
                 isToday && "border-lime/45 bg-lime/[0.04]",
               )}
             >

@@ -66,12 +66,12 @@ function buildTeacherSteps(solution: DoubtSolution): TeacherStep[] {
 }
 
 const toneChip: Record<TeacherStep["tone"], string> = {
-  concept: "border-cyan-300/40 bg-cyan-300/10 text-cyan-200",
+  concept: "border-sky/40 bg-sky/10 text-sky",
   method: "border-lime/40 bg-lime/10 text-lime",
   hint: "border-butter/40 bg-butter/10 text-butter",
   answer: "border-lime/50 bg-lime/15 text-lime",
   mistake: "border-tangerine/40 bg-tangerine/10 text-tangerine",
-  practice: "border-violet-400/40 bg-violet-400/10 text-violet-200",
+  practice: "border-mint/40 bg-mint/10 text-mint",
 };
 
 function TeacherBoard({
@@ -100,7 +100,7 @@ function TeacherBoard({
   }
 
   return (
-    <section className="mt-5 overflow-hidden rounded-[1.75rem] border border-line bg-gradient-to-br from-ink-2 via-ink to-ink" aria-live="polite">
+    <section className="mt-5 overflow-hidden rounded-[1.75rem] border border-line bg-ink-2" aria-live="polite">
       <div className="flex items-center gap-3 border-b border-line/70 bg-ink/60 px-4 py-3 sm:px-6">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-lime/30 bg-lime/10 text-2xl animate-float">
           🧑‍🏫
@@ -187,8 +187,21 @@ function TeacherBoard({
   );
 }
 
+function cameraErrorText(error: unknown) {
+  if (error instanceof DOMException) {
+    if (error.name === "NotAllowedError") {
+      return "Camera permission band hai. Browser settings mein camera allow karo, ya gallery se photo bhejo.";
+    }
+    if (error.name === "NotFoundError") return "Koi camera nahi mila. Gallery se photo bhejo.";
+    if (error.name === "NotReadableError") return "Camera kisi aur app mein busy hai. Use band karke dobara try karo.";
+  }
+  return error instanceof Error ? error.message : "Camera start nahi hua.";
+}
+
 export function DoubtSolver({ variant = "text" }: { variant?: "text" | "lens" }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const [question, setQuestion] = useState("");
   const [subject, setSubject] = useState("Auto");
   const [image, setImage] = useState<string | null>(null);
@@ -196,9 +209,107 @@ export function DoubtSolver({ variant = "text" }: { variant?: "text" | "lens" })
   const [busy, setBusy] = useState(false);
   const [reading, setReading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cameraOn, setCameraOn] = useState(false);
+  const [cameraStarting, setCameraStarting] = useState(false);
+  const [cameras, setCameras] = useState<{ id: string; label: string }[]>([]);
+  const [cameraId, setCameraId] = useState("");
   const hasCoachCards = useStore((state) => state.ownedUpgrades.includes("coach-cards"));
 
   const lens = variant === "lens";
+
+  useEffect(() => {
+    if (!cameraOn) return;
+    const video = videoRef.current;
+    const stream = streamRef.current;
+    if (!video || !stream) return;
+    video.srcObject = stream;
+    void video.play().catch(() => undefined);
+  }, [cameraOn]);
+
+  useEffect(() => {
+    return () => {
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    };
+  }, []);
+
+  function stopCamera() {
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    setCameraOn(false);
+  }
+
+  async function startCamera(deviceId?: string) {
+    if (cameraStarting) return;
+    setCameraStarting(true);
+    setError(null);
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error("Live camera is browser mein nahi chalta. Gallery se photo bhejo.");
+      }
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: deviceId
+          ? { deviceId: { exact: deviceId } }
+          : { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+      });
+      streamRef.current = stream;
+      setCameraOn(true);
+      const video = videoRef.current;
+      if (video) {
+        video.srcObject = stream;
+        void video.play().catch(() => undefined);
+      }
+      const devices = (await navigator.mediaDevices.enumerateDevices()).filter(
+        (device) => device.kind === "videoinput",
+      );
+      setCameras(devices.map((device, index) => ({ id: device.deviceId, label: device.label || `Camera ${index + 1}` })));
+      const active = stream.getVideoTracks()[0]?.getSettings().deviceId;
+      if (active) setCameraId(active);
+    } catch (cameraError) {
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+      setCameraOn(false);
+      setError(cameraErrorText(cameraError));
+    } finally {
+      setCameraStarting(false);
+    }
+  }
+
+  async function capturePhoto() {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      setError("Camera abhi ready nahi hai. Ek second ruk kar dobara capture karo.");
+      return;
+    }
+    setReading(true);
+    setError(null);
+    try {
+      const scale = Math.min(1, 1600 / Math.max(video.videoWidth, video.videoHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(video.videoWidth * scale);
+      canvas.height = Math.round(video.videoHeight * scale);
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Photo process nahi hui. Dobara try karo.");
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob(
+          (next) => (next ? resolve(next) : reject(new Error("Photo capture nahi hui."))),
+          "image/jpeg",
+          0.9,
+        );
+      });
+      const file = new File([blob], `lens-${Date.now()}.jpg`, { type: "image/jpeg" });
+      setImage(await prepareImage(file));
+      setResult(null);
+      stopCamera();
+    } catch (captureError) {
+      setError(captureError instanceof Error ? captureError.message : "Photo capture nahi hui.");
+    } finally {
+      setReading(false);
+    }
+  }
 
   async function pickImage(file: File | undefined) {
     if (!file) return;
@@ -282,7 +393,6 @@ export function DoubtSolver({ variant = "text" }: { variant?: "text" | "lens" })
           ref={inputRef}
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          capture={lens ? "environment" : undefined}
           className="hidden"
           onChange={(event) => pickImage(event.target.files?.[0])}
         />
@@ -311,24 +421,92 @@ export function DoubtSolver({ variant = "text" }: { variant?: "text" | "lens" })
                 </button>
               </div>
             </div>
+          ) : cameraOn ? (
+            <div className="relative overflow-hidden rounded-3xl border border-line bg-black">
+              <video
+                ref={videoRef}
+                playsInline
+                muted
+                className="aspect-[4/3] w-full object-cover sm:aspect-[16/9]"
+              />
+              <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+                <div className="absolute inset-5 rounded-2xl border border-lime/50 sm:inset-8" />
+                <div className="absolute left-5 top-5 h-6 w-6 rounded-tl-lg border-l-2 border-t-2 border-lime sm:left-8 sm:top-8" />
+                <div className="absolute right-5 top-5 h-6 w-6 rounded-tr-lg border-r-2 border-t-2 border-lime sm:right-8 sm:top-8" />
+                <div className="absolute bottom-5 left-5 h-6 w-6 rounded-bl-lg border-b-2 border-l-2 border-lime sm:bottom-8 sm:left-8" />
+                <div className="absolute bottom-5 right-5 h-6 w-6 rounded-br-lg border-b-2 border-r-2 border-lime sm:bottom-8 sm:right-8" />
+              </div>
+              {cameras.length > 1 ? (
+                <label className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-paper/20 bg-ink/80 px-3 py-1.5 text-[10px] text-paper backdrop-blur">
+                  <span className="sr-only">Choose camera</span>
+                  <select
+                    value={cameraId}
+                    onChange={(event) => {
+                      const next = event.target.value;
+                      setCameraId(next);
+                      void startCamera(next);
+                    }}
+                    className="max-w-[9rem] bg-transparent text-[10px] text-paper outline-none"
+                  >
+                    {cameras.map((camera) => (
+                      <option key={camera.id} value={camera.id} className="bg-ink text-paper">
+                        {camera.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-ink/85 p-3 sm:p-4">
+                <button
+                  type="button"
+                  onClick={stopCamera}
+                  className="inline-flex h-10 items-center rounded-full border border-paper/25 bg-ink/70 px-4 text-xs font-semibold text-paper backdrop-blur"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void capturePhoto()}
+                  disabled={reading}
+                  className="inline-flex h-12 items-center gap-2 rounded-full bg-lime px-5 text-sm font-bold text-ink shadow-lg disabled:opacity-60"
+                >
+                  {reading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+                  {reading ? "Processing..." : "Capture"}
+                </button>
+              </div>
+            </div>
           ) : (
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              disabled={reading}
-              className="group grid w-full place-items-center rounded-3xl border border-dashed border-paper/20 bg-ink px-6 py-12 text-center transition hover:border-lime/60 hover:bg-lime/5"
-            >
+            <div className="grid w-full place-items-center rounded-3xl border border-dashed border-paper/20 bg-ink px-6 py-10 text-center sm:py-12">
               <span className="grid h-14 w-14 place-items-center rounded-2xl border border-line bg-ink-2 text-lime">
                 {reading ? <Loader2 className="h-6 w-6 animate-spin" /> : <ScanLine className="h-6 w-6" />}
               </span>
-              <span className="display mt-4 text-2xl">{reading ? "Photo padh rahe hain..." : "Camera ya gallery se photo lo"}</span>
+              <span className="display mt-4 text-2xl">{reading ? "Photo padh rahe hain..." : "Camera kholo ya gallery se photo lo"}</span>
               <span className="mt-2 max-w-sm text-xs leading-relaxed text-paper/40">
-                Question, diagram ya formula sheet. Clear photo mein text seedha dikhna chahiye.
+                Question, diagram ya formula sheet. Frame ke andar text seedha rakho.
               </span>
-              <span className="mt-4 inline-flex h-9 items-center gap-2 rounded-full bg-lime px-4 text-xs font-semibold text-ink">
-                <Camera className="h-3.5 w-3.5" /> Scan question
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void startCamera()}
+                  disabled={cameraStarting || reading}
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-lime px-4 text-xs font-semibold text-ink disabled:opacity-60"
+                >
+                  {cameraStarting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
+                  {cameraStarting ? "Camera khul raha hai..." : "Open live camera"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => inputRef.current?.click()}
+                  disabled={reading}
+                  className="inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-xs font-semibold text-paper/70 transition hover:border-lime/60 hover:text-lime"
+                >
+                  <ImagePlus className="h-3.5 w-3.5" /> Gallery
+                </button>
+              </div>
+              <span className="mt-3 text-[10px] text-paper/25">
+                Camera sirf tab start hota hai jab tum press karo. Stream device se bahar nahi jaata.
               </span>
-            </button>
+            </div>
           )
         ) : null}
 
