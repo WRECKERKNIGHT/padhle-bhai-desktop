@@ -1,5 +1,22 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { bookSlug } from "@/lib/study-book";
+import imageManifest from "@/data/study-images.json";
+
+type SourceImage = {
+  src: string;
+  alt: string;
+  title: string;
+  author: string;
+  license: string;
+  licenseUrl: string;
+  source: string;
+  width: number;
+  height: number;
+};
+
+const sources = imageManifest as Record<string, Record<string, SourceImage>>;
 
 const ink = "var(--color-ink)";
 const paper = "#fffdf6";
@@ -889,20 +906,54 @@ export function TopicVisual({ subject, chapter, index, title, compact = false }:
   const visuals = visualsFor(subject, chapter);
   const visual = visuals?.[index];
   if (!visual) return null;
+  const source = sources[bookSlug(subject, chapter)]?.[String(index + 1)];
   const tone = tones[index % tones.length];
   return (
     <figure className={cn("notebook-page relative overflow-hidden rounded-2xl border-2 border-ink/25 bg-[#fffdf6] shadow-[4px_4px_0_0_rgba(11,11,12,0.12)]", compact ? "p-2" : "p-2.5")}>
       <div className="flex items-center justify-between gap-2 px-0.5 pb-1.5">
-        <span className="mono-label flex items-center gap-1 text-ink/45" style={{ color: ink }}>
+        <span className="mono-label flex items-center gap-1 text-ink/45">
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: tone }} />
           Fig 2.{index + 1} · topic visual
         </span>
-        <Caption>original · NCERT-aligned</Caption>
+        <Caption>{source ? "free source · credited" : "original · NCERT-aligned"}</Caption>
       </div>
-      <div className="overflow-hidden rounded-xl border border-ink/15 bg-paper">
-        {visual.body}
+      <div className={cn("overflow-hidden rounded-xl border border-ink/15 bg-white", source ? "flex h-[220px] items-center justify-center p-1" : "bg-paper")}>
+        {source ? (
+          <Image
+            src={source.src}
+            alt={`${title} — sourced diagram`}
+            width={source.width}
+            height={source.height}
+            sizes="(min-width: 1280px) 320px, (min-width: 1024px) 300px, 92vw"
+            unoptimized={source.src.endsWith(".gif")}
+            className="h-full w-full object-contain"
+          />
+        ) : (
+          visual.body
+        )}
       </div>
-      <figcaption className="mt-1.5 px-0.5 text-[9px] font-semibold leading-snug text-ink/55">{title} · {visual.label}</figcaption>
+      <figcaption className="mt-1.5 px-0.5 text-[9px] font-semibold leading-snug text-ink/55">
+        <span className="block">
+          {title} · {source ? "Wikimedia Commons" : visual.label}
+        </span>
+        {source ? (
+          <span className="mt-0.5 flex items-center gap-1 text-[8px] font-bold uppercase tracking-[0.08em] text-ink/40">
+            <a href={source.source} target="_blank" rel="noreferrer" title={source.title} className="truncate underline decoration-ink/20 underline-offset-2 hover:text-ink">
+              {source.author}
+            </a>
+            <span aria-hidden>·</span>
+            {source.licenseUrl ? (
+              <a href={source.licenseUrl} target="_blank" rel="noreferrer" className="shrink-0 underline decoration-ink/20 underline-offset-2 hover:text-ink">
+                {source.license}
+              </a>
+            ) : (
+              <span className="shrink-0">{source.license}</span>
+            )}
+          </span>
+        ) : (
+          <span className="mt-0.5 block text-[8px] font-bold uppercase tracking-[0.08em] text-ink/35">original in-house figure</span>
+        )}
+      </figcaption>
     </figure>
   );
 }

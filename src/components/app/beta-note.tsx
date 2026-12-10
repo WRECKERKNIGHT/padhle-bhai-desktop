@@ -49,7 +49,7 @@ export function BetaNote() {
           <X className="h-4 w-4" />
         </button>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-lime">
-          <FlaskConical className="h-3 w-3" /> Open beta 2.0.12
+          <FlaskConical className="h-3 w-3" /> Open beta 2.0.13
         </span>
         <h2 id="beta-title" className="display mt-4 text-4xl leading-none text-ink">
           Desk naya hai. <span className="serif italic text-ink/45">Tum bhi test karo.</span>
