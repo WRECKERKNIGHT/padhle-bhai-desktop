@@ -27,13 +27,14 @@ export function AppGate({ children }: { children: React.ReactNode }) {
   const guestMode = useStore((state) => state.guestMode);
 
   const hasAccess = !cloudConfigured || Boolean(session) || guestMode;
+  const readyForAccess = guestMode || (ready && cloudReady);
   const needsSetup = hasAccess && !profile;
   const needsPlanner = hasAccess && Boolean(profile) && !planner;
   const needsTour = hasAccess && Boolean(profile) && Boolean(planner) && !tourSeenAt;
   const blocked = !hasAccess || needsSetup || needsPlanner || needsTour;
 
   useEffect(() => {
-    if (!mounted || !ready || !cloudReady) return;
+    if (!mounted || !readyForAccess) return;
 
     if (!hasAccess) {
       router.replace("/signup");
@@ -50,9 +51,9 @@ export function AppGate({ children }: { children: React.ReactNode }) {
     if (needsTour) {
       router.replace("/welcome");
     }
-  }, [mounted, ready, cloudReady, hasAccess, needsSetup, needsPlanner, needsTour, router]);
+  }, [mounted, readyForAccess, hasAccess, needsSetup, needsPlanner, needsTour, router]);
 
-  const visible = mounted && ready && cloudReady && !blocked;
+  const visible = mounted && readyForAccess && !blocked;
 
   return (
     <>

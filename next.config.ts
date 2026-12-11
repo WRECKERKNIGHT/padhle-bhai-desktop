@@ -11,8 +11,8 @@ const csp = [
   "media-src 'self' https:",
   "font-src 'self' data: https://fonts.gstatic.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://openrouter.ai https://www.googleapis.com${isDev ? " ws: http://localhost:*" : ""}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://openrouter.ai https://www.googleapis.com${isDev ? " ws: http://localhost:* https://va.vercel-scripts.com https://vitals.vercel-insights.com" : ""}`,
   "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://meet.jit.si",
 ].join("; ");
 

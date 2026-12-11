@@ -16,6 +16,8 @@ const SessionContext = createContext<SessionState>({
   supabase: null,
 });
 
+const sessionTimeout = 6000;
+
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [supabase] = useState<SupabaseClient | null>(() => getSupabase());
   const [session, setSession] = useState<Session | null>(null);
@@ -33,15 +35,21 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       };
     }
 
+    const timeout = window.setTimeout(() => {
+      if (active) setReady(true);
+    }, sessionTimeout);
+
     supabase.auth
       .getSession()
       .then(({ data }) => {
         if (!active) return;
+        window.clearTimeout(timeout);
         setSession(data.session);
         setReady(true);
       })
       .catch(() => {
         if (!active) return;
+        window.clearTimeout(timeout);
         setSession(null);
         setReady(true);
       });
@@ -52,6 +60,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       active = false;
+      window.clearTimeout(timeout);
       data.subscription.unsubscribe();
     };
   }, [supabase]);
