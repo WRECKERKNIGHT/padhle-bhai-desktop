@@ -238,7 +238,7 @@ export default async function StudyBookPage({ searchParams }: { searchParams: Se
           </div>
 
           <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t-2 border-ink/10 pt-4 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink/40">
-            <span className="inline-flex items-center gap-1.5"><Sparkles className="h-3.5 w-3.5" /> in-house diagrams</span>
+            <span className="inline-flex items-center gap-1.5"><Sparkles className="h-3.5 w-3.5" /> credited visuals + in-house diagrams</span>
             <span className="inline-flex items-center gap-1.5"><Sigma className="h-3.5 w-3.5" /> formula strip included</span>
           </footer>
         </div>

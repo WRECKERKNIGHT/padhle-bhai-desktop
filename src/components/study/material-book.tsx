@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { ChapterVisual } from "@/components/study/chapter-visual";
 import { ChapterDiagram } from "@/components/study/chapter-diagram";
+import { ChapterHero } from "@/components/study/chapter-hero";
 import { TopicVisual, hasTopicVisuals } from "@/components/study/topic-visual";
 import { useStore } from "@/lib/store";
 import { cn, formatNumber } from "@/lib/utils";
@@ -154,6 +155,7 @@ export function BookNotes({ book, subject, chapter, wide = false }: { book: Chap
   const definitionLines = splitSentences(book.definition);
   return (
     <div className="space-y-6">
+      <ChapterHero book={book} subject={subject} chapter={chapter} visual={visual} st={st} />
       <section className="notebook-page notebook-margin relative overflow-hidden rounded-[1.5rem] border-2 border-ink/20">
         <div className={cn("h-2 w-full", st.bg)} />
         <div className="pointer-events-none absolute inset-0 notebook-lines opacity-30" aria-hidden />
