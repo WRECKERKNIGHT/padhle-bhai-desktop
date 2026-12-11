@@ -15,6 +15,7 @@ import {
   Music,
   RotateCcw,
   Sparkles,
+  Target,
   Volume2,
   VolumeX,
   Zap,
@@ -183,6 +184,13 @@ export default function PetPage() {
   const bondLabel =
     petBond >= 100 ? "Family" : petBond >= 50 ? "Best friend" : petBond >= 20 ? "Partner" : "Naya bhai";
   const bondProgress = ((petBond % 10) / 10) * 100;
+  const missions = [
+    { label: "Focus buddy", detail: "25 focus minutes", value: focusMinutes, goal: 25, bar: "bg-lime" },
+    { label: "Quiz brain", detail: "25 questions answered", value: answered, goal: 25, bar: "bg-sky" },
+    { label: "Mistake chef", detail: "10 mistakes fixed", value: mistakesFixed, goal: 10, bar: "bg-tangerine" },
+    { label: "Lecture lock", detail: "3 lectures watched", value: lectures.length, goal: 3, bar: "bg-butter" },
+    { label: "Quiz streak", detail: "15 correct quiz answers", value: quizCorrect, goal: 15, bar: "bg-mint" },
+  ];
   const fallbackMemories: PetMemory[] = [
     ...focusSessions.slice(0, 3).map((session) => ({
       id: `fallback-focus-${session.id}`,
@@ -366,6 +374,41 @@ export default function PetPage() {
                 {answered}
               </p>
             </div>
+          </section>
+
+          <section className="ink-card p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Target className="h-4 w-4 text-lime" />
+                <h2 className="text-sm font-semibold">Pet missions</h2>
+              </div>
+              <span className="text-[10px] text-paper/30">
+                {missions.filter((mission) => mission.value >= mission.goal).length}/{missions.length} cleared
+              </span>
+            </div>
+            <ul className="mt-3 space-y-2.5">
+              {missions.map((mission) => {
+                const percent = Math.min(100, Math.round((mission.value / mission.goal) * 100));
+                const done = mission.value >= mission.goal;
+                return (
+                  <li key={mission.label}>
+                    <div className="flex items-center justify-between gap-2 text-[10px]">
+                      <span className={cn("font-semibold", done ? "text-lime" : "text-paper/55")}>
+                        {done ? <Check className="mr-1 inline h-3 w-3" /> : null}
+                        {mission.label}
+                      </span>
+                      <span className="text-paper/30">
+                        {Math.min(mission.value, mission.goal)}/{mission.goal}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-[9px] text-paper/25">{mission.detail}</p>
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-paper/10">
+                      <div className={cn("h-full rounded-full transition-all", mission.bar)} style={{ width: `${percent}%` }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           </section>
 
           <ButtonLink href="/app/practice" variant="outline" size="md" className="w-full">

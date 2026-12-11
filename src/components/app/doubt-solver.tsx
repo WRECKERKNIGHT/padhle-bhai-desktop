@@ -21,6 +21,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { Pet } from "@/components/pet/pet";
 import { prepareImage } from "@/lib/image";
 import { speakPet, stopPetVoice } from "@/lib/pet-voice";
 import { useStore } from "@/lib/store";
@@ -215,6 +216,7 @@ export function DoubtSolver({ variant = "text" }: { variant?: "text" | "lens" })
   const [cameras, setCameras] = useState<{ id: string; label: string }[]>([]);
   const [cameraId, setCameraId] = useState("");
   const hasCoachCards = useStore((state) => state.ownedUpgrades.includes("coach-cards"));
+  const profile = useStore((state) => state.profile);
 
   const lens = variant === "lens";
 
@@ -364,7 +366,9 @@ export function DoubtSolver({ variant = "text" }: { variant?: "text" | "lens" })
   }
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="relative mx-auto max-w-4xl">
+      <div className="pointer-events-none absolute -right-12 -top-10 h-44 w-44 rounded-full bg-lime/10 blur-3xl" aria-hidden />
+      <div className="pointer-events-none absolute -left-16 top-52 h-36 w-36 rounded-full bg-sky/10 blur-3xl" aria-hidden />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="mono-label text-lime">{lens ? "Lens mode" : "Doubt Solver"}</p>
@@ -384,9 +388,21 @@ export function DoubtSolver({ variant = "text" }: { variant?: "text" | "lens" })
             Hinglish mein, bina lecture diye.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-lime/25 bg-lime/10 px-3 py-1.5 text-[10px] font-semibold text-lime">
-          <ShieldCheck className="h-3 w-3" /> Academic only
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="grid h-14 w-14 place-items-center rounded-2xl border border-lime/25 bg-lime/10">
+            <Pet
+              mood={lens ? "focus" : "idle"}
+              color={profile?.petColor ?? "lime"}
+              kind={profile?.petKind ?? "blob"}
+              name={profile?.petName ?? "Bhai"}
+              size={54}
+              float={false}
+            />
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-lime/25 bg-lime/10 px-3 py-1.5 text-[10px] font-semibold text-lime">
+            <ShieldCheck className="h-3 w-3" /> Academic only
+          </span>
+        </div>
       </div>
 
       <section className="ink-card mt-6 p-4 sm:p-6">

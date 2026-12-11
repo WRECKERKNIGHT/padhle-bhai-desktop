@@ -852,37 +852,94 @@ function QuadraticReducible() {
   );
 }
 
-function FallbackTopicMap({ title, chapter, tone }: { title: string; chapter: string; tone: string }) {
+function splitSvgText(value: string, maxChars: number, maxLines = 2) {
+  const clean = value
+    .replace(/\$([^$]*)\$/g, (_match, body: string) => body.replace(/\\[A-Za-z]+/g, "").replace(/[{}^_]/g, ""))
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!clean) return [""];
+  const words = clean.split(" ");
+  const lines: string[] = [];
+  let current = "";
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length <= maxChars || !current) {
+      current = candidate;
+    } else {
+      lines.push(current);
+      current = word;
+      if (lines.length === maxLines - 1) break;
+    }
+  }
+  if (current && lines.length < maxLines) lines.push(current);
+  return lines.slice(0, maxLines).map((line, index) => {
+    const isLast = index === lines.length - 1 || index === maxLines - 1;
+    if (isLast && line.length > maxChars) return `${line.slice(0, maxChars - 1).trimEnd()}...`;
+    return line;
+  });
+}
+
+function FallbackTopicMap({
+  title,
+  chapter,
+  tone,
+  summary,
+  example,
+}: {
+  title: string;
+  chapter: string;
+  tone: string;
+  summary?: string;
+  example?: string;
+}) {
   const cleanTitle = title.trim();
-  const shortTitle = cleanTitle.length > 34 ? `${cleanTitle.slice(0, 32)}...` : cleanTitle;
-  const shortChapter = chapter.length > 40 ? `${chapter.slice(0, 38)}...` : chapter;
+  const titleLines = splitSvgText(cleanTitle, 34, 2);
+  const shortChapter = splitSvgText(chapter, 52, 1)[0] ?? chapter;
+  const concept = (summary ?? "").replace(/\s+/g, " ").trim();
+  const sentences = concept.split(/(?<=[.!?])\s+/).filter(Boolean);
+  const definition = sentences[0] ?? cleanTitle;
+  const worked = example?.trim() || sentences[1] || `Used while solving ${cleanTitle}`;
+  const recall = `Explain ${cleanTitle} in one line`;
+  const nodes = [
+    { x: 24, fill: mint, label: "Definition", body: splitSvgText(definition, 19, 2) },
+    { x: 148, fill: butter, label: "Example", body: splitSvgText(worked, 19, 2) },
+    { x: 272, fill: sky, label: "Recall", body: splitSvgText(recall, 19, 2) },
+  ];
   return (
     <Frame label={`Concept map for ${cleanTitle}`}>
       <rect x="14" y="14" width="372" height="202" rx="16" fill={paper} stroke={ink} strokeWidth="1.4" opacity="0.55" />
-      <text x="200" y="38" textAnchor="middle" fontSize="9" fontWeight="800" fill={ink} opacity="0.45" letterSpacing="2">
+      <text x="200" y="36" textAnchor="middle" fontSize="9" fontWeight="800" fill={ink} opacity="0.45" letterSpacing="2">
         TOPIC MAP
       </text>
-      <rect x="70" y="50" width="260" height="52" rx="12" fill={tone} stroke={ink} strokeWidth="2" />
-      <text x="200" y="82" textAnchor="middle" fontSize="13" fontWeight="800" fill={ink}>
-        {shortTitle}
-      </text>
-      <path d="M200 102v18M200 120H72v18M200 120h128v18M200 120v18" stroke={ink} strokeWidth="1.6" strokeLinecap="round" />
-      {[
-        { x: 24, fill: lime, label: "Definition", sub: "what it means" },
-        { x: 148, fill: butter, label: "Example", sub: "how it is used" },
-        { x: 272, fill: sky, label: "Recall", sub: "one-line check" },
-      ].map((node) => (
+      <rect x="70" y="46" width="260" height="56" rx="12" fill={tone} stroke={ink} strokeWidth="2" />
+      {titleLines.map((line, index) => (
+        <text
+          key={`${line}-${index}`}
+          x="200"
+          y={titleLines.length > 1 ? 68 + index * 14 : 78}
+          textAnchor="middle"
+          fontSize={titleLines.length > 1 ? 11 : 13}
+          fontWeight="800"
+          fill={ink}
+        >
+          {line}
+        </text>
+      ))}
+      <path d="M200 102v18M200 120H72v16M200 120h128v16M200 120v16" stroke={ink} strokeWidth="1.6" strokeLinecap="round" />
+      {nodes.map((node) => (
         <g key={node.label}>
-          <rect x={node.x} y="138" width="104" height="50" rx="10" fill={node.fill} stroke={ink} strokeWidth="1.6" />
-          <text x={node.x + 52} y="160" textAnchor="middle" fontSize="10" fontWeight="800" fill={ink}>
+          <rect x={node.x} y="136" width="104" height="58" rx="10" fill={node.fill} stroke={ink} strokeWidth="1.6" />
+          <text x={node.x + 52} y="153" textAnchor="middle" fontSize="10" fontWeight="800" fill={ink}>
             {node.label}
           </text>
-          <text x={node.x + 52} y="175" textAnchor="middle" fontSize="8" fontWeight="600" fill={ink} opacity="0.6">
-            {node.sub}
-          </text>
+          {node.body.map((line, index) => (
+            <text key={`${node.label}-${index}`} x={node.x + 52} y={168 + index * 11} textAnchor="middle" fontSize="7.2" fontWeight="600" fill={ink} opacity="0.68">
+              {line}
+            </text>
+          ))}
         </g>
       ))}
-      <text x="200" y="207" textAnchor="middle" fontSize="8.5" fontWeight="600" fill={ink} opacity="0.55">
+      <text x="200" y="209" textAnchor="middle" fontSize="8.5" fontWeight="600" fill={ink} opacity="0.55">
         {shortChapter}
       </text>
     </Frame>
@@ -939,7 +996,23 @@ export function hasTopicVisuals(subject: string, chapter: string) {
   return Boolean(visualsFor(subject, chapter));
 }
 
-export function TopicVisual({ subject, chapter, index, title, compact = false }: { subject: string; chapter: string; index: number; title: string; compact?: boolean }) {
+export function TopicVisual({
+  subject,
+  chapter,
+  index,
+  title,
+  summary,
+  example,
+  compact = false,
+}: {
+  subject: string;
+  chapter: string;
+  index: number;
+  title: string;
+  summary?: string;
+  example?: string;
+  compact?: boolean;
+}) {
   const visuals = visualsFor(subject, chapter);
   const visual = visuals?.[index];
   const source = visual ? sources[bookSlug(subject, chapter)]?.[String(index + 1)] : undefined;
@@ -965,7 +1038,7 @@ export function TopicVisual({ subject, chapter, index, title, compact = false }:
             className="h-full w-full object-contain"
           />
         ) : (
-          visual?.body ?? <FallbackTopicMap title={title} chapter={chapter} tone={tone} />
+          visual?.body ?? <FallbackTopicMap title={title} chapter={chapter} tone={tone} summary={summary} example={example} />
         )}
       </div>
       <figcaption className="mt-1.5 px-0.5 text-[9px] font-semibold leading-snug text-ink/55">

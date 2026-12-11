@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpenText, Sigma, Sparkles } from "lucide-react";
 import { BookNotes } from "@/components/study/material-book";
 import { ChapterVisual } from "@/components/study/chapter-visual";
+import { ChapterCover } from "@/components/study/chapter-cover";
 import { hasTopicVisuals } from "@/components/study/topic-visual";
 import { BookPrintButton } from "@/components/study/book-print-button";
 import { ReaderThemeToggle } from "@/components/study/reader-theme-toggle";
@@ -120,6 +121,7 @@ export default async function StudyBookPage({ searchParams }: { searchParams: Se
   const tone = subjectTone(subject);
   const st = toneStyles[tone];
   const emoji = topicEmoji(chapter || subject, 0);
+  const visual = visualForChapter(chapter || subject);
   const practiceHref =
     subject && chapter
       ? `/app/practice?exam=${encodeURIComponent(practiceExam(source, klass))}&subject=${encodeURIComponent(subject)}&chapter=${encodeURIComponent(chapter)}`
@@ -164,6 +166,14 @@ export default async function StudyBookPage({ searchParams }: { searchParams: Se
         <div className={cn("h-2.5 w-full", st.bg)} />
         <div className="pointer-events-none absolute inset-0 notebook-lines opacity-30" aria-hidden />
         <div className="relative px-5 py-6 sm:px-8 sm:py-9 xl:px-10">
+          <div className="mb-5">
+            <ChapterCover
+              subject={subject || "Chapter"}
+              chapter={chapter || "Chapter"}
+              visual={visual}
+              formula={book?.formulas[0]?.expression}
+            />
+          </div>
           <header className="border-b-2 border-ink/15 pb-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-ink/50">

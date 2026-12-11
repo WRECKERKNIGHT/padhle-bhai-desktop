@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2, Circle, ExternalLink, FileText, Play } from "lucide-react";
 import { PageLoader } from "@/components/ui/page-loader";
+import { Pet } from "@/components/pet/pet";
 import { subjectTone, toneStyles } from "@/lib/accents";
 import { useStore } from "@/lib/store";
 import { useMounted } from "@/lib/use-mounted";
@@ -78,7 +79,9 @@ export default function SyllabusPage() {
   if (!mounted) return <PageLoader label="Syllabus tracker khul raha hai" />;
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="relative mx-auto max-w-5xl">
+      <div className="pointer-events-none absolute -right-10 -top-12 h-48 w-48 rounded-full bg-lime/10 blur-3xl" aria-hidden />
+      <div className="pointer-events-none absolute -left-16 top-40 h-40 w-40 rounded-full bg-butter/10 blur-3xl" aria-hidden />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="mono-label text-lime">Syllabus tracker</p>
@@ -88,9 +91,21 @@ export default function SyllabusPage() {
             duplicate trackers.
           </p>
         </div>
-        <span className="inline-flex h-10 items-center self-start rounded-full border border-line bg-ink-2 px-4 text-xs text-paper/60">
-          {examLabel(exam)}
-        </span>
+        <div className="flex items-center gap-2 self-start">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl border border-lime/25 bg-lime/10">
+            <Pet
+              mood={stats.percent >= 70 ? "proud" : stats.percent > 0 ? "focus" : "idle"}
+              color={profile?.petColor ?? "lime"}
+              kind={profile?.petKind ?? "blob"}
+              name={profile?.petName ?? "Bhai"}
+              size={42}
+              float={false}
+            />
+          </span>
+          <span className="inline-flex h-10 items-center rounded-full border border-line bg-ink-2 px-4 text-xs text-paper/60">
+            {examLabel(exam)}
+          </span>
+        </div>
       </div>
 
       <section className="mt-6 rounded-[1.5rem] border border-line bg-ink-2 p-4 sm:p-5">

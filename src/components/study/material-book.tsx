@@ -285,7 +285,15 @@ export function BookNotes({ book, subject, chapter, wide = false }: { book: Chap
                     <MathText>{topic.title}</MathText>
                   </h4>
                   <div className="mt-3">
-                    <TopicVisual subject={subject} chapter={chapter} index={index} title={topic.title} compact={!wide} />
+                    <TopicVisual
+                      subject={subject}
+                      chapter={chapter}
+                      index={index}
+                      title={topic.title}
+                      summary={topic.english}
+                      example={topic.example}
+                      compact={!wide}
+                    />
                   </div>
                   <div className="mt-3 space-y-1.5">
                     {concept.map((line, lineIndex) => (

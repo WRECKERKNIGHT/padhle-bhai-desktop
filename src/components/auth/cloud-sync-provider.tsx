@@ -14,6 +14,7 @@ const CloudSyncContext = createContext<CloudSyncValue>({ ready: true });
 const localUpdatedAtKey = "padhle:local-updated-at";
 const retryBaseDelay = 1500;
 const retryMaxDelay = 30000;
+const reconcileTimeout = 8000;
 
 export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
   const { ready: sessionReady, session, supabase } = useSession();
@@ -123,7 +124,11 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     reconciled.current = userId;
     canAutoSave.current = false;
     clearRetry();
-    void reconcile(userId);
+    const timeout = window.setTimeout(() => {
+      setReconciledUser((current) => current ?? userId);
+    }, reconcileTimeout);
+    void reconcile(userId).finally(() => window.clearTimeout(timeout));
+    return () => window.clearTimeout(timeout);
   }, [sessionReady, userId, supabase, reconcile, clearRetry]);
 
   useEffect(() => {

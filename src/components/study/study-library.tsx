@@ -16,6 +16,7 @@ import {
   Search,
 } from "lucide-react";
 import { ChapterVisual } from "@/components/study/chapter-visual";
+import { ChapterCover } from "@/components/study/chapter-cover";
 import { materialForChapter } from "@/lib/study-content";
 import { loadChapterBook, type ChapterBook } from "@/lib/study-book";
 import {
@@ -599,6 +600,16 @@ export function StudyLibrary() {
                     <article className="relative overflow-hidden rounded-[1.75rem] border border-line bg-ink-2 p-5 sm:p-6">
                       <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-lime/10 blur-3xl" />
                       <div className="pointer-events-none absolute -bottom-24 left-1/3 h-44 w-44 rounded-full bg-tangerine/10 blur-3xl" />
+                      <div className="relative mb-5">
+                        <ChapterCover
+                          subject={subject}
+                          chapter={selectedChapter.name}
+                          visual={visualForChapter(selectedChapter.name)}
+                          href={bookHref}
+                          compact
+                          formula={book?.formulas[0]?.expression ?? material?.formulas[0]?.items[0]?.expression}
+                        />
+                      </div>
                       <div className="relative">
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="mono-label text-lime">Chapter preview</p>
