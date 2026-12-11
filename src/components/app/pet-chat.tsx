@@ -14,6 +14,7 @@ import { useStore } from "@/lib/store";
 import { useMounted } from "@/lib/use-mounted";
 import { cn, dateKey } from "@/lib/utils";
 import type { ChatMessage } from "@/lib/types";
+import { MathText } from "@/components/ui/math-text";
 
 const quickPrompts = [
   "Aaj kya karun?",
@@ -281,7 +282,7 @@ export function PetChat() {
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{profile?.petName ?? "Bhai"}</p>
               <p className="text-[10px] text-paper/35">
-                {busy ? "typing..." : `${mood} Â· ${focusMinutesToday} focus min today`}
+                {busy ? "typing..." : `${mood} · ${focusMinutesToday} focus min today`}
               </p>
             </div>
             <button
@@ -339,7 +340,7 @@ export function PetChat() {
                       : "rounded-tl-md bg-paper/5 text-paper/70",
                   )}
                 >
-                  {message.content}
+                  <MathText>{message.content}</MathText>
                 </div>
               ))
             )}

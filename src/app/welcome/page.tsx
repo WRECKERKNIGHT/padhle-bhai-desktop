@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -29,7 +30,19 @@ import { useStore } from "@/lib/store";
 import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 
-const slides = [
+type Slide = {
+  kicker: string;
+  title: string;
+  body: string;
+  icon: typeof Home;
+  accent: string;
+  points: string[];
+  shot?: string;
+  shotLabel?: string;
+  shotAlt?: string;
+};
+
+const slides: Slide[] = [
   {
     kicker: "The Desk",
     title: "Sab kuch ek screen pe.",
@@ -37,6 +50,9 @@ const slides = [
     icon: Home,
     accent: "lime",
     points: ["Today's plan at a glance", "Streak + XP without the noise", "One clear next action"],
+    shot: "/tour/home.png",
+    shotLabel: "padhle.app",
+    shotAlt: "PADHLE MITTAR home page showing the desk preview and daily plan",
   },
   {
     kicker: "Planner",
@@ -69,6 +85,9 @@ const slides = [
     icon: NotebookPen,
     accent: "tangerine",
     points: ["Lecture progress tracking", "Quick revision notes", "Linked to your syllabus"],
+    shot: "/tour/chapter.png",
+    shotLabel: "Physics · Kinematics",
+    shotAlt: "Chapter reader with notes, visuals and revision blocks",
   },
   {
     kicker: "Focus + What Now?",
@@ -85,6 +104,9 @@ const slides = [
     icon: GraduationCap,
     accent: "lime",
     points: ["Syllabus + weightage maps", "PYQ lab by year and topic", "Doubt Solver and Lens"],
+    shot: "/tour/exams.png",
+    shotLabel: "Exam library",
+    shotAlt: "Exam library listing JEE, NEET, CUET and CBSE study tracks",
   },
   {
     kicker: "Pet + Battle + ADDA",
@@ -242,22 +264,43 @@ export default function WelcomePage() {
               <div className="relative border-t border-line bg-ink-2 p-6 sm:p-9 lg:border-l lg:border-t-0">
                 <div className="absolute right-5 top-5 hidden h-16 w-16 rounded-full border border-line sm:block" />
                 <p className="mono-label text-paper/25">What it looks like</p>
-                <div className="mt-5 space-y-2.5">
-                  {items.map((item) => {
-                    const ItemIcon = item.icon;
-                    return (
-                      <div
-                        key={item.label}
-                        className="flex items-center gap-3 rounded-2xl border border-line bg-ink px-4 py-3.5"
-                      >
-                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-paper/5 text-lime">
-                          <ItemIcon className="h-4 w-4" />
-                        </span>
-                        <span className="text-xs text-paper/70">{item.label}</span>
-                      </div>
-                    );
-                  })}
-                </div>
+                {slide.shot ? (
+                  <div className="mt-5 overflow-hidden rounded-2xl border border-line bg-ink">
+                    <div className="flex items-center gap-1.5 border-b border-line px-3 py-2">
+                      <span className="h-1.5 w-1.5 rounded-full bg-coral/70" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-butter/70" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-lime/70" />
+                      <span className="ml-2 truncate text-[10px] text-paper/30">{slide.shotLabel}</span>
+                    </div>
+                    <div className="relative aspect-[16/10]">
+                      <Image
+                        src={slide.shot}
+                        alt={slide.shotAlt ?? ""}
+                        fill
+                        sizes="(min-width: 1024px) 460px, 100vw"
+                        className="object-cover object-top"
+                        priority={step === 0}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-5 space-y-2.5">
+                    {items.map((item) => {
+                      const ItemIcon = item.icon;
+                      return (
+                        <div
+                          key={item.label}
+                          className="flex items-center gap-3 rounded-2xl border border-line bg-ink px-4 py-3.5"
+                        >
+                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-paper/5 text-lime">
+                            <ItemIcon className="h-4 w-4" />
+                          </span>
+                          <span className="text-xs text-paper/70">{item.label}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
 
                 {step === 7 ? (
                   <div className="mt-5 flex items-end justify-center rounded-2xl border border-line bg-ink pb-0 pt-4">

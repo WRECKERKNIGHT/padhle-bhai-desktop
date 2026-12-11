@@ -852,6 +852,43 @@ function QuadraticReducible() {
   );
 }
 
+function FallbackTopicMap({ title, chapter, tone }: { title: string; chapter: string; tone: string }) {
+  const cleanTitle = title.trim();
+  const shortTitle = cleanTitle.length > 34 ? `${cleanTitle.slice(0, 32)}...` : cleanTitle;
+  const shortChapter = chapter.length > 40 ? `${chapter.slice(0, 38)}...` : chapter;
+  return (
+    <Frame label={`Concept map for ${cleanTitle}`}>
+      <rect x="14" y="14" width="372" height="202" rx="16" fill={paper} stroke={ink} strokeWidth="1.4" opacity="0.55" />
+      <text x="200" y="38" textAnchor="middle" fontSize="9" fontWeight="800" fill={ink} opacity="0.45" letterSpacing="2">
+        TOPIC MAP
+      </text>
+      <rect x="70" y="50" width="260" height="52" rx="12" fill={tone} stroke={ink} strokeWidth="2" />
+      <text x="200" y="82" textAnchor="middle" fontSize="13" fontWeight="800" fill={ink}>
+        {shortTitle}
+      </text>
+      <path d="M200 102v18M200 120H72v18M200 120h128v18M200 120v18" stroke={ink} strokeWidth="1.6" strokeLinecap="round" />
+      {[
+        { x: 24, fill: lime, label: "Definition", sub: "what it means" },
+        { x: 148, fill: butter, label: "Example", sub: "how it is used" },
+        { x: 272, fill: sky, label: "Recall", sub: "one-line check" },
+      ].map((node) => (
+        <g key={node.label}>
+          <rect x={node.x} y="138" width="104" height="50" rx="10" fill={node.fill} stroke={ink} strokeWidth="1.6" />
+          <text x={node.x + 52} y="160" textAnchor="middle" fontSize="10" fontWeight="800" fill={ink}>
+            {node.label}
+          </text>
+          <text x={node.x + 52} y="175" textAnchor="middle" fontSize="8" fontWeight="600" fill={ink} opacity="0.6">
+            {node.sub}
+          </text>
+        </g>
+      ))}
+      <text x="200" y="207" textAnchor="middle" fontSize="8.5" fontWeight="600" fill={ink} opacity="0.55">
+        {shortChapter}
+      </text>
+    </Frame>
+  );
+}
+
 type Visual = { label: string; body: ReactNode };
 
 function visualsFor(subject: string, chapter: string): Visual[] | null {
@@ -905,23 +942,22 @@ export function hasTopicVisuals(subject: string, chapter: string) {
 export function TopicVisual({ subject, chapter, index, title, compact = false }: { subject: string; chapter: string; index: number; title: string; compact?: boolean }) {
   const visuals = visualsFor(subject, chapter);
   const visual = visuals?.[index];
-  if (!visual) return null;
-  const source = sources[bookSlug(subject, chapter)]?.[String(index + 1)];
+  const source = visual ? sources[bookSlug(subject, chapter)]?.[String(index + 1)] : undefined;
   const tone = tones[index % tones.length];
   return (
-    <figure className={cn("notebook-page relative overflow-hidden rounded-2xl border-2 border-ink/25 bg-[#fffdf6] shadow-[4px_4px_0_0_rgba(11,11,12,0.12)]", compact ? "p-2" : "p-2.5")}>
+    <figure className={cn("notebook-page relative overflow-hidden rounded-2xl border-2 border-ink/25 bg-paper shadow-[4px_4px_0_0_rgba(11,11,12,0.12)]", compact ? "p-2" : "p-2.5")}>
       <div className="flex items-center justify-between gap-2 px-0.5 pb-1.5">
         <span className="mono-label flex items-center gap-1 text-ink/45">
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: tone }} />
           Fig 2.{index + 1} · topic visual
         </span>
-        <Caption>{source ? "free source · credited" : "original · NCERT-aligned"}</Caption>
+        <Caption>{source ? "free source · credited" : visual ? "original · NCERT-aligned" : "auto · topic map"}</Caption>
       </div>
-      <div className={cn("overflow-hidden rounded-xl border border-ink/15 bg-white", source ? "flex h-[220px] items-center justify-center p-1" : "bg-paper")}>
+      <div className={cn("overflow-hidden rounded-xl border border-ink/15 bg-paper", source ? "flex h-[220px] items-center justify-center p-1" : "bg-paper")}>
         {source ? (
           <Image
             src={source.src}
-            alt={`${title} — sourced diagram`}
+            alt={`${title} - sourced diagram`}
             width={source.width}
             height={source.height}
             sizes="(min-width: 1280px) 320px, (min-width: 1024px) 300px, 92vw"
@@ -929,12 +965,12 @@ export function TopicVisual({ subject, chapter, index, title, compact = false }:
             className="h-full w-full object-contain"
           />
         ) : (
-          visual.body
+          visual?.body ?? <FallbackTopicMap title={title} chapter={chapter} tone={tone} />
         )}
       </div>
       <figcaption className="mt-1.5 px-0.5 text-[9px] font-semibold leading-snug text-ink/55">
         <span className="block">
-          {title} · {source ? "Wikimedia Commons" : visual.label}
+          {title} · {source ? "Wikimedia Commons" : visual?.label ?? "concept map"}
         </span>
         {source ? (
           <span className="mt-0.5 flex items-center gap-1 text-[8px] font-bold uppercase tracking-[0.08em] text-ink/40">

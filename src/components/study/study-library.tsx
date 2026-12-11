@@ -16,10 +16,7 @@ import {
   Search,
 } from "lucide-react";
 import { ChapterVisual } from "@/components/study/chapter-visual";
-import { MaterialBook, type MaterialKind } from "@/components/study/material-book";
-import { questionsForExam } from "@/lib/question-bank";
 import { materialForChapter } from "@/lib/study-content";
-import { chapterForTopic } from "@/lib/syllabus";
 import { loadChapterBook, type ChapterBook } from "@/lib/study-book";
 import {
   chaptersForSource,
@@ -94,7 +91,6 @@ export function StudyLibrary() {
 
   const [subject, setSubject] = useState<string | null>(initialSubject);
   const [chapterName, setChapterName] = useState<string | null>(initialChapter);
-  const [active, setActive] = useState<MaterialKind>("notes");
   const [query, setQuery] = useState("");
   const [bookState, setBookState] = useState<{ key: string; book: ChapterBook | null }>({ key: "", book: null });
 
@@ -171,12 +167,10 @@ export function StudyLibrary() {
     setSubject(value);
     setChapterName(null);
     setQuery("");
-    setActive("notes");
   }
 
   function chooseChapter(name: string) {
     setChapterName(name);
-    setActive("notes");
   }
 
   const subjectRevision = subject ? revisedBySubject[subject] ?? 0 : 0;
@@ -189,25 +183,6 @@ export function StudyLibrary() {
           ? "cbse-11"
           : "cbse-10"
       : profile?.exam ?? "jee-main";
-  const practiceBank = useMemo(() => {
-    if (!subject || !selectedChapter) return [];
-    return questionsForExam(practiceExam)
-      .filter(
-        (question) =>
-          question.subject === subject && chapterForTopic(question.topic) === selectedChapter.name,
-      )
-      .slice(0, 150)
-      .map((question) => ({
-        question: question.prompt,
-        difficulty: question.difficulty,
-        answer: question.options[question.answer] ?? "",
-        why: question.explanation,
-      }));
-  }, [practiceExam, selectedChapter, subject]);
-  const chapterMaterial =
-    material && practiceBank.length
-      ? { ...material, bank: practiceBank }
-      : material;
   const practiceHref =
     subject && selectedChapter
       ? `/app/practice?exam=${encodeURIComponent(practiceExam)}&subject=${encodeURIComponent(subject)}&chapter=${encodeURIComponent(selectedChapter.name)}`
@@ -620,19 +595,138 @@ export function StudyLibrary() {
                     </label>
                   </div>
 
-                  <MaterialBook
-                    board={board}
-                    klass={klass}
-                    subject={subject}
-                    chapter={selectedChapter.name}
-                    material={chapterMaterial ?? material}
-                    pattern={pattern}
-                    book={book}
-                    bookLoading={bookLoading}
-                    practiceHref={practiceHref}
-                    active={active}
-                    onChange={setActive}
-                  />
+                  <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_310px]">
+                    <article className="relative overflow-hidden rounded-[1.75rem] border border-line bg-ink-2 p-5 sm:p-6">
+                      <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-lime/10 blur-3xl" />
+                      <div className="pointer-events-none absolute -bottom-24 left-1/3 h-44 w-44 rounded-full bg-tangerine/10 blur-3xl" />
+                      <div className="relative">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="mono-label text-lime">Chapter preview</p>
+                          <span className="rounded-full border border-line px-2 py-0.5 text-[9px] text-paper/40">
+                            {bookLoading ? "Loading book notes" : book ? "Book notes ready" : "Short notes ready"}
+                          </span>
+                          {isRevised ? (
+                            <span className="rounded-full border border-lime/40 bg-lime/10 px-2 py-0.5 text-[9px] font-semibold text-lime">
+                              Revised
+                            </span>
+                          ) : null}
+                        </div>
+                        <h3 className="display mt-3 text-3xl text-balance sm:text-4xl">{selectedChapter.name}</h3>
+                        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/55">
+                          {book?.definition ?? material?.notes[0]?.body ?? "Open the full chapter for notes, formula anchors and a solved-example desk."}
+                        </p>
+                        {book?.hinglish ? (
+                          <p className="serif mt-2 max-w-2xl text-sm italic leading-relaxed text-paper/40">
+                            {book.hinglish}
+                          </p>
+                        ) : null}
+
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {(book?.topics.map((topic) => topic.title) ?? material?.notes.map((note) => note.title) ?? [])
+                            .slice(0, 6)
+                            .map((title) => (
+                              <span
+                                key={title}
+                                className="rounded-full border border-line bg-ink px-2.5 py-1 text-[10px] text-paper/50"
+                              >
+                                {title}
+                              </span>
+                            ))}
+                        </div>
+
+                        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                          {[
+                            { label: "Topics", value: book?.topics.length ?? material?.notes.length ?? 0 },
+                            { label: "Formulas", value: book?.formulas.length ?? material?.formulas.length ?? 0 },
+                            { label: "Examples", value: book?.examples.length ?? material?.paper.length ?? 0 },
+                            { label: "Key points", value: book?.keyPoints.length ?? material?.notes.length ?? 0 },
+                          ].map((item) => (
+                            <div key={item.label} className="rounded-xl border border-line bg-ink px-3 py-2.5">
+                              <p className="display text-xl text-paper">{item.value}</p>
+                              <p className="mono-label mt-0.5 text-paper/30">{item.label}</p>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="mt-5 flex flex-wrap gap-2">
+                          <Link
+                            href={bookHref}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-lime px-5 text-xs font-bold text-ink transition hover:bg-lime/85"
+                          >
+                            Open full chapter <ArrowUpRight className="h-4 w-4" />
+                          </Link>
+                          <Link
+                            href={practiceHref}
+                            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-lime/40 bg-lime/10 px-4 text-xs font-semibold text-lime transition hover:bg-lime hover:text-ink"
+                          >
+                            Practice chapter <ArrowRight className="h-4 w-4" />
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSyllabusStatus(
+                                studyStatusKey(board.id, klass, subject, selectedChapter.name),
+                                isRevised ? "learning" : "revised",
+                              )
+                            }
+                            className={cn(
+                              "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-xs font-semibold transition",
+                              isRevised
+                                ? "border-lime bg-lime text-ink"
+                                : "border-line text-paper/55 hover:border-lime hover:text-lime",
+                            )}
+                          >
+                            <Check className="h-3.5 w-3.5" />
+                            {isRevised ? "Revised" : "Mark revised"}
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+
+                    <aside className="flex flex-col gap-3">
+                      <div className="rounded-[1.5rem] border border-lime/30 bg-lime/10 p-4">
+                        <p className="mono-label text-lime">Full reader</p>
+                        <p className="mt-2 text-sm leading-relaxed text-paper/70">
+                          The complete chapter opens in its own tab with notes, formula desk, solved examples and
+                          revision strip.
+                        </p>
+                        <Link
+                          href={bookHref}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-lime transition hover:gap-2.5"
+                        >
+                          Open in new tab <ArrowUpRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
+                      <div className="rounded-[1.5rem] border border-line bg-ink-2 p-4">
+                        <p className="mono-label text-paper/30">Book status</p>
+                        <p className="mt-2 text-xs leading-relaxed text-paper/50">
+                          {bookLoading
+                            ? "Fetching the curated book notes for this chapter..."
+                            : book
+                              ? `${book.topics.length} topics, ${book.formulas.length} formulas and ${book.examples.length} worked examples are ready in the reader.`
+                              : "The curated book is not available for this chapter yet. The reader will fall back to short notes and the formula desk."}
+                        </p>
+                      </div>
+                      <div className="rounded-[1.5rem] border border-line bg-ink-2 p-4">
+                        <p className="mono-label text-paper/30">Quick map</p>
+                        <ul className="mt-2 space-y-1.5">
+                          {(book?.keyPoints ?? []).slice(0, 4).map((point) => (
+                            <li key={point} className="flex gap-2 text-[11px] leading-relaxed text-paper/50">
+                              <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-lime" />
+                              <span>{point}</span>
+                            </li>
+                          ))}
+                          {!book?.keyPoints?.length ? (
+                            <li className="text-[11px] text-paper/35">Open the chapter to build the quick map.</li>
+                          ) : null}
+                        </ul>
+                      </div>
+                    </aside>
+                  </div>
 
                   {(() => {
                     const index = chapters.findIndex((chapter) => chapter.name === selectedChapter.name);

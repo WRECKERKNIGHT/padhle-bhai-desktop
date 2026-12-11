@@ -198,16 +198,23 @@ const byExam: Record<string, SyllabusChapter[]> = {
   ],
   olympiads: [...physicsChapters, ...chemistryChapters, ...biologyChapters, ...mathematicsChapters],
   imucet: [
-    ...physicsChapters.filter((chapter) =>
-      ["Kinematics", "Laws of Motion", "Work, Energy & Power", "Gravitation", "Current Electricity", "Waves", "Thermodynamics"].includes(chapter.name),
-    ),
-    ...chemistryChapters.filter((chapter) =>
-      ["Some Basic Concepts", "Atomic Structure", "Chemical Bonding", "States of Matter", "Chemical Equilibrium", "Redox Reactions", "Solutions"].includes(chapter.name),
-    ),
-    ...mathematicsChapters.filter((chapter) =>
-      ["Quadratic Equations", "Sequences & Series", "Straight Lines", "Matrices & Determinants", "Limits", "Probability", "Trigonometry"].includes(chapter.name),
-    ),
-    ...chapterList("General", ["English Language", "General Aptitude", "Logical Reasoning", "Current Affairs"]),
+    ...physicsChapters,
+    ...chemistryChapters,
+    ...mathematicsChapters,
+    ...chapterList("English", [
+      "Vocabulary & Usage",
+      "Grammar",
+      "Reading Comprehension",
+      "Sentence Correction",
+      "Idioms & Phrases",
+    ]),
+    ...chapterList("General Aptitude", [
+      "Numerical Ability",
+      "Logical Reasoning",
+      "Data Interpretation",
+      "Abstract Reasoning",
+      "Current Affairs & General Knowledge",
+    ]),
   ],
   "state-cet": [...physicsChapters, ...chemistryChapters, ...mathematicsChapters, ...biologyChapters],
 };

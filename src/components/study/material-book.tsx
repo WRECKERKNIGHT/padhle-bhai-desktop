@@ -20,13 +20,13 @@ import {
   Sigma,
   Sparkles,
   StickyNote,
-  Target,
   Trash2,
 } from "lucide-react";
 import { ChapterVisual } from "@/components/study/chapter-visual";
 import { ChapterDiagram } from "@/components/study/chapter-diagram";
 import { ChapterHero } from "@/components/study/chapter-hero";
-import { TopicVisual, hasTopicVisuals } from "@/components/study/topic-visual";
+import { TopicVisual } from "@/components/study/topic-visual";
+import { MathText } from "@/components/ui/math-text";
 import { useStore } from "@/lib/store";
 import { cn, formatNumber } from "@/lib/utils";
 import type { PaperPattern, StudyBoard, StudyClass } from "@/lib/study-library";
@@ -53,7 +53,7 @@ const difficultyClass: Record<Difficulty, string> = {
 
 function BookLoading() {
   return (
-    <div className="grid min-h-[280px] place-items-center rounded-2xl border-2 border-dashed border-ink/20 bg-white/40 p-8 text-center">
+    <div className="grid min-h-[280px] place-items-center rounded-2xl border-2 border-dashed border-ink/20 bg-paper/40 p-8 text-center">
       <div>
         <Loader2 className="mx-auto h-7 w-7 animate-spin text-ink/35" />
         <p className="mt-3 text-sm font-semibold text-ink/60">Full chapter khul raha hai...</p>
@@ -85,7 +85,9 @@ function FoundationBox({ formula, t }: { formula: BookFormula; t: ToneStyle }) {
       <p className="mono-label flex items-center gap-1.5 text-ink/50">
         <GraduationCap className="h-3.5 w-3.5" /> Foundation · Class 11 base
       </p>
-      <p className={cn("serif mt-1 text-[17px] leading-snug text-ink/85", t.text)}>{formula.expression}</p>
+      <p className={cn("serif mt-1 text-[17px] leading-snug text-ink/85", t.text)}>
+        <MathText>{formula.expression}</MathText>
+      </p>
       <p className="mt-1 text-[11px] leading-relaxed text-cocoa">
         {formula.useWhen ? `${formula.useWhen} — ` : ""}
         {formula.meaning}
@@ -109,7 +111,7 @@ function ChapterMapFigure({ book, visual, st }: { book: ChapterBook; visual: Ret
       <div className="relative mt-4 grid items-center gap-3 lg:grid-cols-[1fr_auto_1.1fr]">
         <div className={cn("relative overflow-hidden rounded-2xl border-2 border-ink p-4 text-ink", st.bg, st.solidShadow)}>
           <ChapterVisual visual={visual} size={52} className="relative text-ink/70" />
-          <p className="serif relative mt-2 text-[15px] font-medium leading-snug text-ink/85">{book.definition}</p>
+          <p className="serif relative mt-2 text-[15px] font-medium leading-snug text-ink/85"><MathText>{book.definition}</MathText></p>
         </div>
         <div className="flex items-center justify-center text-ink/35">
           <ArrowRight className="h-5 w-5 rotate-90 lg:rotate-0" />
@@ -118,13 +120,13 @@ function ChapterMapFigure({ book, visual, st }: { book: ChapterBook; visual: Ret
           {book.topics.slice(0, 4).map((topic, index) => {
             const t = toneStyles[toneAt(index)];
             return (
-              <div key={topic.title} className="flex items-center gap-2 rounded-xl border-2 border-ink/15 bg-white/75 p-2.5">
+              <div key={topic.title} className="flex items-center gap-2 rounded-xl border-2 border-ink/15 bg-paper/75 p-2.5">
                 <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 border-ink/20 text-[10px] font-black text-ink", t.bg)}>
                   {index + 1}
                 </span>
                 <span className="flex-1 text-[12px] font-semibold leading-tight text-ink/75">
                   <span className="mr-1">{topicEmoji(topic.title, index)}</span>
-                  {topic.title}
+                  <MathText>{topic.title}</MathText>
                 </span>
               </div>
             );
@@ -151,7 +153,6 @@ export function BookNotes({ book, subject, chapter, wide = false }: { book: Chap
   const tone = subjectTone(subject);
   const st = toneStyles[tone];
   const visual = visualForChapter(chapter);
-  const topicVisuals = hasTopicVisuals(subject, chapter);
   const definitionLines = splitSentences(book.definition);
   return (
     <div className="space-y-6">
@@ -186,7 +187,7 @@ export function BookNotes({ book, subject, chapter, wide = false }: { book: Chap
             <div className="mt-3 space-y-2">
               {definitionLines.map((line, index) => (
                 <p key={line} className={cn("serif text-[16px] leading-8 text-cocoa", index === 0 && "dropcap")}>
-                  {line}
+                  <MathText>{line}</MathText>
                 </p>
               ))}
             </div>
@@ -194,12 +195,12 @@ export function BookNotes({ book, subject, chapter, wide = false }: { book: Chap
               <p className="mono-label flex items-center gap-1.5 text-ink/60">
                 🗣️ Hinglish mein samjho
               </p>
-              <p className="hand mt-2 text-[22px] leading-snug text-ink/85">{book.hinglish}</p>
+              <p className="hand mt-2 text-[22px] leading-snug text-ink/85"><MathText>{book.hinglish}</MathText></p>
               <span className="pointer-events-none absolute -bottom-6 -right-2 text-6xl opacity-15">{topicEmoji(chapter, 3)}</span>
             </div>
           </div>
           <aside className="relative space-y-3">
-            <div className="rounded-2xl border-2 border-ink/15 bg-white/75 p-4">
+            <div className="rounded-2xl border-2 border-ink/15 bg-paper/75 p-4">
               <p className="mono-label flex items-center gap-1.5 text-ink/50">
                 🎯 Learning outcomes
               </p>
@@ -259,7 +260,7 @@ export function BookNotes({ book, subject, chapter, wide = false }: { book: Chap
               <article
                 key={`${topic.title}-${index}`}
                 id={`topic-${index + 1}`}
-                className="notebook-lines relative scroll-mt-24 overflow-hidden rounded-[1.5rem] border-2 border-ink/20 bg-[#fffdf6] p-4 shadow-[0_16px_40px_-32px_rgba(11,11,12,0.7)] sm:p-5"
+                className="notebook-lines relative scroll-mt-24 overflow-hidden rounded-[1.5rem] border-2 border-ink/20 bg-paper p-4 shadow-[0_16px_40px_-32px_rgba(11,11,12,0.7)] sm:p-5"
               >
                 <span className={cn("absolute inset-y-0 left-0 w-2", t.bg)} />
                 <div className="relative sm:pl-2">
@@ -273,7 +274,7 @@ export function BookNotes({ book, subject, chapter, wide = false }: { book: Chap
                         <p className="text-[10px] font-semibold text-ink/50">Key idea + example</p>
                       </div>
                     </div>
-                    <span className="rounded-full border-2 border-ink/15 bg-white/70 px-2.5 py-0.5 text-[9px] font-bold text-ink/45">
+                    <span className="rounded-full border-2 border-ink/15 bg-paper/70 px-2.5 py-0.5 text-[9px] font-bold text-ink/45">
                       Topic {index + 1} / {book.topics.length}
                     </span>
                   </div>
@@ -281,24 +282,21 @@ export function BookNotes({ book, subject, chapter, wide = false }: { book: Chap
                     className="hand mt-3 text-3xl leading-tight text-ink underline decoration-4 underline-offset-4"
                     style={{ textDecorationColor: `var(--color-${topicTone})` }}
                   >
-                    {topic.title}
+                    <MathText>{topic.title}</MathText>
                   </h4>
-                  {topicVisuals ? (
-                    <div
-                      className={cn(
-                        "mt-3",
-                        wide
-                          ? cn("lg:mb-3 lg:w-[280px]", index % 2 === 0 ? "lg:float-right lg:ml-5" : "lg:float-left lg:mr-5")
-                          : "clear-both",
-                      )}
-                    >
-                      <TopicVisual subject={subject} chapter={chapter} index={index} title={topic.title} compact={!wide} />
-                    </div>
-                  ) : null}
+                  <div className="mt-3">
+                    <TopicVisual subject={subject} chapter={chapter} index={index} title={topic.title} compact={!wide} />
+                  </div>
                   <div className="mt-3 space-y-1.5">
                     {concept.map((line, lineIndex) => (
                       <p key={line} className={cn("serif text-[15px] leading-7 text-cocoa", lineIndex === 0 && "dropcap")}>
-                        {lineIndex === 0 ? <span className="marker-under">{line}</span> : line}
+                        {lineIndex === 0 ? (
+                          <span className="marker-under">
+                            <MathText>{line}</MathText>
+                          </span>
+                        ) : (
+                          <MathText>{line}</MathText>
+                        )}
                       </p>
                     ))}
                   </div>
@@ -308,14 +306,14 @@ export function BookNotes({ book, subject, chapter, wide = false }: { book: Chap
                       <p className="mono-label flex items-center gap-1.5 text-ink/55">
                         🧠 Hinglish samjho
                       </p>
-                      <p className="hand mt-1.5 text-[19px] leading-snug text-ink/80">{topic.hinglish}</p>
+                      <p className="hand mt-1.5 text-[19px] leading-snug text-ink/80"><MathText>{topic.hinglish}</MathText></p>
                     </div>
                     {example ? (
-                      <div className="rounded-xl border-2 border-ink/15 bg-white/80 p-3">
+                      <div className="rounded-xl border-2 border-ink/15 bg-paper/80 p-3">
                         <p className="mono-label flex items-center gap-1.5 text-ink/50">
                           ✍️ Example 1.{index + 1}
                         </p>
-                        <p className="serif mt-1.5 text-[13px] leading-relaxed text-ink/75">{example}</p>
+                        <p className="serif mt-1.5 text-[13px] leading-relaxed text-ink/75"><MathText>{example}</MathText></p>
                       </div>
                     ) : formula ? (
                       <FoundationBox formula={formula} t={t} />
@@ -330,14 +328,14 @@ export function BookNotes({ book, subject, chapter, wide = false }: { book: Chap
 
                   {cue ? (
                     <div className={cn("mt-3 flex items-start gap-3 rounded-xl border-2 border-ink/15 p-3", t.solidSoft)}>
-                      <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl border-2 border-ink/20 bg-white/50">
+                      <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl border-2 border-ink/20 bg-paper/50">
                         <ChapterVisual visual={visual} size={44} className="text-ink/65" />
                       </span>
                       <div>
                         <p className="mono-label flex items-center gap-1.5 text-ink/55">
                           📌 Visual cue 1.{index + 1}
                         </p>
-                        <p className="mt-1 text-[11px] leading-relaxed text-ink/65">{cue}</p>
+                        <p className="mt-1 text-[11px] leading-relaxed text-ink/65"><MathText>{cue}</MathText></p>
                         <p className="mt-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-ink/35">
                           in-house diagram · notebook page
                         </p>
@@ -374,7 +372,7 @@ export function BookNotes({ book, subject, chapter, wide = false }: { book: Chap
               return (
                 <li key={point} className="flex gap-2.5 rounded-xl border-2 border-ink/10 bg-paper/60 p-2.5 text-[12px] leading-relaxed text-ink/80">
                   <span className={cn("mt-1 h-2.5 w-2.5 shrink-0 rounded-full border border-ink/20", t.bg)} />
-                  <span>{point}</span>
+                  <span><MathText>{point}</MathText></span>
                 </li>
               );
             })}
@@ -394,7 +392,7 @@ export function BookNotes({ book, subject, chapter, wide = false }: { book: Chap
             {book.mistakes.map((mistake) => (
               <li key={mistake} className="flex gap-2.5 rounded-xl border-2 border-ink/10 bg-paper/60 p-2.5 text-[12px] leading-relaxed text-ink/80">
                 <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full border border-ink/20 bg-ink/70" />
-                <span>{mistake}</span>
+                <span><MathText>{mistake}</MathText></span>
               </li>
             ))}
           </ul>
@@ -415,25 +413,25 @@ export function BookNotes({ book, subject, chapter, wide = false }: { book: Chap
           {book.examples.map((example, index) => {
             const t = toneStyles[toneAt(index + 2)];
             return (
-              <article key={`${example.question}-${index}`} className="notebook-lines relative overflow-hidden rounded-[1.5rem] border-2 border-ink/20 bg-white/80 p-4 sm:p-5">
+              <article key={`${example.question}-${index}`} className="notebook-lines relative overflow-hidden rounded-[1.5rem] border-2 border-ink/20 bg-paper/80 p-4 sm:p-5">
                 <div className="relative flex items-start gap-3">
                   <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-ink text-[11px] font-black text-ink", t.bg, t.solidShadow)}>
                     {index + 1}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="serif text-[16px] leading-7 text-ink/85">{example.question}</p>
+                    <p className="serif text-[16px] leading-7 text-ink/85"><MathText>{example.question}</MathText></p>
                     <ol className="mt-3 space-y-1.5">
                       {example.steps.map((step, stepIndex) => (
                         <li key={`${step}-${stepIndex}`} className="flex gap-2.5 text-[12px] leading-relaxed text-ink/70">
                           <span className={cn("mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border border-ink/15 text-[10px] font-bold text-ink", t.soft)}>
                             {stepIndex + 1}
                           </span>
-                          <span>{step}</span>
+                          <span><MathText>{step}</MathText></span>
                         </li>
                       ))}
                     </ol>
                     <p className={cn("mt-3 rounded-xl border-2 border-ink/20 px-3 py-2 text-[12px] font-bold leading-relaxed text-ink/85", t.soft)}>
-                      ✅ Answer: <span className="marker-under-mint">{example.answer}</span>
+                      ✅ Answer: <span className="marker-under-mint"><MathText>{example.answer}</MathText></span>
                     </p>
                   </div>
                 </div>
@@ -461,7 +459,7 @@ export function BookNotes({ book, subject, chapter, wide = false }: { book: Chap
             <ul className="space-y-1.5">
               {book.visualCues.map((cue) => (
                 <li key={cue} className="text-[12px] font-medium leading-relaxed text-ink/70">
-                  • {cue}
+                  • <MathText>{cue}</MathText>
                 </li>
               ))}
             </ul>
@@ -479,8 +477,8 @@ export function BookNotes({ book, subject, chapter, wide = false }: { book: Chap
           </div>
           <ul className="mt-3 flex flex-wrap gap-1.5">
             {book.references.map((reference) => (
-              <li key={reference} className="rounded-full border-2 border-ink/15 bg-white/70 px-2.5 py-1 text-[10px] leading-relaxed text-ink/60">
-                {reference}
+              <li key={reference} className="rounded-full border-2 border-ink/15 bg-paper/70 px-2.5 py-1 text-[10px] leading-relaxed text-ink/60">
+                <MathText>{reference}</MathText>
               </li>
             ))}
           </ul>
@@ -495,7 +493,7 @@ function BookShortNotes({ book, practiceHref, subject }: { book: ChapterBook; pr
   const mainTone = subjectTone(subject);
   const main = toneStyles[mainTone];
   return (
-    <div className="relative overflow-hidden rounded-[1.75rem] border-2 border-ink/20 bg-[#fffaf0] p-4 sm:p-5">
+    <div className="relative overflow-hidden rounded-[1.75rem] border-2 border-ink/20 bg-paper p-4 sm:p-5">
       <div className="pointer-events-none absolute inset-0 dot-grid opacity-[0.12]" />
       <div className="relative flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -516,8 +514,8 @@ function BookShortNotes({ book, practiceHref, subject }: { book: ChapterBook; pr
         <div className="relative overflow-hidden rounded-[1.5rem] bg-ink p-5 text-paper">
           <div className={cn("pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full opacity-30 blur-2xl", main.bg)} />
           <p className={cn("mono-label", main.text)}>Core idea</p>
-          <p className="serif mt-2 text-[26px] leading-[1.08] text-paper">{book.definition}</p>
-          <p className="mt-3 border-t border-paper/15 pt-3 text-[13px] leading-6 text-paper/60">{book.hinglish}</p>
+          <p className="serif mt-2 text-[26px] leading-[1.08] text-paper"><MathText>{book.definition}</MathText></p>
+          <p className="mt-3 border-t border-paper/15 pt-3 text-[13px] leading-6 text-paper/60"><MathText>{book.hinglish}</MathText></p>
           <div className="mt-4 flex items-center gap-2 text-[10px] text-paper/35">
             <GitBranch className={cn("h-3.5 w-3.5", main.text)} />
             Yahan se saare recall points nikle hain.
@@ -537,7 +535,7 @@ function BookShortNotes({ book, practiceHref, subject }: { book: ChapterBook; pr
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <p className="mono-label text-ink/40">Recall point</p>
-                <p className="mt-1.5 pr-6 text-[14px] font-semibold leading-snug text-ink/80">{line}</p>
+                <p className="mt-1.5 pr-6 text-[14px] font-semibold leading-snug text-ink/80"><MathText>{line}</MathText></p>
               </article>
             );
           })}
@@ -554,23 +552,23 @@ function BookShortNotes({ book, practiceHref, subject }: { book: ChapterBook; pr
               const t = toneStyles[toneAt(index)];
               return (
                 <div key={`${item.expression}-${item.meaning}`} className={cn("rounded-xl border-2 bg-ink p-3 text-paper", t.border)}>
-                  <p className={cn("serif text-[18px] leading-snug", t.text)}>{item.expression}</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-paper/50">{item.meaning}</p>
+                  <p className={cn("serif text-[18px] leading-snug", t.text)}><MathText>{item.expression}</MathText></p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-paper/50"><MathText>{item.meaning}</MathText></p>
                 </div>
               );
             })}
           </div>
         </section>
 
-        <section className="rounded-2xl border-2 border-red-900/15 bg-red-50/70 p-4">
-          <p className="mono-label flex items-center gap-2 text-red-900/45">
+        <section className="rounded-2xl border-2 border-coral/30 bg-coral/15 p-4">
+          <p className="mono-label flex items-center gap-2 text-ink/45">
             <AlertTriangle className="h-3.5 w-3.5" /> Exam traps
           </p>
           <ul className="mt-3 space-y-2">
             {book.mistakes.slice(0, 4).map((mistake) => (
               <li key={mistake} className="flex gap-2 text-[12px] leading-relaxed text-ink/65">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-red-800/50" />
-                <span>{mistake}</span>
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-coral/60" />
+                <span><MathText>{mistake}</MathText></span>
               </li>
             ))}
           </ul>
@@ -599,26 +597,26 @@ function FallbackNotes({ material, chapter }: { material: ChapterMaterial; chapt
       {material.notes.map((section, index) => {
         const t = toneStyles[toneAt(index)];
         return (
-          <article key={section.title} className="relative overflow-hidden rounded-2xl border-2 border-ink/10 bg-white/60 p-4">
+          <article key={section.title} className="relative overflow-hidden rounded-2xl border-2 border-ink/10 bg-paper/60 p-4">
             <span className={cn("absolute inset-y-0 left-0 w-1.5", t.bg)} />
             <div className="flex items-start gap-3">
               <span className={cn("serif mt-0.5 text-2xl leading-none text-ink/25", t.text)}>{String(index + 1).padStart(2, "0")}</span>
               <div className="min-w-0 flex-1">
-                <h3 className="display text-xl leading-tight sm:text-2xl">{section.title}</h3>
-                <p className="serif mt-2 text-[17px] leading-8 text-ink/75">{section.body}</p>
+                <h3 className="display text-xl leading-tight sm:text-2xl"><MathText>{section.title}</MathText></h3>
+                <p className="serif mt-2 text-[17px] leading-8 text-ink/75"><MathText>{section.body}</MathText></p>
                 {section.bullets?.length ? (
                   <ul className="mt-3 space-y-1.5">
                     {section.bullets.map((bullet) => (
                       <li key={bullet} className="flex gap-2 text-[12px] leading-relaxed text-ink/60">
                         <span className={cn("mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full", t.bg)} />
-                        <span>{bullet}</span>
+                        <span><MathText>{bullet}</MathText></span>
                       </li>
                     ))}
                   </ul>
                 ) : null}
                 {section.margin ? (
                   <p className="hand mt-3 rotate-[-0.7deg] border-l-2 border-tangerine/70 bg-tangerine/15 px-3 py-2 text-[13px] leading-snug text-ink/65">
-                    {section.margin}
+                    <MathText>{section.margin}</MathText>
                   </p>
                 ) : null}
               </div>
@@ -887,7 +885,7 @@ export function MaterialBook({
               <span className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-ink", st.bg)}>
                 {subject} / chapter desk
               </span>
-              <span className="rounded-full border border-ink/20 bg-white/50 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-ink/55">
+              <span className="rounded-full border border-ink/20 bg-paper/50 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-ink/55">
                 {board.short} · {scope}
               </span>
             </div>
@@ -944,7 +942,7 @@ export function MaterialBook({
                       onChange={(event) => setDraft(event.target.value)}
                       rows={3}
                       placeholder="Apna note likho: doubt, trick, ya jo yaad rakhna hai."
-                      className="mt-2 w-full resize-y rounded-xl border-2 border-ink/15 bg-white/75 p-2.5 text-[12px] leading-relaxed text-ink/75 outline-none placeholder:text-ink/35 focus-visible:border-ink/40 focus-visible:ring-2 focus-visible:ring-ink/15"
+                      className="mt-2 w-full resize-y rounded-xl border-2 border-ink/15 bg-paper/75 p-2.5 text-[12px] leading-relaxed text-ink/75 outline-none placeholder:text-ink/35 focus-visible:border-ink/40 focus-visible:ring-2 focus-visible:ring-ink/15"
                     />
                     <button
                       type="button"
@@ -957,7 +955,7 @@ export function MaterialBook({
                     {annotations.length ? (
                       <ul className="mt-3 space-y-2">
                         {annotations.map((annotation) => (
-                          <li key={annotation.id} className="group rounded-xl border border-ink/10 bg-white/70 p-2.5">
+                          <li key={annotation.id} className="group rounded-xl border border-ink/10 bg-paper/70 p-2.5">
                             <p className="text-[12px] leading-relaxed text-ink/70">{annotation.text}</p>
                             <div className="mt-1.5 flex items-center justify-between gap-2">
                               <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-ink/30">
@@ -967,7 +965,7 @@ export function MaterialBook({
                                 type="button"
                                 onClick={() => removeAnnotation(annotation.id)}
                                 aria-label={`Delete annotation: ${annotation.text.slice(0, 40)}`}
-                                className="rounded-full p-1 text-ink/30 transition hover:bg-red-50 hover:text-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/25"
+                                className="rounded-full p-1 text-ink/30 transition hover:bg-coral/20 hover:text-ink/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/25"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
@@ -1029,20 +1027,20 @@ export function MaterialBook({
                             className={cn("relative overflow-hidden rounded-xl border-2 bg-ink p-4 text-paper", t.border)}
                           >
                             <div className={cn("pointer-events-none absolute -right-8 -top-8 h-20 w-20 rounded-full opacity-30 blur-2xl", t.bg)} />
-                            <p className={cn("serif relative text-[19px] leading-snug", t.text)}>{item.expression}</p>
-                            <p className="relative mt-1 text-[11px] leading-relaxed text-paper/55">{item.meaning}</p>
+                            <p className={cn("serif relative text-[19px] leading-snug", t.text)}><MathText>{item.expression}</MathText></p>
+                            <p className="relative mt-1 text-[11px] leading-relaxed text-paper/55"><MathText>{item.meaning}</MathText></p>
                             {item.variables.length ? (
                               <ul className="relative mt-2 space-y-1 border-t border-paper/10 pt-2">
                                 {item.variables.map((variable) => (
                                   <li key={variable} className="text-[10px] leading-relaxed text-paper/45">
-                                    {variable}
+                                    <MathText>{variable}</MathText>
                                   </li>
                                 ))}
                               </ul>
                             ) : null}
                             {item.useWhen ? (
                               <p className={cn("relative mt-2 rounded-lg px-2 py-1 text-[10px] leading-relaxed text-ink/70", t.bg)}>
-                                Use when: {item.useWhen}
+                                Use when: <MathText>{item.useWhen}</MathText>
                               </p>
                             ) : null}
                           </section>
@@ -1052,14 +1050,14 @@ export function MaterialBook({
                       material.formulas.map((group, groupIndex) => {
                         const t = toneStyles[toneAt(groupIndex)];
                         return (
-                          <section key={group.title} className={cn("rounded-xl border-2 bg-white/70 p-4", t.border)}>
-                            <h3 className="mono-label text-ink/45">{group.title}</h3>
-                            {group.line ? <p className="mt-1 text-[10px] leading-relaxed text-ink/40">{group.line}</p> : null}
+                          <section key={group.title} className={cn("rounded-xl border-2 bg-paper/70 p-4", t.border)}>
+                            <h3 className="mono-label text-ink/45"><MathText>{group.title}</MathText></h3>
+                            {group.line ? <p className="mt-1 text-[10px] leading-relaxed text-ink/40"><MathText>{group.line}</MathText></p> : null}
                             <div className="mt-3 space-y-3">
                               {group.items.map((item) => (
                                 <div key={item.expression} className={cn("border-l-4 pl-3", t.borderSolid)}>
-                                  <p className="serif text-[19px] leading-snug text-ink/85">{item.expression}</p>
-                                  {item.note ? <p className="mt-0.5 text-[10px] leading-relaxed text-ink/40">{item.note}</p> : null}
+                                  <p className="serif text-[19px] leading-snug text-ink/85"><MathText>{item.expression}</MathText></p>
+                                  {item.note ? <p className="mt-0.5 text-[10px] leading-relaxed text-ink/40"><MathText>{item.note}</MathText></p> : null}
                                 </div>
                               ))}
                             </div>
@@ -1111,7 +1109,7 @@ export function MaterialBook({
 
                 <div className="space-y-2.5">
                   {filteredBank.map((item, index) => (
-                    <details key={item.question} className="group rounded-xl border-2 border-ink/10 bg-white/60 open:border-ink/25 open:bg-white/85">
+                    <details key={item.question} className="group rounded-xl border-2 border-ink/10 bg-paper/60 open:border-ink/25 open:bg-paper/85">
                       <summary className="flex cursor-pointer list-none items-start gap-3 p-3.5">
                         <span className={cn("mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-ink/10 text-[10px] font-bold text-ink/60", toneStyles[toneAt(index)].soft)}>
                           {index + 1}

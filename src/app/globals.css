@@ -58,6 +58,25 @@ body {
   touch-action: manipulation;
 }
 
+[data-reader-theme="dark"] .study-reader-page {
+  filter: invert(0.92) hue-rotate(180deg);
+}
+
+[data-reader-theme="dark"] .study-reader-page img,
+[data-reader-theme="dark"] .study-reader-page video,
+[data-reader-theme="dark"] .study-reader-page canvas,
+[data-reader-theme="dark"] .study-reader-page picture,
+[data-reader-theme="dark"] .study-reader-page .no-invert {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+@media print {
+  [data-reader-theme="dark"] .study-reader-page {
+    filter: none !important;
+    background: #fff !important;
+  }
+}
+
 button,
 a,
 [role="button"] {

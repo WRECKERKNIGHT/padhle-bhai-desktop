@@ -6,6 +6,7 @@ import { BookNotes } from "@/components/study/material-book";
 import { ChapterVisual } from "@/components/study/chapter-visual";
 import { hasTopicVisuals } from "@/components/study/topic-visual";
 import { BookPrintButton } from "@/components/study/book-print-button";
+import { ReaderThemeToggle } from "@/components/study/reader-theme-toggle";
 import { subjectTone, toneStyles, type ToneStyle } from "@/lib/accents";
 import { visualForChapter } from "@/lib/study-library";
 import { topicEmoji } from "@/lib/topic-emoji";
@@ -125,12 +126,13 @@ export default async function StudyBookPage({ searchParams }: { searchParams: Se
       : "/app/practice";
 
   return (
-    <main className="min-h-screen bg-[#efe9dc] text-ink print:bg-white">
+    <main className="study-reader-page min-h-screen bg-[#efe9dc] text-ink print:bg-white">
       <style>{`
-        @media print {
+          @media print {
           @page { margin: 14mm; }
           body { background: #fff !important; }
           .print-hide { display: none !important; }
+          .study-reader-page { filter: none !important; background: #fff !important; }
           .print-sheet { box-shadow: none !important; border: 0 !important; padding: 0 !important; max-width: none !important; }
           article, section { break-inside: avoid; }
         }
@@ -152,6 +154,7 @@ export default async function StudyBookPage({ searchParams }: { searchParams: Se
             >
               Practice <ArrowRight className="h-3.5 w-3.5" />
             </Link>
+            <ReaderThemeToggle />
             <BookPrintButton />
           </div>
         </div>

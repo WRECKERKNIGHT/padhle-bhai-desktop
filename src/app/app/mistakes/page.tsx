@@ -36,7 +36,7 @@ export default function MistakesPage() {
         <div>
           <h1 className="display text-4xl sm:text-5xl">The questions that got you.</h1>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-paper/50">
-            Every wrong answer lands here. It leaves after you get it right twice in practice â€” or when you
+            Every wrong answer lands here. It leaves after you get it right twice in practice - or when you
             can honestly say you get it. No hiding, no re-reading.
           </p>
         </div>

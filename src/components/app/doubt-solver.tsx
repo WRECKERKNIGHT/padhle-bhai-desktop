@@ -24,6 +24,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { prepareImage } from "@/lib/image";
 import { speakPet, stopPetVoice } from "@/lib/pet-voice";
 import { useStore } from "@/lib/store";
+import { MathText } from "@/components/ui/math-text";
 import { coachPrompts } from "@/lib/upgrades";
 import { cn } from "@/lib/utils";
 
@@ -103,7 +104,7 @@ function TeacherBoard({
     <section className="mt-5 overflow-hidden rounded-[1.75rem] border border-line bg-ink-2" aria-live="polite">
       <div className="flex items-center gap-3 border-b border-line/70 bg-ink/60 px-4 py-3 sm:px-6">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-lime/30 bg-lime/10 text-2xl animate-float">
-          🧑‍🏫
+          <GraduationCap className="h-5 w-5 text-lime" />
         </span>
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 text-xs font-semibold text-paper">
@@ -144,7 +145,7 @@ function TeacherBoard({
             backgroundSize: "18px 18px",
           }}
         >
-          <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-paper/85">{current.body}</p>
+          <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-paper/85"><MathText>{current.body}</MathText></p>
         </div>
 
         <div className="mt-4 flex gap-1">
