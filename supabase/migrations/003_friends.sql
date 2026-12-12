@@ -6,7 +6,7 @@ alter table public.profiles
 create unique index if not exists profiles_friend_code_key on public.profiles (friend_code);
 
 update public.profiles
-set friend_code = 'PB-' || upper(substr(encode(gen_random_bytes(4), 'hex'), 1, 6))
+set friend_code = 'PB-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6))
 where friend_code is null or friend_code = '';
 
 create or replace function public.set_friend_code()
@@ -16,7 +16,7 @@ set search_path = public
 as $$
 begin
   if new.friend_code is null or new.friend_code = '' then
-    new.friend_code := 'PB-' || upper(substr(encode(gen_random_bytes(4), 'hex'), 1, 6));
+    new.friend_code := 'PB-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6));
   end if;
   return new;
 end;

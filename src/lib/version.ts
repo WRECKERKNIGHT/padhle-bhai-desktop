@@ -1,4 +1,4 @@
-export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION?.trim() || "2.0.17";
+export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION?.trim() || "2.0.18";
 
 export const RELEASE_REPO =
   process.env.NEXT_PUBLIC_RELEASE_REPO?.trim() || "WRECKERKNIGHT/padhle-bhai-desktop";
