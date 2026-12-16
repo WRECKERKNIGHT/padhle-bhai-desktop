@@ -156,7 +156,7 @@ export const resources: Resource[] = [
   },
   {
     id: "imu-sample-english",
-    title: "IMU-CET UG English sample paper",
+    title: "Merchant Navy (IMU-CET) UG English sample paper",
     kind: "pyq",
     source: "Indian Maritime University official",
     url: "https://www.imu.edu.in/imunew/uploads/files/admissions/2024/SampleQP_UG_English_23042024.pdf",
@@ -166,7 +166,7 @@ export const resources: Resource[] = [
   },
   {
     id: "imu-sample-ug",
-    title: "IMU-CET UG sample paper",
+    title: "Merchant Navy (IMU-CET) UG sample paper",
     kind: "pyq",
     source: "Indian Maritime University official",
     url: "https://www.imu.edu.in/images/CET2020/01%20Sample%20QP%20-%20UG%20(except%20BBA)%20CET.pdf",

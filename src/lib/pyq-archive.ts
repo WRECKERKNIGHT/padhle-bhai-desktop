@@ -365,7 +365,7 @@ const archiveDesks: PyqArchiveEntry[] = [
   {
     id: "archive-imucet",
     examSlug: "imucet",
-    examName: "IMU-CET",
+    examName: "Merchant Navy",
     year: "all",
     label: "Admissions desk",
     paper: "Notifications & samples",
@@ -381,7 +381,7 @@ const imuSamplePapers: PyqArchiveEntry[] = [
   {
     id: "imucet-2024-english-sample",
     examSlug: "imucet",
-    examName: "IMU-CET",
+    examName: "Merchant Navy",
     year: 2024,
     label: "UG English sample paper",
     paper: "UG CET English",
@@ -394,7 +394,7 @@ const imuSamplePapers: PyqArchiveEntry[] = [
   {
     id: "imucet-2020-ug-sample",
     examSlug: "imucet",
-    examName: "IMU-CET",
+    examName: "Merchant Navy",
     year: 2020,
     label: "UG sample paper",
     paper: "UG CET except BBA",

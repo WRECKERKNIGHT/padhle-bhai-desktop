@@ -80,6 +80,8 @@ export function PetChat() {
   const [voiceOn, setVoiceOn] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const sendRef = useRef<(text: string) => Promise<void>>(() => Promise.resolve());
+
 
   const today = mounted ? planForToday(planner) : null;
   const todayBlocks = today?.blocks.filter((block) => block.kind !== "rest") ?? [];
@@ -180,6 +182,10 @@ export function PetChat() {
   }
 
   useEffect(() => {
+    sendRef.current = send;
+  });
+
+  useEffect(() => {
     function onAsk(event: Event) {
       const detail = (event as CustomEvent<AskPetPayload>).detail;
       if (!detail?.prompt) return;
@@ -189,11 +195,11 @@ export function PetChat() {
       const text = `Is question ko concept, method, hints aur final answer ke saath solve karo:\n${detail.prompt}${optionText}`;
       setOpen(true);
       setInput(text.slice(0, 500));
-      window.setTimeout(() => send(text), 250);
+      window.setTimeout(() => void sendRef.current(text), 250);
     }
     window.addEventListener("padhle:ask-pet", onAsk);
     return () => window.removeEventListener("padhle:ask-pet", onAsk);
-  });
+  }, []);
 
   async function sendImage(file: File | undefined) {
     if (!file || busy) return;

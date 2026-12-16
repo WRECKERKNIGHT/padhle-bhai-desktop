@@ -93,12 +93,12 @@ export const exams: Exam[] = [
   },
   {
     slug: "imucet",
-    name: "IMUCET",
-    short: "IMU-CET",
-    blurb: "The Indian Maritime University entrance. 200 MCQs across English, aptitude, physics, chemistry and maths, with 0.25 negative marking.",
+    name: "Merchant Navy",
+    short: "Merchant Navy",
+    blurb: "IMU-CET plus sponsorship routes for DNS, nautical science and marine engineering. Written paper, medical, company interview and seat — one prep lane.",
     date: "2027-05-23",
     subjects: ["Physics", "Chemistry", "Mathematics", "General"],
-    seats: "IMU · Merchant navy",
+    seats: "IMU · Sponsored cadets",
   },
   {
     slug: "state-cet",

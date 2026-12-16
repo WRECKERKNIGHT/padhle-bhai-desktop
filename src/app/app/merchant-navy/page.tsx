@@ -1,0 +1,229 @@
+"use client";
+
+import { useState } from "react";
+import { Anchor, BadgeCheck, BookOpen, Building2, ClipboardCheck, HelpCircle, Mic, Target } from "lucide-react";
+import {
+  MerchantNavyHeader,
+  MerchantNavyLaneCard,
+  MerchantNavyOfficialLink,
+  MerchantNavyPetGuide,
+  MerchantNavySetupCard,
+  MerchantNavyStatusPill,
+  MerchantNavyTabs,
+  MerchantNavyTipStrip,
+} from "@/components/merchant-navy/merchant-navy-ui";
+import { ButtonLink } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
+import { VividStat, VividStatGrid } from "@/components/ui/vivid";
+import {
+  loadMerchantNavyInterviewHistory,
+  merchantNavyColleges,
+  merchantNavyCompanies,
+  merchantNavyDoubts,
+  merchantNavyInterviewQuestions,
+  merchantNavyInterviewTips,
+  merchantNavyWrittenQuestions,
+  type MerchantNavyInterviewRecord,
+} from "@/lib/merchant-navy";
+import { useStore } from "@/lib/store";
+import { useMounted } from "@/lib/use-mounted";
+
+const lanes = [
+  {
+    href: "/app/merchant-navy/eligibility",
+    title: "Eligibility",
+    body: "Check your subject stream, marks, age and medical readiness before you spend a single rupee.",
+    icon: BadgeCheck,
+    tone: "lime" as const,
+    meta: "Start here",
+  },
+  {
+    href: "/app/merchant-navy/interview",
+    title: "Interview coach",
+    body: "Answer real sponsor questions. PET rates the structure, keywords and safety sense.",
+    icon: Mic,
+    tone: "sky" as const,
+    meta: "PET rated",
+  },
+  {
+    href: "/app/merchant-navy/written",
+    title: "Written drill",
+    body: "Physics, chemistry, maths, English, aptitude and maritime basics in one timed lane.",
+    icon: ClipboardCheck,
+    tone: "tangerine" as const,
+    meta: "16 drills",
+  },
+  {
+    href: "/app/merchant-navy/companies",
+    title: "Companies & colleges",
+    body: "Track official company desks, selection steps and institute routes by batch.",
+    icon: Building2,
+    tone: "butter" as const,
+    meta: "Official links",
+  },
+  {
+    href: "/app/merchant-navy/doubts",
+    title: "Navy doubts",
+    body: "Medical, fees, bonds, documents and life at sea — answered without agent nonsense.",
+    icon: HelpCircle,
+    tone: "berry" as const,
+    meta: "16 FAQs",
+  },
+  {
+    href: "/exams/imucet",
+    title: "IMU-CET paper",
+    body: "Keep the written entrance paper in the same loop as your sponsorship prep.",
+    icon: BookOpen,
+    tone: "mint" as const,
+    meta: "Exam desk",
+  },
+];
+
+export default function MerchantNavyHubPage() {
+  const mounted = useMounted();
+  const profile = useStore((state) => state.profile);
+  const [history] = useState<MerchantNavyInterviewRecord[]>(() => loadMerchantNavyInterviewHistory());
+
+  if (!mounted) return <PageLoader label="Merchant Navy control room khul raha hai" />;
+
+  const wrongExam = profile && profile.exam !== "imucet";
+
+  return (
+    <div className="mx-auto max-w-6xl">
+      <MerchantNavyHeader
+        kicker="Merchant Navy"
+        title={
+          <>
+            Sponsorship <span className="serif italic">without the noise.</span>
+          </>
+        }
+        body="One place for IMU-CET, company forms, interviews, medical doubts and the first contract. Pick your batch, then let PET keep you moving."
+        actions={
+          <>
+            <ButtonLink href="/app/merchant-navy/interview" size="md">
+              <Mic className="h-4 w-4" /> Practice interview
+            </ButtonLink>
+            <ButtonLink href="/merchant-navy" variant="outline" size="md">
+              Public guide
+            </ButtonLink>
+          </>
+        }
+      />
+      <MerchantNavyTabs active="/app/merchant-navy" />
+
+      {wrongExam ? (
+        <div className="ink-card mt-4 flex flex-col gap-3 border-lime/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs leading-relaxed text-paper/55">
+            Your profile is on {profile.exam}. Switch to Merchant Navy in onboarding to see this lane in your nav.
+          </p>
+          <ButtonLink href="/start" variant="outline" size="sm">
+            Switch exam
+          </ButtonLink>
+        </div>
+      ) : null}
+
+      <VividStatGrid className="mt-6">
+        <VividStat tone="lime" icon={Building2} value={`${merchantNavyCompanies.length}`} label="Official desks" hint="Companies + authority" />
+        <VividStat tone="sky" icon={Mic} value={`${merchantNavyInterviewQuestions.length}`} label="Interview questions" hint="PET rated" />
+        <VividStat tone="tangerine" icon={ClipboardCheck} value={`${merchantNavyWrittenQuestions.length}`} label="Written drills" hint="All topics" />
+        <VividStat tone="mint" icon={Target} value={`${history.length}`} label="Answers practised" hint="On this device" />
+        <VividStat tone="butter" icon={Anchor} value={`${merchantNavyColleges.length}`} label="College routes" hint="Compare intake" />
+        <VividStat tone="berry" icon={HelpCircle} value={`${merchantNavyDoubts.length}`} label="Doubts covered" hint="Ask PET free" />
+      </VividStatGrid>
+
+      <div className="mt-6 grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
+        <MerchantNavySetupCard />
+        <MerchantNavyPetGuide
+          title="PET is the mentor for this lane."
+          body="Ask anything — sponsorship, medical, fees, confidence or why a company asks a question. It opens the same pet chat you already use."
+          prompt="I am preparing for Merchant Navy. Give me a 7-day plan for sponsorship forms, IMU-CET and interview practice."
+          actions={[
+            { label: "Plan my batch", prompt: "Make a Merchant Navy prep plan for my batch and year." },
+            { label: "Explain sponsorship", prompt: "Explain Merchant Navy sponsorship in simple Hinglish." },
+            { label: "Fix my intro", prompt: "Help me write a 60-second Merchant Navy interview introduction." },
+          ]}
+          tone="sky"
+        />
+      </div>
+
+      <section className="mt-8">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="mono-label text-lime">Pick one lane</p>
+            <h2 className="display mt-1 text-3xl">What do you want to fix first?</h2>
+          </div>
+          <span className="hidden text-xs text-paper/30 sm:block">Everything stays on this device.</span>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {lanes.map((lane) => (
+            <MerchantNavyLaneCard key={lane.href} {...lane} />
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-8 grid gap-4 lg:grid-cols-[1fr_1fr]">
+        <div className="ink-card p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="mono-label text-lime">Latest practice</p>
+              <h2 className="display mt-1 text-2xl">Interview history</h2>
+            </div>
+            <ButtonLink href="/app/merchant-navy/interview" variant="ghost" size="sm">
+              Practice <Anchor className="h-3.5 w-3.5" />
+            </ButtonLink>
+          </div>
+          {history.length ? (
+            <div className="mt-4 space-y-2">
+              {history.slice(0, 4).map((record) => (
+                <div key={record.id} className="rounded-xl border border-line bg-paper/[0.03] p-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="text-xs font-semibold leading-snug text-paper/75">{record.question}</p>
+                    <span className="rounded-full bg-lime px-2 py-0.5 text-[10px] font-bold text-ink">{record.score}/10</span>
+                  </div>
+                  <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-paper/40">{record.answer}</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-4 rounded-xl border border-dashed border-line p-6 text-center">
+              <p className="text-sm font-semibold text-paper/70">No answers yet.</p>
+              <p className="mt-1 text-xs leading-relaxed text-paper/40">
+                One answer a day beats ten notes. Start with the warm-up question.
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div className="ink-card p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="mono-label text-lime">Official desks</p>
+              <h2 className="display mt-1 text-2xl">Forms change. Links don&apos;t lie.</h2>
+            </div>
+            <ButtonLink href="/app/merchant-navy/companies" variant="ghost" size="sm">
+              All desks
+            </ButtonLink>
+          </div>
+          <div className="mt-4 space-y-2">
+            {merchantNavyCompanies.slice(0, 6).map((company) => (
+              <div key={company.id} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-paper/[0.03] px-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-paper/80">{company.shortName}</p>
+                  <p className="truncate text-[10px] text-paper/35">{company.category}</p>
+                </div>
+                <MerchantNavyStatusPill status={company.formStatus} />
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {merchantNavyCompanies[12]?.url ? (
+              <MerchantNavyOfficialLink href={merchantNavyCompanies[12].url} label="IMU admissions" />
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      <MerchantNavyTipStrip tips={merchantNavyInterviewTips} />
+    </div>
+  );
+}

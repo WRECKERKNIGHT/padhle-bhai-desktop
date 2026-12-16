@@ -10,7 +10,7 @@ import { examSources } from "@/lib/study-library";
 export const metadata: Metadata = {
   title: "Exams",
   description:
-    "Exam desks for JEE Main, JEE Advanced, NEET, CBSE, CUET, BITSAT, NDA, Olympiads and state CETs. Pick your paper.",
+    "Exam desks for JEE Main, JEE Advanced, NEET, CBSE, CUET, BITSAT, NDA, Merchant Navy, Olympiads and state CETs. Pick your paper.",
   alternates: { canonical: "/exams" },
 };
 
@@ -48,6 +48,14 @@ export default function ExamsPage() {
           Same desk, different syllabus, different countdown. Choose an exam to see what it actually tests,
           how the daily missions change, and where to start.
         </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <ButtonLink href="/merchant-navy" size="sm">
+            Merchant Navy prep lane <ArrowRight className="h-3.5 w-3.5" />
+          </ButtonLink>
+          <Link href="/exams/imucet" className="inline-flex h-9 items-center rounded-full border border-line px-4 text-sm text-paper/60 transition hover:border-paper/40 hover:text-paper">
+            IMU-CET paper desk
+          </Link>
+        </div>
 
         <StateBoardExplorer />
 

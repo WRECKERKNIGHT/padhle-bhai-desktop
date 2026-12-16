@@ -46,8 +46,8 @@ const jsonLd = {
       "@type": "Organization",
       name: "PADHLE MITTAR",
       url: siteUrl,
-      description:
-        "An independent exam-prep desk for JEE, NEET, CBSE and CUET students. Three daily missions, a mistake bank and a pet coach.",
+    description:
+      "An independent exam-prep desk for JEE, NEET, CBSE, CUET and Merchant Navy students. Three daily missions, a mistake bank and a pet coach.",
     },
     {
       "@type": "WebSite",
@@ -96,8 +96,11 @@ export default function Home() {
             <a href="#pet" className="transition hover:text-paper">
               The pet
             </a>
-            <Link href="/exams" className="transition hover:text-paper">
+            <Link href="/exams" prefetch={false} className="transition hover:text-paper">
               Exams
+            </Link>
+            <Link href="/merchant-navy" className="transition hover:text-paper">
+              Merchant Navy
             </Link>
             <Link href="/resources" className="transition hover:text-paper">
               Resources
@@ -123,7 +126,7 @@ export default function Home() {
             >
               Log in
             </Link>
-            <ButtonLink href="/start" size="sm">
+            <ButtonLink href="/start" prefetch={false} size="sm">
               Start free
               <ArrowRight className="h-3.5 w-3.5" />
             </ButtonLink>
@@ -211,7 +214,7 @@ export default function Home() {
                 <span className="text-lime">PADHLE MITTAR</span> replaces the vague guilt with one tiny,
                 specific instruction. Do that, and tomorrow's instruction gets easier.
               </p>
-              <ButtonLink href="/app/practice" size="md" className="shrink-0">
+              <ButtonLink href="/app/practice" prefetch={false} size="md" className="shrink-0">
                 Try a 60-sec drill
                 <ArrowRight className="h-4 w-4" />
               </ButtonLink>
@@ -263,10 +266,11 @@ export default function Home() {
                   One desk. <span className="serif italic text-paper/55">Every paper.</span>
                 </>
               }
-              body="Pick your exam and the desk changes. Syllabus, weighting and countdown — all in the same place."
+              body="Pick your exam and the desk changes. Syllabus, weighting and countdown — plus a full Merchant Navy sponsorship lane — all in the same place."
             />
             <Link
               href="/exams"
+              prefetch={false}
               className="inline-flex items-center gap-1.5 text-sm font-medium text-lime transition hover:gap-2.5"
             >
               All exams <ArrowRight className="h-4 w-4" />
@@ -274,10 +278,11 @@ export default function Home() {
           </div>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {exams.slice(0, 6).map((exam) => (
+            {exams.map((exam) => (
               <Link
                 key={exam.slug}
                 href={`/exams/${exam.slug}`}
+                prefetch={false}
                 className="group ink-card flex flex-col p-6 transition hover:border-lime/50 hover:bg-ink-3/40"
               >
                 <div className="flex items-start justify-between">
@@ -356,12 +361,13 @@ export default function Home() {
                 </p>
               </div>
               <div className="flex shrink-0 flex-col gap-3">
-                <ButtonLink href="/start" variant="paper" size="lg" className="bg-ink text-paper hover:bg-ink-3">
+                <ButtonLink href="/start" prefetch={false} variant="paper" size="lg" className="bg-ink text-paper hover:bg-ink-3">
                   Start free
                   <ArrowRight className="h-4 w-4" />
                 </ButtonLink>
                 <Link
                   href="/app/practice"
+                  prefetch={false}
                   className="inline-flex h-11 items-center justify-center rounded-full border border-ink/30 px-6 text-sm font-semibold transition hover:bg-ink/5"
                 >
                   Try a question first
@@ -386,10 +392,13 @@ export default function Home() {
               <div>
                 <p className="mono-label mb-3 text-paper/30">Product</p>
                 <ul className="space-y-2 text-paper/55">
-                  <li><Link href="/app" className="hover:text-lime">The Desk</Link></li>
-                  <li><Link href="/app/practice" className="hover:text-lime">Practice</Link></li>
-                  <li><Link href="/app/mistakes" className="hover:text-lime">Mistake Bank</Link></li>
-                  <li><Link href="/exams" className="hover:text-lime">Exams</Link></li>
+                  <li><Link href="/app" prefetch={false} className="hover:text-lime">Open the Desk</Link></li>
+                  <li><Link href="/desk" className="hover:text-lime">Desk tour</Link></li>
+                  <li><Link href="/app/practice" prefetch={false} className="hover:text-lime">Practice</Link></li>
+                  <li><Link href="/app/mistakes" prefetch={false} className="hover:text-lime">Mistake Bank</Link></li>
+                  <li><Link href="/exams" prefetch={false} className="hover:text-lime">Exams</Link></li>
+                  <li><Link href="/merchant-navy" className="hover:text-lime">Merchant Navy</Link></li>
+                  <li><Link href="/about" className="hover:text-lime">About</Link></li>
                   <li><Link href="/resources" className="hover:text-lime">Resources</Link></li>
                   <li><Link href="/install" className="hover:text-lime">Install app</Link></li>
                 </ul>

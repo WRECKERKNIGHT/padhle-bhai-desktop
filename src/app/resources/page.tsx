@@ -10,7 +10,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://padhle-bhai-three.v
 export const metadata: Metadata = {
   title: "Free exam resources: lectures, notes, books and PYQs",
   description:
-    "Verified free lectures, notes, textbooks and past-paper desks for JEE, NEET, CBSE, CUET and IMU-CET. Every link is labelled with its real source.",
+    "Verified free lectures, notes, textbooks and past-paper desks for JEE, NEET, CBSE, CUET and Merchant Navy. Every link is labelled with its real source.",
   alternates: { canonical: "/resources" },
 };
 
@@ -38,7 +38,7 @@ export default function PublicResourcesPage() {
           Free exam resources, <span className="serif italic text-paper/50">without the link maze.</span>
         </h1>
         <p className="mt-5 max-w-2xl text-sm leading-relaxed text-paper/50">
-          Lectures, notes, textbooks and official past-paper desks for JEE, NEET, CBSE, CUET and IMU-CET. Every
+          Lectures, notes, textbooks and official past-paper desks for JEE, NEET, CBSE, CUET and Merchant Navy. Every
           external link is labelled with its real source. Nothing here is a paid unlock or a guessed PDF.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">

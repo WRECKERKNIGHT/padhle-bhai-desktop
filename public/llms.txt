@@ -1,38 +1,45 @@
-# PADHLE BHAI
+# PADHLE MITTAR
 
-> An independent exam-prep desk for Indian students. Three small daily missions, a mistake bank that remembers every wrong answer, and a pet coach that reacts to your consistency. Built for JEE Main, JEE Advanced, NEET UG, CBSE Classes 10–12, CUET UG, BITSAT, NDA, Olympiads and state CETs.
+> An independent exam-prep desk for Indian students. Three small daily missions, a mistake bank that remembers every wrong answer, and a pet coach that reacts to your consistency. Built for JEE Main, JEE Advanced, NEET UG, CBSE Classes 10–12, CUET UG, BITSAT, NDA, Merchant Navy (IMU-CET and sponsorship), Olympiads and state CETs.
 
-PADHLE BHAI is not affiliated with the NTA, CBSE, NBE, BITS or any exam-conducting authority. Exam names are used only to describe what a student is preparing for. Exam dates and patterns shown on the site are indicative; always verify with the official body.
+PADHLE MITTAR is not affiliated with the NTA, CBSE, NBE, BITS or any exam-conducting authority. Exam names are used only to describe what a student is preparing for. Exam dates and patterns shown on the site are indicative; always verify with the official body.
 
 ## Core pages
 
-- [Home](https://padhlebhai.app/): product overview, the daily loop, pet coach and FAQ.
-- [Exams](https://padhlebhai.app/exams): every exam desk, with subjects and indicative dates.
-- [JEE Main](https://padhlebhai.app/exams/jee-main)
-- [JEE Advanced](https://padhlebhai.app/exams/jee-advanced)
-- [NEET UG](https://padhlebhai.app/exams/neet)
-- [CBSE Class 12](https://padhlebhai.app/exams/cbse-12)
-- [CBSE Class 11](https://padhlebhai.app/exams/cbse-11)
-- [CBSE Class 10](https://padhlebhai.app/exams/cbse-10)
-- [CUET UG](https://padhlebhai.app/exams/cuet)
-- [BITSAT](https://padhlebhai.app/exams/bitsat)
-- [NDA](https://padhlebhai.app/exams/nda)
-- [Olympiads](https://padhlebhai.app/exams/olympiads)
-- [State CETs](https://padhlebhai.app/exams/state-cet)
+- [Home](https://padhle-bhai-three.vercel.app/): product overview, the daily loop, pet coach and FAQ.
+- [About](https://padhle-bhai-three.vercel.app/about): why the desk exists, how it works and what it refuses to do.
+- [The Desk](https://padhle-bhai-three.vercel.app/desk): daily missions, mistake bank, chapter-locked practice, planner and countdown.
+- [Sign in](https://padhle-bhai-three.vercel.app/login)
+- [Exams](https://padhle-bhai-three.vercel.app/exams): every exam desk, with subjects and indicative dates.
+- [Merchant Navy](https://padhle-bhai-three.vercel.app/merchant-navy): IMU-CET written prep, sponsorship forms, interview coach, eligibility, colleges, medical and fee doubts.
+- [JEE Main](https://padhle-bhai-three.vercel.app/exams/jee-main)
+- [JEE Advanced](https://padhle-bhai-three.vercel.app/exams/jee-advanced)
+- [NEET UG](https://padhle-bhai-three.vercel.app/exams/neet)
+- [CBSE Class 12](https://padhle-bhai-three.vercel.app/exams/cbse-12)
+- [CBSE Class 11](https://padhle-bhai-three.vercel.app/exams/cbse-11)
+- [CBSE Class 10](https://padhle-bhai-three.vercel.app/exams/cbse-10)
+- [CUET UG](https://padhle-bhai-three.vercel.app/exams/cuet)
+- [BITSAT](https://padhle-bhai-three.vercel.app/exams/bitsat)
+- [NDA](https://padhle-bhai-three.vercel.app/exams/nda)
+- [Merchant Navy / IMU-CET](https://padhle-bhai-three.vercel.app/exams/imucet)
+- [Olympiads](https://padhle-bhai-three.vercel.app/exams/olympiads)
+- [State CETs](https://padhle-bhai-three.vercel.app/exams/state-cet)
 
 ## Product
 
 - Today's 3: one mistake to fix, one 60-second drill, one recall card.
 - Mistake Bank: every wrong answer returns until it is fixed twice.
+- Chapter-locked practice: choosing Matrices does not quietly mix in other chapters.
 - Exam countdown with a plan that adjusts when a day is missed.
+- Merchant Navy lane: batch setup, sponsorship desk, PET-rated interview answers, written drills and official links.
 - A customisable pet that tracks consistency without public shame.
 - Free core loop. No ads inside practice. No behavioural targeting of minors.
 
 ## Legal
 
-- [Privacy](https://padhlebhai.app/privacy)
-- [Terms](https://padhlebhai.app/terms)
-- [Disclaimer](https://padhlebhai.app/disclaimer)
+- [Privacy](https://padhle-bhai-three.vercel.app/privacy)
+- [Terms](https://padhle-bhai-three.vercel.app/terms)
+- [Disclaimer](https://padhle-bhai-three.vercel.app/disclaimer)
 
 ## Contact
 

@@ -26,14 +26,14 @@ export default function SponsorsPage() {
   if (profile?.exam !== "imucet") {
     return (
       <div className="mx-auto max-w-3xl">
-        <p className="mono-label text-lime">IMU-CET only</p>
-        <h1 className="display mt-2 text-4xl sm:text-5xl">Sponsorship desk IMU-CET ke liye hai.</h1>
+        <p className="mono-label text-lime">Merchant Navy only</p>
+        <h1 className="display mt-2 text-4xl sm:text-5xl">Sponsorship desk Merchant Navy ke liye hai.</h1>
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-paper/50">
-          Merchant navy sponsorships doosre exams ka hissa nahi hain. Agar tum IMU-CET prepare kar rahe ho, to exam
+          Merchant Navy sponsorships doosre exams ka hissa nahi hain. Agar tum IMU-CET prepare kar rahe ho, to exam
           desk kholo aur wahan se sponsorship section directly maaro.
         </p>
         <ButtonLink href="/exams/imucet" className="mt-6">
-          Open IMU-CET desk <ArrowRight className="h-4 w-4" />
+          Open Merchant Navy desk <ArrowRight className="h-4 w-4" />
         </ButtonLink>
       </div>
     );
@@ -43,7 +43,7 @@ export default function SponsorsPage() {
     <div className="mx-auto max-w-5xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="mono-label text-lime">IMU-CET sponsorship desk</p>
+          <p className="mono-label text-lime">Merchant Navy sponsorship desk</p>
           <h1 className="display mt-2 text-4xl sm:text-5xl">Sponsorship exams, without the noise.</h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/50">
             Official sponsorship and cadet pages for Anglo-Eastern, MSC, Synergy, Fleet Management and more. “Anglo
@@ -51,8 +51,8 @@ export default function SponsorsPage() {
             official sources.
           </p>
         </div>
-        <ButtonLink href="/exams/imucet" variant="outline" size="md">
-          IMU-CET exam <ArrowRight className="h-4 w-4" />
+        <ButtonLink href="/app/merchant-navy" variant="outline" size="md">
+          Merchant Navy control room <ArrowRight className="h-4 w-4" />
         </ButtonLink>
       </div>
 

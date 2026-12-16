@@ -14,6 +14,9 @@ export function SiteHeader() {
           <Link href="/exams" className="transition hover:text-paper">
             Exams
           </Link>
+          <Link href="/merchant-navy" className="transition hover:text-paper">
+            Merchant Navy
+          </Link>
           <Link href="/resources" className="transition hover:text-paper">
             Resources
           </Link>

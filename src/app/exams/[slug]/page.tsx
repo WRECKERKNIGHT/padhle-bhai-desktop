@@ -314,19 +314,19 @@ export default async function ExamPage({ params }: Params) {
         <section
           id="sponsors"
           className="mt-10 overflow-hidden rounded-[1.75rem] border border-lime/30 bg-lime/5 p-5 sm:p-7"
-          aria-labelledby="imucet-sponsors-title"
+          aria-labelledby="merchant-navy-sponsors-title"
         >
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
               <p className="mono-label flex items-center gap-2 text-lime">
-                <Ship className="h-3.5 w-3.5" /> IMU-CET sponsorship desk
+                <Ship className="h-3.5 w-3.5" /> Merchant Navy sponsorship desk
               </p>
-              <h2 id="imucet-sponsors-title" className="display mt-2 text-3xl sm:text-4xl">
+              <h2 id="merchant-navy-sponsors-title" className="display mt-2 text-3xl sm:text-4xl">
                 Sponsorships, not guesswork.
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-paper/55">
-                Official Anglo-Eastern, MSC, Synergy, Fleet Management, Great Eastern and SCI cadet pages in one
-                place. Search by company or cadet track, then go straight to the official application link.
+                Official Anglo-Eastern, MSC, Synergy, Fleet Management, Great Eastern and SCI cadet pages plus the
+                full Merchant Navy lane: interview practice, medical doubts, written drills and PET-rated answers.
               </p>
               <div className="mt-4 flex flex-wrap gap-2 text-[10px] uppercase tracking-wider text-paper/35">
                 <span className="rounded-full border border-lime/25 px-3 py-1 text-lime">Official sources only</span>
@@ -335,11 +335,14 @@ export default async function ExamPage({ params }: Params) {
               </div>
             </div>
             <div className="flex shrink-0 flex-col gap-2 sm:flex-row lg:flex-col">
-              <ButtonLink href="/app/sponsors" size="md">
-                Open sponsorship desk <ArrowRight className="h-4 w-4" />
+              <ButtonLink href="/app/merchant-navy/companies" size="md">
+                Open Merchant Navy desk <ArrowRight className="h-4 w-4" />
+              </ButtonLink>
+              <ButtonLink href="/merchant-navy" variant="outline" size="md">
+                Merchant Navy guide
               </ButtonLink>
               <ButtonLink href="/sponsors" variant="outline" size="md">
-                View public list
+                Public sponsor list
               </ButtonLink>
             </div>
           </div>

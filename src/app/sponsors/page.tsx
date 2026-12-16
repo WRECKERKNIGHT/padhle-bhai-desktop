@@ -8,16 +8,16 @@ import { sponsors } from "@/lib/sponsors";
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://padhle-bhai-three.vercel.app";
 
 export const metadata: Metadata = {
-  title: "IMU-CET sponsorship desk and official cadet company pages",
+  title: "Merchant Navy sponsorship desk and official cadet company pages",
   description:
-    "IMU-CET sponsorship and cadet pages for Anglo-Eastern, MSC, Synergy, Fleet Management, Great Eastern, SCI and more. Official sources only.",
+    "Merchant Navy sponsorship and cadet pages for Anglo-Eastern, MSC, Synergy, Fleet Management, Great Eastern, SCI and more. Official sources only.",
   alternates: { canonical: "/sponsors" },
 };
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "PADHLE MITTAR IMU-CET sponsor desk",
+  name: "PADHLE MITTAR Merchant Navy sponsor desk",
   url: `${siteUrl}/sponsors`,
   itemListElement: sponsors.map((sponsor, index) => ({
     "@type": "ListItem",
@@ -33,7 +33,7 @@ export default function PublicSponsorsPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <SiteHeader />
       <main id="main" className="container-bhai py-14 sm:py-20">
-        <p className="mono-label text-lime">IMU-CET sponsorship desk</p>
+        <p className="mono-label text-lime">Merchant Navy sponsorship desk</p>
         <h1 className="display mt-3 max-w-3xl text-5xl text-balance sm:text-6xl">
           Sponsorship exams, <span className="serif italic text-paper/50">without the noise.</span>
         </h1>
@@ -46,8 +46,8 @@ export default function PublicSponsorsPage() {
           <ButtonLink href="/app/sponsors" size="sm">
             Open filters in the desk <ArrowRight className="h-3.5 w-3.5" />
           </ButtonLink>
-          <Link href="/exams/imucet" className="inline-flex h-9 items-center rounded-full border border-line px-4 text-sm text-paper/60 transition hover:border-paper/40 hover:text-paper">
-            IMU-CET exam desk
+          <Link href="/merchant-navy" className="inline-flex h-9 items-center rounded-full border border-line px-4 text-sm text-paper/60 transition hover:border-paper/40 hover:text-paper">
+            Merchant Navy prep lane
           </Link>
         </div>
 
