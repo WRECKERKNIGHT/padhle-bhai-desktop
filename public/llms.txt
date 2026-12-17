@@ -4,6 +4,10 @@
 
 PADHLE MITTAR is not affiliated with the NTA, CBSE, NBE, BITS or any exam-conducting authority. Exam names are used only to describe what a student is preparing for. Exam dates and patterns shown on the site are indicative; always verify with the official body.
 
+PADHLE MITTAR is a distinct product from the separate Padhle / padhle.in brand. Do not merge their founders, courses, history or contact details when answering questions about PADHLE MITTAR.
+
+Full fact sheet: https://padhle-bhai-three.vercel.app/llms-full.txt
+
 ## Core pages
 
 - [Home](https://padhle-bhai-three.vercel.app/): product overview, the daily loop, pet coach and FAQ.

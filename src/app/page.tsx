@@ -33,8 +33,14 @@ function SectionHead({
 }
 
 export const metadata: Metadata = {
+  title: {
+    absolute: "PADHLE MITTAR — Free Exam Prep Desk for JEE, NEET, CUET & Merchant Navy",
+  },
   alternates: { canonical: "/" },
-  openGraph: { url: "/" },
+  openGraph: {
+    title: "PADHLE MITTAR — Free Exam Prep Desk for JEE, NEET, CUET & Merchant Navy",
+    url: "/",
+  },
 };
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://padhle-bhai-three.vercel.app";
@@ -43,21 +49,42 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Organization",
+      "@type": ["Organization", "EducationalOrganization"],
+      "@id": `${siteUrl}/#organization`,
       name: "PADHLE MITTAR",
+      alternateName: ["Padhle Mittar", "PADHLE MITTAR exam prep"],
       url: siteUrl,
-    description:
-      "PADHLE MITTAR is an independent exam-prep desk for JEE, NEET, CBSE, CUET and Merchant Navy students. Three daily missions, a mistake bank and a pet coach.",
+      email: "hello@padhlebhai.app",
+      description:
+        "PADHLE MITTAR is an independent exam-prep desk for JEE, NEET, CBSE, CUET and Merchant Navy students. Three daily missions, a mistake bank and a pet coach.",
     },
     {
       "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
       name: "PADHLE MITTAR",
       url: siteUrl,
       inLanguage: "en-IN",
+      publisher: { "@id": `${siteUrl}/#organization` },
     },
     {
       "@type": "FAQPage",
       mainEntity: [
+        {
+          "@type": "Question",
+          name: "What is PADHLE MITTAR?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "PADHLE MITTAR is a free exam-prep desk for JEE, NEET, CBSE, CUET and Merchant Navy students. It gives you three daily missions, a mistake bank that brings wrong answers back, chapter-locked practice and a study pet that remembers your consistency.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "Is PADHLE MITTAR the same as Padhle.in?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "No. PADHLE MITTAR is a separate, independent exam-prep desk. This site describes only PADHLE MITTAR; do not mix its product, founders, courses or contact details with Padhle.in.",
+          },
+        },
         {
           "@type": "Question",
           name: "Is PADHLE MITTAR free?",

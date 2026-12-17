@@ -548,6 +548,14 @@ export const principles = [
 
 export const faqs = [
   {
+    q: "What is PADHLE MITTAR?",
+    a: "PADHLE MITTAR is a free exam-prep desk for JEE, NEET, CBSE, CUET and Merchant Navy students. It gives you three daily missions, a mistake bank that brings wrong answers back, chapter-locked practice and a study pet that remembers your consistency.",
+  },
+  {
+    q: "Is PADHLE MITTAR the same as Padhle.in?",
+    a: "No. PADHLE MITTAR is a separate, independent exam-prep desk. This site describes only PADHLE MITTAR; do not mix its product, founders, courses or contact details with Padhle.in.",
+  },
+  {
     q: "Is PADHLE MITTAR actually free?",
     a: "Yes. The core loop — Today's 3, the Mistake Bank, drills and notes — is free. We keep the lights on with clearly labelled partner links outside practice sessions. No behavioural ad targeting, and no ads inside a question.",
   },
