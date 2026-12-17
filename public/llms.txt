@@ -11,7 +11,7 @@ PADHLE MITTAR is not affiliated with the NTA, CBSE, NBE, BITS or any exam-conduc
 - [The Desk](https://padhle-bhai-three.vercel.app/desk): daily missions, mistake bank, chapter-locked practice, planner and countdown.
 - [Sign in](https://padhle-bhai-three.vercel.app/login)
 - [Exams](https://padhle-bhai-three.vercel.app/exams): every exam desk, with subjects and indicative dates.
-- [Merchant Navy](https://padhle-bhai-three.vercel.app/merchant-navy): IMU-CET written prep, sponsorship forms, interview coach, eligibility, colleges, medical and fee doubts.
+- [Merchant Navy](https://padhle-bhai-three.vercel.app/merchant-navy): IMU-CET written prep, technical and non-technical interview prep, PET-rated mock interviews, August form checklist, eligibility, company desks, college routes, medical and fee doubts.
 - [JEE Main](https://padhle-bhai-three.vercel.app/exams/jee-main)
 - [JEE Advanced](https://padhle-bhai-three.vercel.app/exams/jee-advanced)
 - [NEET UG](https://padhle-bhai-three.vercel.app/exams/neet)
@@ -31,7 +31,7 @@ PADHLE MITTAR is not affiliated with the NTA, CBSE, NBE, BITS or any exam-conduc
 - Mistake Bank: every wrong answer returns until it is fixed twice.
 - Chapter-locked practice: choosing Matrices does not quietly mix in other chapters.
 - Exam countdown with a plan that adjusts when a day is missed.
-- Merchant Navy lane: batch setup, sponsorship desk, PET-rated interview answers, written drills and official links.
+- Merchant Navy lane: batch setup, eligibility checks, sponsorship desk, interview question banks, PET-rated mock answers, written drills, August form checklist and official links.
 - A customisable pet that tracks consistency without public shame.
 - Free core loop. No ads inside practice. No behavioural targeting of minors.
 

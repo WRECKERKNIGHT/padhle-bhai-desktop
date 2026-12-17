@@ -31,7 +31,7 @@ export default function MerchantNavyWrittenPage() {
     () => (topic === "All" ? merchantNavyWrittenQuestions : merchantNavyWrittenQuestions.filter((item) => item.topic === topic)),
     [topic],
   );
-  const active = questions[Math.min(index, questions.length - 1)];
+  const active = questions[Math.min(index, Math.max(questions.length - 1, 0))];
   const chosen = active ? answers[active.id] : undefined;
   const answeredCount = questions.filter((item) => answers[item.id] !== undefined).length;
   const correctCount = questions.filter((item) => answers[item.id] === item.answer).length;
@@ -52,6 +52,7 @@ export default function MerchantNavyWrittenPage() {
   }
 
   function next() {
+    if (!questions.length) return;
     setRevealed(false);
     setIndex((current) => (current + 1) % questions.length);
   }
@@ -74,8 +75,8 @@ export default function MerchantNavyWrittenPage() {
         body="IMU-CET and sponsor written tests punish rush, not lack of effort. Answer one, read why, ask PET, then move on."
         actions={
           <>
-            <ButtonLink href="/app/merchant-navy/interview" variant="outline" size="md">
-              Interview coach
+            <ButtonLink href="/app/merchant-navy/interview-prep" variant="outline" size="md">
+              Interview prep
             </ButtonLink>
             <ButtonLink href="/app/merchant-navy" size="md">
               Control room
@@ -127,7 +128,7 @@ export default function MerchantNavyWrittenPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="mono-label text-sky">
-                  {active.topic} · {Math.min(index, questions.length - 1) + 1}/{questions.length}
+                  {active.topic} • {Math.min(index, Math.max(questions.length - 1, 0)) + 1}/{questions.length}
                 </p>
                 <h2 className="display mt-2 text-2xl leading-snug sm:text-3xl">{active.question}</h2>
               </div>

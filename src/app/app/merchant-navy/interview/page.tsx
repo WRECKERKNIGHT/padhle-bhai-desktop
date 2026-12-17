@@ -1,11 +1,5 @@
-import { Suspense } from "react";
-import { MerchantNavyInterviewCoach } from "@/components/merchant-navy/interview-coach";
-import { PageLoader } from "@/components/ui/page-loader";
+import { redirect } from "next/navigation";
 
 export default function MerchantNavyInterviewPage() {
-  return (
-    <Suspense fallback={<PageLoader label="Interview coach khul raha hai" />}>
-      <MerchantNavyInterviewCoach />
-    </Suspense>
-  );
+  redirect("/app/merchant-navy/interview-prep");
 }

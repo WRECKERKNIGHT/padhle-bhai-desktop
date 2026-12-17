@@ -21,6 +21,7 @@ import {
   type MerchantNavyInterviewQuestion,
   type MerchantNavyInterviewRecord,
 } from "@/lib/merchant-navy";
+import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 
 function scoreTone(score: number): Tone {
@@ -32,6 +33,7 @@ function scoreTone(score: number): Tone {
 export function MerchantNavyInterviewCoach() {
   const searchParams = useSearchParams();
   const companyParam = searchParams.get("company")?.trim() ?? "";
+  const mounted = useMounted();
   const [company, setCompany] = useState(companyParam || "All companies");
   const [type, setType] = useState("All");
   const [selectedId, setSelectedId] = useState<string>("");
@@ -40,7 +42,8 @@ export function MerchantNavyInterviewCoach() {
   const [source, setSource] = useState<"ai" | "local" | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [history, setHistory] = useState<MerchantNavyInterviewRecord[]>(() => loadMerchantNavyInterviewHistory());
+  const [historyState, setHistoryState] = useState<MerchantNavyInterviewRecord[] | null>(null);
+  const history = historyState ?? (mounted ? loadMerchantNavyInterviewHistory() : []);
 
   const byCompany = useMemo(() => merchantNavyInterviewQuestionsFor(company), [company]);
   const types = useMemo(() => ["All", ...Array.from(new Set(byCompany.map((item) => item.type)))], [byCompany]);
@@ -95,7 +98,7 @@ export function MerchantNavyInterviewCoach() {
         at: new Date().toISOString(),
       };
       const next = [record, ...history].slice(0, 30);
-      setHistory(next);
+      setHistoryState(next);
       saveMerchantNavyInterviewHistory(next);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "PET ne rate nahi kar paaya.");
@@ -114,32 +117,32 @@ export function MerchantNavyInterviewCoach() {
   return (
     <div className="mx-auto max-w-6xl">
       <MerchantNavyHeader
-        kicker="Interview coach"
+        kicker="Mock interview"
         title={
           <>
             Say it before <span className="serif italic">the panel asks.</span>
           </>
         }
-        body="Pick a company, answer out loud or type, then let PET rate the answer. The goal is not a perfect voice. The goal is a clear, safe, honest answer."
+        body="Pick a company, answer out loud or type, then let PET rate the answer. Preparation builds the answer. This is where you test it under pressure."
         actions={
           <>
-            <ButtonLink href="/app/merchant-navy" variant="outline" size="md">
-              Control room
+            <ButtonLink className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" href="/app/merchant-navy/interview-prep" variant="outline" size="md">
+              Interview prep
             </ButtonLink>
-            <ButtonLink href="/app/merchant-navy/written" size="md">
+            <ButtonLink className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" href="/app/merchant-navy/written" size="md">
               Written drill
             </ButtonLink>
           </>
         }
       />
-      <MerchantNavyTabs active="/app/merchant-navy/interview" />
+      <MerchantNavyTabs active="/app/merchant-navy/interview/mock" />
 
       {companyParam ? (
         <div className="ink-card mt-4 flex flex-col gap-2 border-sky/40 p-3 text-xs text-paper/55 sm:flex-row sm:items-center sm:justify-between">
           <p>
             Company lane: <span className="font-semibold text-sky">{companyParam}</span>. Common questions are included with company-specific ones.
           </p>
-          <ButtonLink href="/app/merchant-navy/interview" variant="ghost" size="sm">
+          <ButtonLink className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" href="/app/merchant-navy/interview/mock" variant="ghost" size="sm">
             Clear lane
           </ButtonLink>
         </div>
@@ -156,7 +159,7 @@ export function MerchantNavyInterviewCoach() {
                 setType("All");
                 resetAnswer();
               }}
-              className="mt-2 h-11 w-full rounded-xl border border-line bg-ink-2 px-3 text-sm text-paper outline-none focus:border-lime"
+              className="mt-2 h-11 w-full rounded-xl border border-line bg-ink-2 px-3 text-sm text-paper outline-none focus:border-lime focus-visible:ring-2 focus-visible:ring-lime"
             >
               {companyOptions.map((item) => (
                 <option key={item} value={item}>
@@ -176,7 +179,7 @@ export function MerchantNavyInterviewCoach() {
                 }}
                 aria-pressed={type === item}
                 className={cn(
-                  "min-h-10 rounded-full border px-3.5 text-[11px] font-semibold transition",
+                  "min-h-10 rounded-full border px-3.5 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tangerine",
                   type === item
                     ? "border-tangerine bg-tangerine text-ink"
                     : "border-line text-paper/45 hover:border-tangerine/60 hover:text-paper",
@@ -221,7 +224,7 @@ export function MerchantNavyInterviewCoach() {
                   value={answer}
                   onChange={(event) => setAnswer(event.target.value.slice(0, 4000))}
                   placeholder="Type the answer you would say in the interview..."
-                  className="mt-2 h-44 w-full rounded-2xl border border-line bg-ink-2 p-4 text-sm leading-relaxed text-paper outline-none focus:border-lime"
+                  className="mt-2 h-44 w-full rounded-2xl border border-line bg-ink-2 p-4 text-sm leading-relaxed text-paper outline-none focus:border-lime focus-visible:ring-2 focus-visible:ring-lime"
                 />
                 <span className="mt-1 block text-right text-[10px] text-paper/25">{answer.trim().split(/\s+/).filter(Boolean).length} words</span>
               </label>
@@ -233,13 +236,13 @@ export function MerchantNavyInterviewCoach() {
               ) : null}
 
               <div className="mt-4 flex flex-wrap gap-2">
-                <Button onClick={rate} disabled={busy || answer.trim().length < 10} size="md">
+                <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" onClick={rate} disabled={busy || answer.trim().length < 10} size="md">
                   {busy ? "PET is reading..." : "Rate my answer"} <Send className="h-4 w-4" />
                 </Button>
-                <Button onClick={nextQuestion} variant="outline" size="md" disabled={questions.length < 2}>
+                <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" onClick={nextQuestion} variant="outline" size="md" disabled={questions.length < 2}>
                   Next question <ArrowRight className="h-4 w-4" />
                 </Button>
-                <Button onClick={resetAnswer} variant="ghost" size="md" disabled={!answer && !rating}>
+                <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" onClick={resetAnswer} variant="ghost" size="md" disabled={!answer && !rating}>
                   <RotateCcw className="h-4 w-4" /> Reset
                 </Button>
               </div>
@@ -248,21 +251,21 @@ export function MerchantNavyInterviewCoach() {
                 <button
                   type="button"
                   onClick={() => askPet({ prompt: `Give me hints for this Merchant Navy interview question: ${active.question}. Do not give the full answer.`, subject: "Merchant Navy" })}
-                  className="min-h-10 rounded-full border border-line px-3.5 text-[11px] text-paper/50 transition hover:border-sky hover:text-sky"
+                  className="min-h-10 rounded-full border border-line px-3.5 text-[11px] text-paper/50 transition hover:border-sky hover:text-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky"
                 >
                   Give me hints
                 </button>
                 <button
                   type="button"
                   onClick={() => askPet({ prompt: `Rate my answer like a Merchant Navy sponsor interview panel: ${active.question}. My answer: ${answer.slice(0, 1200)}`, subject: "Merchant Navy" })}
-                  className="min-h-10 rounded-full border border-line px-3.5 text-[11px] text-paper/50 transition hover:border-lime hover:text-lime"
+                  className="min-h-10 rounded-full border border-line px-3.5 text-[11px] text-paper/50 transition hover:border-lime hover:text-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime"
                 >
                   Ask PET in chat
                 </button>
               </div>
 
               <details className="mt-5 rounded-2xl border border-line p-4">
-                <summary className="cursor-pointer text-xs font-semibold text-paper/55">Show model answer and traps</summary>
+                <summary className="cursor-pointer text-xs font-semibold text-paper/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime">Show model answer and traps</summary>
                 <p className="mt-3 text-xs leading-relaxed text-paper/60">{active.modelAnswer}</p>
                 <p className="mt-3 mono-label text-berry">Common traps</p>
                 <ul className="mt-2 space-y-1">
@@ -315,7 +318,7 @@ export function MerchantNavyInterviewCoach() {
                 <button
                   type="button"
                   onClick={() => askPet({ prompt: `Help me answer this follow-up: ${rating.followUp}`, subject: "Merchant Navy" })}
-                  className="min-h-10 shrink-0 rounded-full border-2 border-ink px-3 text-[10px] font-bold uppercase tracking-wider"
+                  className="min-h-10 shrink-0 rounded-full border-2 border-ink px-3 text-[10px] font-bold uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
                 >
                   Ask PET
                 </button>
@@ -363,7 +366,7 @@ export function MerchantNavyInterviewCoach() {
                       });
                       setSource("local");
                     }}
-                    className="flex w-full items-start justify-between gap-3 rounded-xl border border-line p-3 text-left transition hover:border-lime/40"
+                    className="flex w-full items-start justify-between gap-3 rounded-xl border border-line p-3 text-left transition hover:border-lime/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime"
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-[11px] font-semibold text-paper/70">{item.question}</span>

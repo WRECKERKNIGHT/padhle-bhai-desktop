@@ -50,19 +50,23 @@ export function MerchantNavyTabs({ active }: { active?: string }) {
   const tabs = [
     { href: "/app/merchant-navy", label: "Control room" },
     { href: "/app/merchant-navy/eligibility", label: "Eligibility" },
-    { href: "/app/merchant-navy/interview", label: "Interview" },
+    { href: "/app/merchant-navy/interview-prep", label: "Interview prep" },
+    { href: "/app/merchant-navy/interview/mock", label: "Mock interview" },
     { href: "/app/merchant-navy/written", label: "Written" },
     { href: "/app/merchant-navy/companies", label: "Companies" },
+    { href: "/app/merchant-navy/colleges", label: "Colleges" },
+    { href: "/app/merchant-navy/forms", label: "August forms" },
     { href: "/app/merchant-navy/doubts", label: "Doubts" },
   ];
   return (
-    <nav aria-label="Merchant Navy sections" className="mt-5 flex flex-wrap gap-2">
+    <nav aria-label="Merchant Navy sections" className="-mx-1 mt-5 flex snap-x gap-2 overflow-x-auto px-1 pb-2">
       {tabs.map((tab) => (
         <Link
           key={tab.href}
           href={tab.href}
+          aria-current={active === tab.href ? "page" : undefined}
           className={cn(
-            "inline-flex min-h-10 items-center rounded-full border px-4 text-xs font-semibold transition",
+            "inline-flex min-h-10 shrink-0 snap-start items-center rounded-full border px-4 text-xs font-semibold transition",
             active === tab.href
               ? "border-lime bg-lime text-ink"
               : "border-paper/20 text-paper/55 hover:border-lime/60 hover:text-lime",
@@ -95,7 +99,7 @@ export function MerchantNavySetupCard({ compact = false }: { compact?: boolean }
         <p className="mono-label text-paper/30">Saved on this device</p>
       </div>
       <p className="mt-2 text-xs leading-relaxed text-paper/45">
-        We use this to organise forms, interview prep and the next drill. Nothing is sent anywhere.
+        We use this to organise your prep route and the next drill. The form desk shows the August cycle; verify your official notice. Nothing is sent anywhere.
       </p>
       {!compact ? (
         <div className="mt-4 grid gap-2 sm:grid-cols-2">

@@ -46,13 +46,13 @@ export function Hero() {
             </span>
 
             <h1 className="display mt-6 text-[clamp(3.4rem,10vw,7.4rem)] text-balance">
-              Padhle,
+              PADHLE
               <br />
-              <span className="serif italic text-lime">bhai.</span>
+              <span className="serif italic text-lime">MITTAR.</span>
             </h1>
 
             <p className="serif mt-5 max-w-md text-[clamp(1.35rem,3.2vw,1.9rem)] leading-tight text-paper/65">
-              Exam to tujhe hi dene h bhai.
+              Exam to tujhe hi dene h, mittar.
             </p>
 
             <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-paper-2 sm:text-base">

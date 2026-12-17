@@ -35,14 +35,14 @@ const scenes = [
     kicker: "Scene 04 / The pet",
     head: "Koi",
     accent: "yaad rakhta hai.",
-    body: "Tera Bhai streak dekhta hai. Gayab hua toh notice karega. Overdose nahi, bas ek chhota dhakka.",
+    body: "Tera PET streak dekhta hai. Gayab hua toh notice karega. Overdose nahi, bas ek chhota dhakka.",
     line: "A study pet with memory",
   },
   {
     kicker: "Scene 05 / Ab tera turn",
-    head: "Padhle,",
-    accent: "bhai.",
-    body: "Exam to tujhe hi dene h bhai. Free hai. 2 minute setup. Aur haan — koi rank, koi league, koi competition nahi.",
+    head: "PADHLE",
+    accent: "MITTAR.",
+    body: "Exam to tujhe hi dena hai. Free hai. 2 minute setup. Aur haan — koi rank, koi league, koi competition nahi.",
     line: "Start the 2027 attempt",
   },
 ];

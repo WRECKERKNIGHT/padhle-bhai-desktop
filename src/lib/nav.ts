@@ -36,7 +36,7 @@ import {
 } from "lucide-react";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon; exams?: string[] };
-export type NavGroup = { label: string; items: NavItem[] };
+export type NavGroup = { label: string; items: NavItem[]; exams?: string[] };
 
 export const navGroups: NavGroup[] = [
   {
@@ -69,13 +69,17 @@ export const navGroups: NavGroup[] = [
   },
   {
     label: "Merchant Navy",
+    exams: ["imucet"],
     items: [
-      { href: "/app/merchant-navy", label: "Control room", icon: Anchor, exams: ["imucet"] },
-      { href: "/app/merchant-navy/eligibility", label: "Eligibility", icon: BadgeCheck, exams: ["imucet"] },
-      { href: "/app/merchant-navy/interview", label: "Interview coach", icon: Mic, exams: ["imucet"] },
-      { href: "/app/merchant-navy/written", label: "Written drill", icon: ClipboardCheck, exams: ["imucet"] },
-      { href: "/app/merchant-navy/companies", label: "Companies & colleges", icon: Building2, exams: ["imucet"] },
-      { href: "/app/merchant-navy/doubts", label: "Navy doubts", icon: HelpCircle, exams: ["imucet"] },
+      { href: "/app/merchant-navy", label: "Control room", icon: Anchor },
+      { href: "/app/merchant-navy/eligibility", label: "Eligibility", icon: BadgeCheck },
+      { href: "/app/merchant-navy/interview-prep", label: "Interview prep", icon: Mic },
+      { href: "/app/merchant-navy/interview/mock", label: "Mock interview", icon: Wand2 },
+      { href: "/app/merchant-navy/written", label: "Written", icon: ClipboardCheck },
+      { href: "/app/merchant-navy/companies", label: "Companies", icon: Building2 },
+      { href: "/app/merchant-navy/colleges", label: "Colleges", icon: GraduationCap },
+      { href: "/app/merchant-navy/forms", label: "August forms", icon: CalendarDays },
+      { href: "/app/merchant-navy/doubts", label: "Doubts", icon: HelpCircle },
     ],
   },
   {
@@ -110,6 +114,13 @@ export function visibleNavItems(items: NavItem[], exam?: string, mounted = true)
   return items.filter((item) => !item.exams || (mounted && item.exams.includes(exam ?? "")));
 }
 
+export function visibleNavGroups(groups: NavGroup[], exam?: string, mounted = true) {
+  return groups
+    .filter((group) => !group.exams || (mounted && group.exams.includes(exam ?? "")))
+    .map((group) => ({ ...group, items: visibleNavItems(group.items, exam, mounted) }))
+    .filter((group) => group.items.length > 0);
+}
+
 export const primaryNav: NavItem[] = [
   { href: "/app", label: "The Desk", icon: Home },
   { href: "/app/practice", label: "Practice", icon: Play },
@@ -119,6 +130,6 @@ export const primaryNav: NavItem[] = [
 ];
 
 export const moreNav: NavItem[] = navGroups
-  .flatMap((group) => group.items)
+  .flatMap((group) => group.items.map((item) => ({ ...item, exams: item.exams ?? group.exams })))
   .filter((item, index, all) => all.findIndex((candidate) => candidate.href === item.href) === index)
   .filter((item) => !primaryNav.some((primary) => primary.href === item.href));

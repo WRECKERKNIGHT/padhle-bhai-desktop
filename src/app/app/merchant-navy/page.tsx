@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Anchor, BadgeCheck, BookOpen, Building2, ClipboardCheck, HelpCircle, Mic, Target } from "lucide-react";
+import { Anchor, BadgeCheck, BookOpen, Brain, Building2, CalendarDays, ClipboardCheck, GraduationCap, HelpCircle, Mic, Target } from "lucide-react";
 import {
   MerchantNavyHeader,
   MerchantNavyLaneCard,
@@ -19,9 +19,8 @@ import {
   loadMerchantNavyInterviewHistory,
   merchantNavyColleges,
   merchantNavyCompanies,
-  merchantNavyDoubts,
-  merchantNavyInterviewQuestions,
   merchantNavyInterviewTips,
+  merchantNavyPrepQuestions,
   merchantNavyWrittenQuestions,
   type MerchantNavyInterviewRecord,
 } from "@/lib/merchant-navy";
@@ -38,11 +37,19 @@ const lanes = [
     meta: "Start here",
   },
   {
-    href: "/app/merchant-navy/interview",
-    title: "Interview coach",
+    href: "/app/merchant-navy/interview-prep",
+    title: "Interview prep",
+    body: "Pick tech or non-tech, learn how to frame answers, then write your own in the workspace.",
+    icon: Brain,
+    tone: "sky" as const,
+    meta: `${merchantNavyPrepQuestions.length} questions`,
+  },
+  {
+    href: "/app/merchant-navy/interview/mock",
+    title: "Mock interview",
     body: "Answer real sponsor questions. PET rates the structure, keywords and safety sense.",
     icon: Mic,
-    tone: "sky" as const,
+    tone: "mint" as const,
     meta: "PET rated",
   },
   {
@@ -55,11 +62,27 @@ const lanes = [
   },
   {
     href: "/app/merchant-navy/companies",
-    title: "Companies & colleges",
-    body: "Track official company desks, selection steps and institute routes by batch.",
+    title: "Company desks",
+    body: "Track sponsor companies, selection steps and interview focus for your batch.",
     icon: Building2,
     tone: "butter" as const,
     meta: "Official links",
+  },
+  {
+    href: "/app/merchant-navy/colleges",
+    title: "College routes",
+    body: "Compare institutes by course, location, batch and admission route.",
+    icon: GraduationCap,
+    tone: "lime" as const,
+    meta: "10 routes",
+  },
+  {
+    href: "/app/merchant-navy/forms",
+    title: "August forms",
+    body: "Checklist for IMU-CET, company forms and college forms with your own fee totals.",
+    icon: CalendarDays,
+    tone: "berry" as const,
+    meta: "Fee tracker",
   },
   {
     href: "/app/merchant-navy/doubts",
@@ -100,8 +123,8 @@ export default function MerchantNavyHubPage() {
         body="One place for IMU-CET, company forms, interviews, medical doubts and the first contract. Pick your batch, then let PET keep you moving."
         actions={
           <>
-            <ButtonLink href="/app/merchant-navy/interview" size="md">
-              <Mic className="h-4 w-4" /> Practice interview
+            <ButtonLink href="/app/merchant-navy/interview-prep" size="md">
+              <Brain className="h-4 w-4" /> Prepare answers
             </ButtonLink>
             <ButtonLink href="/merchant-navy" variant="outline" size="md">
               Public guide
@@ -123,12 +146,12 @@ export default function MerchantNavyHubPage() {
       ) : null}
 
       <VividStatGrid className="mt-6">
-        <VividStat tone="lime" icon={Building2} value={`${merchantNavyCompanies.length}`} label="Official desks" hint="Companies + authority" />
-        <VividStat tone="sky" icon={Mic} value={`${merchantNavyInterviewQuestions.length}`} label="Interview questions" hint="PET rated" />
+        <VividStat tone="lime" icon={Building2} value={`${merchantNavyCompanies.length}`} label="Company desks" hint="Official links" />
+        <VividStat tone="sky" icon={Brain} value={`${merchantNavyPrepQuestions.length}`} label="Prep questions" hint="Tech + non-tech" />
         <VividStat tone="tangerine" icon={ClipboardCheck} value={`${merchantNavyWrittenQuestions.length}`} label="Written drills" hint="All topics" />
         <VividStat tone="mint" icon={Target} value={`${history.length}`} label="Answers practised" hint="On this device" />
         <VividStat tone="butter" icon={Anchor} value={`${merchantNavyColleges.length}`} label="College routes" hint="Compare intake" />
-        <VividStat tone="berry" icon={HelpCircle} value={`${merchantNavyDoubts.length}`} label="Doubts covered" hint="Ask PET free" />
+        <VividStat tone="berry" icon={CalendarDays} value="August" label="Form checklist" hint="Fees you enter" />
       </VividStatGrid>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
@@ -168,8 +191,8 @@ export default function MerchantNavyHubPage() {
               <p className="mono-label text-lime">Latest practice</p>
               <h2 className="display mt-1 text-2xl">Interview history</h2>
             </div>
-            <ButtonLink href="/app/merchant-navy/interview" variant="ghost" size="sm">
-              Practice <Anchor className="h-3.5 w-3.5" />
+            <ButtonLink href="/app/merchant-navy/interview/mock" variant="ghost" size="sm">
+              Practise <Anchor className="h-3.5 w-3.5" />
             </ButtonLink>
           </div>
           {history.length ? (
@@ -200,8 +223,8 @@ export default function MerchantNavyHubPage() {
               <p className="mono-label text-lime">Official desks</p>
               <h2 className="display mt-1 text-2xl">Forms change. Links don&apos;t lie.</h2>
             </div>
-            <ButtonLink href="/app/merchant-navy/companies" variant="ghost" size="sm">
-              All desks
+            <ButtonLink href="/app/merchant-navy/forms" variant="ghost" size="sm">
+              Form tracker
             </ButtonLink>
           </div>
           <div className="mt-4 space-y-2">

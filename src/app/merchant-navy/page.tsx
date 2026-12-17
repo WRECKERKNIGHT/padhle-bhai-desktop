@@ -5,7 +5,9 @@ import {
   ArrowRight,
   BadgeCheck,
   BookOpen,
+  Brain,
   Building2,
+  CalendarDays,
   ClipboardCheck,
   ExternalLink,
   HelpCircle,
@@ -18,19 +20,22 @@ import { ButtonLink } from "@/components/ui/button";
 import { VividPanel, VividStat, VividStatGrid } from "@/components/ui/vivid";
 import { examDisclaimer } from "@/lib/content";
 import {
+  merchantNavyAugustForms,
   merchantNavyColleges,
   merchantNavyCompanies,
   merchantNavyDoubts,
-  merchantNavyInterviewQuestions,
+  merchantNavyPrepQuestions,
   merchantNavyWrittenQuestions,
 } from "@/lib/merchant-navy";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://padhle-bhai-three.vercel.app";
 
 export const metadata: Metadata = {
-  title: "Merchant Navy prep: IMU-CET, sponsorship, interviews and official desks",
+  title: {
+    absolute: "PADHLE MITTAR Merchant Navy prep: IMU-CET, sponsorship, interviews and official desks",
+  },
   description:
-    "Merchant Navy prep in one place: IMU-CET practice, sponsorship forms, interview questions, PET-rated answers, college routes, medical and fee doubts. Official sources only.",
+    "PADHLE MITTAR's Merchant Navy desk covers IMU-CET practice, sponsorship forms, interview prep, PET-rated mock answers, college routes, medical and fee doubts. Official sources only.",
   alternates: { canonical: "/merchant-navy" },
 };
 
@@ -45,7 +50,7 @@ const jsonLd = {
       name: "Does PADHLE MITTAR prepare me for Merchant Navy sponsorship interviews?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Yes. The Merchant Navy lane includes sponsorship interview questions, company-specific practice, PET-rated answers and official company links.",
+        text: "Yes. PADHLE MITTAR's Merchant Navy lane includes technical and non-technical interview prep, company-specific mock interviews, PET-rated answers and official company links.",
       },
     },
     {
@@ -62,10 +67,13 @@ const jsonLd = {
 const lanes = [
   { title: "IMU-CET paper", body: "Subject practice and exam-pattern revision for the written entrance.", icon: BookOpen, tone: "lime" as const },
   { title: "Eligibility", body: "Check stream, marks, age and medical readiness before choosing a route.", icon: BadgeCheck, tone: "sky" as const },
-  { title: "Interview coach", body: "Answer sponsor questions and get a structured rating from PET.", icon: Mic, tone: "tangerine" as const },
-  { title: "Written drills", body: "Physics, chemistry, maths, English, aptitude and maritime awareness.", icon: ClipboardCheck, tone: "butter" as const },
-  { title: "Companies & colleges", body: "Official desks, selection steps and batch-wise institute routes.", icon: Building2, tone: "berry" as const },
-  { title: "Doubts", body: "Medical, fees, bonds, documents and life at sea without agent noise.", icon: HelpCircle, tone: "mint" as const },
+  { title: "Interview prep", body: "Technical and non-technical question banks with answer frames and drafts.", icon: Brain, tone: "tangerine" as const },
+  { title: "Mock interview", body: "Answer sponsor questions and get a structured rating from PET.", icon: Mic, tone: "butter" as const },
+  { title: "Written drills", body: "Physics, chemistry, maths, English, aptitude and maritime awareness.", icon: ClipboardCheck, tone: "lime" as const },
+  { title: "Company desks", body: "Official links, selection steps and interview focus for each sponsor.", icon: Building2, tone: "berry" as const },
+  { title: "College routes", body: "Batch-wise institute lists with official links and application notes.", icon: BookOpen, tone: "sky" as const },
+  { title: "August forms", body: "A checklist for authority, company and college forms with fee tracking.", icon: CalendarDays, tone: "mint" as const },
+  { title: "Doubts", body: "Medical, fees, bonds, documents and life at sea without agent noise.", icon: HelpCircle, tone: "berry" as const },
 ];
 
 export default function MerchantNavyPublicPage() {
@@ -123,10 +131,11 @@ export default function MerchantNavyPublicPage() {
 
         <VividStatGrid className="mt-8">
           <VividStat tone="lime" icon={Building2} value={`${merchantNavyCompanies.length}`} label="Official desks" hint="Company + authority" />
-          <VividStat tone="sky" icon={Mic} value={`${merchantNavyInterviewQuestions.length}`} label="Interview questions" hint="PET rated" />
+          <VividStat tone="sky" icon={Brain} value={`${merchantNavyPrepQuestions.length}`} label="Prep questions" hint="Tech + non-tech" />
           <VividStat tone="tangerine" icon={ClipboardCheck} value={`${merchantNavyWrittenQuestions.length}`} label="Written drills" hint="All topics" />
           <VividStat tone="butter" icon={Anchor} value={`${merchantNavyColleges.length}`} label="College routes" hint="Batch wise" />
-          <VividStat tone="berry" icon={HelpCircle} value={`${merchantNavyDoubts.length}`} label="Doubts covered" hint="Ask PET" />
+          <VividStat tone="berry" icon={CalendarDays} value={`${merchantNavyAugustForms.length}`} label="August forms" hint="Checklist + fees" />
+          <VividStat tone="mint" icon={HelpCircle} value={`${merchantNavyDoubts.length}`} label="Doubts covered" hint="Ask PET" />
         </VividStatGrid>
 
         <section className="mt-14">

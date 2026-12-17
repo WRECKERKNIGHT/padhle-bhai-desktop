@@ -47,7 +47,7 @@ const jsonLd = {
       name: "PADHLE MITTAR",
       url: siteUrl,
     description:
-      "An independent exam-prep desk for JEE, NEET, CBSE, CUET and Merchant Navy students. Three daily missions, a mistake bank and a pet coach.",
+      "PADHLE MITTAR is an independent exam-prep desk for JEE, NEET, CBSE, CUET and Merchant Navy students. Three daily missions, a mistake bank and a pet coach.",
     },
     {
       "@type": "WebSite",

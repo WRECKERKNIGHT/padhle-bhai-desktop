@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s · PADHLE MITTAR",
   },
   description:
-    "PADHLE MITTAR is a free exam-prep desk for JEE, NEET, CBSE and CUET students. Three small missions a day, a mistake bank that remembers, and a pet coach that judges you lovingly.",
+    "PADHLE MITTAR is a free exam-prep desk for JEE, NEET, CBSE, CUET and Merchant Navy students. Three small missions a day, a mistake bank that remembers, and a pet coach that judges you lovingly.",
   applicationName: "PADHLE MITTAR",
   verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
     ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
@@ -29,6 +29,8 @@ export const metadata: Metadata = {
     "NEET UG preparation",
     "CBSE class 12 notes",
     "CUET UG preparation",
+    "Merchant Navy preparation",
+    "IMU CET preparation",
     "free question bank",
     "exam study plan",
     "mistake bank",
@@ -51,13 +53,13 @@ export const metadata: Metadata = {
     siteName: "PADHLE MITTAR",
     title: "PADHLE MITTAR — Exam prep that actually sticks",
     description:
-      "Three small missions a day. A mistake bank that remembers. A pet that asks where you were. Free for JEE, NEET, CBSE and CUET.",
+      "PADHLE MITTAR gives you three small missions a day, a mistake bank that remembers, and a pet that asks where you were. Free for JEE, NEET, CBSE and CUET.",
   },
   twitter: {
     card: "summary_large_image",
     title: "PADHLE MITTAR — Exam prep that actually sticks",
     description:
-      "Three small missions a day. A mistake bank that remembers. A pet that asks where you were.",
+      "PADHLE MITTAR gives you three small missions a day, a mistake bank that remembers, and a pet that asks where you were.",
   },
   robots: {
     index: true,
@@ -76,7 +78,7 @@ const siteJsonLd = {
       name: "PADHLE MITTAR",
       url: siteUrl,
       description:
-        "Independent exam-prep desk for JEE, NEET, CBSE and CUET students with daily missions, notes, planners and a study pet.",
+        "PADHLE MITTAR is an independent exam-prep desk for JEE, NEET, CBSE and CUET students with daily missions, notes, planners and a study pet.",
       areaServed: "IN",
       knowsLanguage: ["en-IN", "hi-IN"],
     },

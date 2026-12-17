@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Pet } from "@/components/pet/pet";
-import { navGroups, visibleNavItems } from "@/lib/nav";
+import { navGroups, visibleNavGroups } from "@/lib/nav";
 import { useStore } from "@/lib/store";
 import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
@@ -83,11 +83,11 @@ export function MobileDrawer() {
               </div>
 
               <nav className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-5" aria-label="All features">
-                {navGroups.map((group) => (
+                {visibleNavGroups(navGroups, profile?.exam, mounted).map((group) => (
                   <div key={group.label}>
                     <p className="mono-label px-2 text-paper/25">{group.label}</p>
                     <ul className="mt-2 space-y-0.5">
-                      {visibleNavItems(group.items, profile?.exam, mounted).map((item) => {
+                      {group.items.map((item) => {
                         const active =
                           item.href === "/app" ? pathname === "/app" : pathname.startsWith(item.href);
                         const Icon = item.icon;
