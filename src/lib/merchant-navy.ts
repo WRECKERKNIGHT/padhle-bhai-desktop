@@ -1,3 +1,12 @@
+import {
+  buildMerchantNavyCompanyInterviewQuestions,
+  buildMerchantNavyCompanyPrepQuestions,
+} from "./merchant-navy-company-interview-bank";
+import { merchantNavyCompanyExtra, merchantNavyCompanyPackById } from "./merchant-navy-company-packs";
+import { merchantNavyCompanyWrittenQuestions } from "./merchant-navy-company-written-bank";
+import { merchantNavyExtraWrittenQuestions } from "./merchant-navy-extra-written-bank";
+import { merchantNavyInterviewBank } from "./merchant-navy-interview-bank";
+
 export type MerchantNavyBatch = "August" | "February";
 
 export type MerchantNavySetup = {
@@ -10,7 +19,7 @@ export type MerchantNavyCompany = {
   id: string;
   name: string;
   shortName: string;
-  category: "External company" | "Company academy" | "Entrance authority";
+  category: "External company" | "Company academy" | "Pre-sea institute" | "Entrance authority";
   routes: string[];
   formStatus: "Open" | "Not announced" | "Check official";
   selectionProcess: string[];
@@ -18,6 +27,11 @@ export type MerchantNavyCompany = {
   applyUrl?: string;
   note: string;
   interviewFocus: string[];
+  packKey?: string;
+  overview?: string;
+  overviewFacts?: Record<string, string>;
+  interviewQuestionCount?: number;
+  writtenQuestionCount?: number;
 };
 
 export type MerchantNavyCollege = {
@@ -36,6 +50,7 @@ export type MerchantNavyCollege = {
 export type MerchantNavyInterviewQuestion = {
   id: string;
   company: string;
+  companies?: string[];
   type: "Non-technical" | "Technical - Deck" | "Technical - Engine" | "Company-specific";
   difficulty: "Warm-up" | "Core" | "Pressure";
   question: string;
@@ -54,7 +69,8 @@ export type MerchantNavyWrittenQuestion = {
   topic: string;
   question: string;
   options: string[];
-  answer: number;
+  answer: number | null;
+  companies?: string[];
   explanation: string;
   petPrompt: string;
 };
@@ -81,9 +97,10 @@ export const merchantNavySetupKey = "padhle:merchant-navy-setup";
 
 export const merchantNavyInterviewHistoryKey = "padhle:merchant-navy-interview-history";
 
-export const merchantNavyCompanies: MerchantNavyCompany[] = [
+const coreMerchantNavyCompanies: MerchantNavyCompany[] = [
   {
     id: "anglo-eastern",
+    packKey: "anglo-eastern",
     name: "Anglo-Eastern Maritime Academy",
     shortName: "Anglo-Eastern",
     category: "Company academy",
@@ -96,6 +113,7 @@ export const merchantNavyCompanies: MerchantNavyCompany[] = [
   },
   {
     id: "msc-india",
+    packKey: "msc-india",
     name: "MSC Shipmanagement India",
     shortName: "MSC",
     category: "External company",
@@ -109,6 +127,7 @@ export const merchantNavyCompanies: MerchantNavyCompany[] = [
   },
   {
     id: "synergy-marine",
+    packKey: "synergy-marine",
     name: "Synergy Marine Group",
     shortName: "Synergy",
     category: "External company",
@@ -122,6 +141,7 @@ export const merchantNavyCompanies: MerchantNavyCompany[] = [
   },
   {
     id: "fleet-management",
+    packKey: "fleet-management",
     name: "Fleet Management / FMTI",
     shortName: "Fleet",
     category: "Company academy",
@@ -134,6 +154,7 @@ export const merchantNavyCompanies: MerchantNavyCompany[] = [
   },
   {
     id: "great-eastern",
+    packKey: "great-eastern",
     name: "Great Eastern Institute of Maritime Studies",
     shortName: "Great Eastern",
     category: "Company academy",
@@ -146,6 +167,7 @@ export const merchantNavyCompanies: MerchantNavyCompany[] = [
   },
   {
     id: "shipping-corporation-india",
+    packKey: "shipping-corporation-india",
     name: "Shipping Corporation of India / SCILAL MTI",
     shortName: "SCI",
     category: "External company",
@@ -158,6 +180,7 @@ export const merchantNavyCompanies: MerchantNavyCompany[] = [
   },
   {
     id: "maersk",
+    packKey: "maersk",
     name: "Maersk Seafarers",
     shortName: "Maersk",
     category: "External company",
@@ -182,6 +205,7 @@ export const merchantNavyCompanies: MerchantNavyCompany[] = [
   },
   {
     id: "torm",
+    packKey: "torm",
     name: "TORM programmes at sea",
     shortName: "TORM",
     category: "External company",
@@ -194,6 +218,7 @@ export const merchantNavyCompanies: MerchantNavyCompany[] = [
   },
   {
     id: "bsm",
+    packKey: "bsm",
     name: "Bernhard Schulte Shipmanagement",
     shortName: "BSM",
     category: "External company",
@@ -206,6 +231,7 @@ export const merchantNavyCompanies: MerchantNavyCompany[] = [
   },
   {
     id: "v-ships",
+    packKey: "v-ships",
     name: "V.Ships / V.Group",
     shortName: "V.Ships",
     category: "External company",
@@ -218,6 +244,7 @@ export const merchantNavyCompanies: MerchantNavyCompany[] = [
   },
   {
     id: "wallem",
+    packKey: "wallem",
     name: "Wallem Group",
     shortName: "Wallem",
     category: "External company",
@@ -241,6 +268,18 @@ export const merchantNavyCompanies: MerchantNavyCompany[] = [
     interviewFocus: ["Why Merchant Navy?", "IMU-CET preparation", "Course choice", "Counselling plan"],
   },
 ];
+
+export const merchantNavyCompanies: MerchantNavyCompany[] = [...coreMerchantNavyCompanies, ...merchantNavyCompanyExtra].map((company) => {
+  const pack = merchantNavyCompanyPackById[company.packKey ?? ""];
+  if (!pack) return company;
+  return {
+    ...company,
+    overview: pack.overview,
+    overviewFacts: pack.facts,
+    interviewQuestionCount: pack.interviewCount,
+    writtenQuestionCount: pack.writtenCount,
+  };
+});
 
 export const merchantNavyColleges: MerchantNavyCollege[] = [
   {
@@ -392,7 +431,7 @@ const q = (
   followUp,
 });
 
-export const merchantNavyInterviewQuestions: MerchantNavyInterviewQuestion[] = [
+const coreMerchantNavyInterviewQuestions: MerchantNavyInterviewQuestion[] = [
   q(
     "mn-intro",
     "All companies",
@@ -680,7 +719,7 @@ export const merchantNavyInterviewQuestions: MerchantNavyInterviewQuestion[] = [
   ),
 ];
 
-export const merchantNavyWrittenQuestions: MerchantNavyWrittenQuestion[] = [
+const coreMerchantNavyWrittenQuestions: MerchantNavyWrittenQuestion[] = [
   {
     id: "mn-w-english-1",
     topic: "English",
@@ -826,6 +865,17 @@ export const merchantNavyWrittenQuestions: MerchantNavyWrittenQuestion[] = [
     petPrompt: "Teach me quick percentage calculation tricks.",
   },
 ];
+
+export const merchantNavyWrittenQuestions: MerchantNavyWrittenQuestion[] = [
+  ...coreMerchantNavyWrittenQuestions,
+  ...merchantNavyCompanyWrittenQuestions,
+  ...merchantNavyExtraWrittenQuestions,
+];
+
+export function merchantNavyWrittenQuestionsFor(company?: string): MerchantNavyWrittenQuestion[] {
+  if (!company || company === "All companies") return merchantNavyWrittenQuestions;
+  return merchantNavyWrittenQuestions.filter((item) => item.companies?.includes(company));
+}
 
 export const merchantNavyDoubts: MerchantNavyDoubt[] = [
   {
@@ -1112,7 +1162,7 @@ export function saveMerchantNavyInterviewHistory(records: MerchantNavyInterviewR
 export function merchantNavyInterviewQuestionsFor(company: string) {
   if (!company || company === "All companies") return merchantNavyInterviewQuestions;
   return merchantNavyInterviewQuestions.filter(
-    (item) => item.company === "All companies" || item.company === company,
+    (item) => item.company === "All companies" || item.company === company || item.companies?.includes(company),
   );
 }
 
@@ -1141,6 +1191,13 @@ export type MerchantNavyPrepQuestion = {
   modelAnswer: string;
   followUps: string[];
   petPrompt: string;
+  openingLine?: string;
+  sayItLike?: string[];
+  closingLine?: string;
+  practiceDrill?: string;
+  companies?: string[];
+  sourceKind?: "Curated" | "Company pack";
+  difficulty?: "Warm-up" | "Core" | "Pressure";
 };
 
 export const merchantNavyInterviewTracks: { track: MerchantNavyInterviewTrack; tagline: string; topics: { name: string; blurb: string; iconHint: string }[] }[] = [
@@ -1160,6 +1217,12 @@ export const merchantNavyInterviewTracks: { track: MerchantNavyInterviewTrack; t
       { name: "Scenario handling", blurb: "Think step by step under pressure.", iconHint: "compass" },
       { name: "Life at sea", blurb: "Homesickness, routine, and contracts.", iconHint: "wave" },
       { name: "Current affairs", blurb: "Simple awareness, honest limits.", iconHint: "news" },
+      { name: "Family & background", blurb: "Hometown, family, and respectful introduction.", iconHint: "users" },
+      { name: "Personal choices", blurb: "Honest reasons, marks, and values.", iconHint: "user" },
+      { name: "Career clarity", blurb: "Goals, backups, and long-term intent.", iconHint: "anchor" },
+      { name: "Self reflection", blurb: "Strengths, examples, and lessons.", iconHint: "compass" },
+      { name: "Pressure & scenarios", blurb: "Presence of mind and safe choices.", iconHint: "shield" },
+      { name: "General awareness", blurb: "Industry basics without invented facts.", iconHint: "news" },
     ],
   },
   {
@@ -1181,9 +1244,20 @@ export const merchantNavyInterviewTracks: { track: MerchantNavyInterviewTrack; t
       { name: "Environmental rules", blurb: "MARPOL mindset and waste care.", iconHint: "leaf" },
       { name: "GPS/radar", blurb: "Use both together, know limits.", iconHint: "radar" },
       { name: "Freeboard/draft", blurb: "Waterline, load line, reserve buoyancy.", iconHint: "ruler" },
+      { name: "Ship knowledge", blurb: "Ship types, systems, and real incidents.", iconHint: "anchor" },
+      { name: "Geography", blurb: "Latitude, longitude, tides, and time zones.", iconHint: "compass" },
+      { name: "PCM basics", blurb: "School science and formulas for interviews.", iconHint: "bolt" },
+      { name: "General knowledge", blurb: "Quick factual recall with honest limits.", iconHint: "file" },
     ],
   },
 ];
+
+type PrepExtras = {
+  openingLine?: string;
+  closingLine?: string;
+  sayItLike?: string[];
+  practiceDrill?: string;
+};
 
 function prep(
   id: string,
@@ -1198,11 +1272,24 @@ function prep(
   modelAnswer: string,
   followUps: string[],
   petPrompt: string,
+  extras: PrepExtras = {},
 ): MerchantNavyPrepQuestion {
-  return { id, track, topic, question, whyAsked, interviewerMindset, answerShape, keyPoints, commonMistakes, modelAnswer, followUps, petPrompt };
+  const openingLine = extras.openingLine ?? (track === "Technical"
+    ? "Start with a simple definition in one line."
+    : "Start with one clear sentence that answers the question directly.");
+  const closingLine = extras.closingLine ?? (track === "Technical"
+    ? "End by linking it to safety, good practice, or ship operation."
+    : "End with one practical action, lesson, or why it fits cadet life.");
+  const sayItLike = extras.sayItLike ?? (track === "Technical"
+    ? ["30-45 seconds", "Simple words", "Definition then use", "No guessing if unsure"]
+    : ["30-60 seconds", "Calm voice", "Real example", "Short honest close"]);
+  const practiceDrill = extras.practiceDrill ?? (track === "Technical"
+    ? "Explain it aloud in 3 lines: what it is, why it matters, one example."
+    : "Answer aloud twice: once with notes, once without notes in under 45 seconds.");
+  return { id, track, topic, question, whyAsked, interviewerMindset, answerShape, keyPoints, commonMistakes, modelAnswer, followUps, petPrompt, openingLine, closingLine, sayItLike, practiceDrill };
 }
 
-export const merchantNavyPrepQuestions: MerchantNavyPrepQuestion[] = [
+const coreMerchantNavyPrepQuestionList: MerchantNavyPrepQuestion[] = [
   prep("mp-nt-01","Non-technical","Self intro","Give me your self introduction in one minute.","Panel wants a clear snapshot of who you are and why you fit sea life.",["Can you speak clearly under pressure?","Do you know your own strengths?","Are you applying with intent?"],["Start with name, class, and stream.","Add one proof like marks or exam prep.","Say why sea life fits you.","Close with the role you want."],["name","class 12","PCM or stream","IMU-CET or prep","discipline","cadet role"],["Reading a long script","Only listing marks","No reason for sea"],"My name is ___. I am in Class 12 with Physics, Chemistry and Mathematics, and I am preparing for Merchant Navy through IMU-CET and sponsorship routes. My strongest area is ____, which helps me stay consistent in study. I like structured routines and responsibility, so sea life feels practical for me. I am here to apply for a cadet role and build step by step toward becoming an officer.",["If you get nervous, how will you start again?","What is one proof point you can mention quickly?"],"Help me write a 60 second self intro for Merchant Navy interview in Roman Hindi English mix."),
   prep("mp-nt-02","Non-technical","Self intro","What are your strengths for a cadet role?","They want strengths that match ship life, not generic lines.",["Are strengths real and observable?","Do they match discipline and teamwork?","Can you back with example?"],["Pick two strengths.","Give one short example each.","Link to cadet duties."],["discipline","teamwork","focus","safety mindset","punctuality"],["Saying perfect with no proof","Choosing only academic strength","No link to ship"],"My strengths are discipline and teamwork. I follow routines like fixed study hours and daily revision, which helps me stay ready. In group work I do my part on time and help others when needed. On a ship this matters because duties are shared and timing is strict.",["What weakness are you working on?","How will discipline help during night watches?"],"Turn my school habits into cadet strengths for interview."),
   prep("mp-nt-03","Non-technical","Self intro","Tell me one weakness and what you are doing about it.","They check honesty and self improvement, not fake perfection.",["Is weakness real but not disqualifying?","Is there a concrete fix?","Do you show progress?"],["State the weakness clearly.","Explain impact briefly.","Share the action you take.","Say current progress."],["honesty","action plan","improvement","routine","feedback"],["Saying weakness is overworking","No action taken","Blaming others"],"One weakness is that I used to hesitate to ask doubts in class. It slowed my learning in some topics. I now write doubts daily and ask teachers or friends within the same day. I have improved because my tests show fewer repeated mistakes.",["How do you track improvement?","Will you ask doubts onboard?"],"Help me phrase a real weakness for Merchant Navy interview without sounding risky."),
@@ -1277,8 +1364,59 @@ export const merchantNavyPrepQuestions: MerchantNavyPrepQuestion[] = [
   prep("mp-t-32","Technical","Marine engineering basics","What is the difference between fresh water and sea water cooling in simple terms?","They want closed fresh water cools engines, sea water cools fresh water via cooler idea simply.",["Engines often cooled by fresh water loop.","Sea water cools that loop in cooler.","Prevents corrosion in some parts.","Needs maintenance."],["fresh water circuit cools machinery","sea water cools fresh water in heat exchanger","reduces corrosion in engine jackets","sea water side needs cleaning"],["fresh water","sea water","heat exchanger","corrosion"],["Saying same water used directly everywhere","Too complex","No reason"],"Many engines use a fresh water cooling loop to cool machinery. Sea water is often used to cool this fresh water through a heat exchanger. This can reduce corrosion inside engine parts. The sea water side needs cleaning and care because of marine growth and corrosion.",["Why not use sea water directly in engine?","What is a heat exchanger simply?"],"Explain fresh water vs sea water cooling simply."),
   prep("mp-t-33","Technical","Life saving","What should you do when you hear a fire alarm?","They want follow muster and instructions.",["Do not panic.","Follow alarm instructions.","Go to muster station if required.","Take assigned role."],["stay calm","follow ship alarm procedure","go to muster station as per plan","do not run blindly"],["calm","muster station","procedure","role"],["Running without knowing","Ignoring alarm","Taking photos"],"I will stay calm and follow the ship alarm procedure. If required, I will go to my muster station as per the plan and take my assigned role. I will not run blindly or ignore instructions.",["What is muster station?","Why follow role?"],"Explain fire alarm response simply."),
   prep("mp-t-34","Technical","Enclosed spaces","Can you enter an enclosed space alone to check quickly?","They want no, follow procedure.",["No, not alone.","Need permit and checks.","Need standby person.","Atmosphere test needed."],["never enter alone","permit to work","atmosphere testing","standby and rescue readiness"],["no alone entry","permit","testing","standby"],["Saying quick check is fine","No permit idea","No standby"],"No, I should not enter an enclosed space alone even for a quick check. Entry needs permit, atmosphere testing, and a standby person with rescue readiness. Rules exist because risks are not visible.",["Who can authorize entry?","What gas can be dangerous?"],"Explain enclosed space entry rules simply."),
-  prep("mp-t-35","Technical","Navigation","Why is it important to keep a proper lookout even with radar?","They want radar has limits, human senses still needed.",["Radar can miss some things.","Visual confirmation needed.","Weather or blind spots.","Rule 5 requires all means."],["radar limits in some conditions","visual and hearing still important","small targets or clutter issues possible","use all available means"],["radar limits","visual lookout","hearing","all means"],["Trusting radar only","No human lookout","Ignoring Rule 5"],"Radar is helpful but it has limits like clutter, small targets, or technical issues. Visual and hearing lookout can catch things radar might miss. Rule 5 requires using all available means, so human lookout is still essential.",["Give one radar limitation example.","What is clutter simply?"],"Explain why lookout still needed with radar."),
+  prep("mp-t-35","Technical","Navigation","Why is it important to keep a proper lookout even with radar?","They want radar has limits, human senses still needed.",["Radar can miss some things.","Visual confirmation needed.","Weather or blind spots.","Rule 5 requires all means."],["radar limits in some conditions","visual and hearing still important","small targets or clutter issues possible","use all available means"],["radar limits","visual lookout","hearing","all means"],["Trusting radar only","No human lookout","Ignoring Rule 5"],"Radar is helpful but it has limits like clutter, small targets, or technical issues. Visual and hearing lookout can catch things radar might miss. Rule 5 requires using all available means, so human lookout is still essential.",["Give one radar limitation example.","What is clutter simply?"],"Explain why lookout still needed with radar.",{openingLine:"Start by saying radar helps but cannot replace human lookout.",closingLine:"End with Rule 5: use sight, hearing, and all available means together." ,sayItLike:["30-40 seconds","State limit then solution","Mention one example"],practiceDrill:"Say: radar helps, but it can miss or confuse targets, so I still use eyes, ears, and all means as Rule 5 says."}),
+
+  prep("mp-nt-36","Non-technical","Self intro","Walk me through your routine on a normal study day.","They want to see discipline through a real routine, not claims.",["Is routine real?","Do you plan study and rest?","Can you follow structure?"],["Start with wake/study block.","Mention weak-subject time.","Mention revision or test.","Close with rest/fitness balance."],["routine","plan","revision","consistency","rest"],["Saying I study all day","No time structure","Only motivation talk"],"On a normal day I wake up, do my first study block in the morning, and keep my weak subject in that slot. In the afternoon I solve questions or revise notes, and I end the day by checking what I missed. I also keep some time for rest so I can follow the same routine next day.",["What time do you wake up?","How do you handle a missed day?"],"Help me explain my daily routine for Merchant Navy interview.",{openingLine:"Give your day in 3 blocks: morning, afternoon, evening.",closingLine:"Close with: this routine helps me stay consistent for cadet life.",sayItLike:["45 seconds","Use time blocks","One real habit"],practiceDrill:"Say your routine as morning-afternoon-evening in 4 sentences only."}),
+  prep("mp-nt-37","Non-technical","Why Merchant Navy","What does a cadet actually do on ship?","They check if you understand the junior learning role.",["Do you know cadet is trainee?","Do you mention learning and helping?","Do you respect seniors?"],["Say cadet learns under seniors.","Mention routine duties and checks.","Mention logs/study/helping.","Mention safety attitude."],["trainee","learn","assist","checks","safety","discipline"],["Thinking cadet is officer already","Only salary/travel","No learning mindset"],"A cadet is a trainee who learns under officers and seniors. The work can include assisting in routine duties, observing operations, keeping basic records, and studying ship procedures. I understand the role is to learn properly, follow instructions, and keep a safety-first attitude.",["Are you ready for small tasks?","How will you learn fast onboard?"],"Explain cadet duties in simple interview answer.",{openingLine:"Start with: A cadet is a trainee, not an officer yet.",closingLine:"End with: my job is to learn fast, help safely, and follow instructions.",sayItLike:["30-45 seconds","Show humility","Mention learning"],practiceDrill:"Answer in 3 parts: learn, assist, follow safety."}),
+  prep("mp-nt-38","Non-technical","Why company","What will you do in first 30 days if selected?","They want trainability and realistic expectations.",["Will you observe and learn?","Will you follow routine?","Will you ask doubts properly?"],["Learn names/routines/safety rules.","Observe seniors and take notes.","Ask doubts at right time.","Keep fitness and discipline."],["learn","observe","notes","safety","routine","ask doubts"],["Saying I will change everything","No learning plan","Overconfident"],"In the first 30 days I will focus on learning the routine, safety rules, and how my seniors expect work to be done. I will observe carefully, keep notes, and ask doubts at the right time. I will also keep my discipline and fitness steady so I can adjust well.",["What if you make a mistake?","How will you take feedback?"],"Give me a first 30 days onboard answer.",{openingLine:"Start with: I will focus on learning, not proving myself.",closingLine:"End with: my aim is to become reliable in small duties first.",practiceDrill:"Use this formula: learn routine + observe + ask doubts + stay disciplined."}),
+  prep("mp-nt-39","Non-technical","Discipline","How do you manage time when you have many tasks?","They want prioritisation and calm planning.",["Can you prioritise?","Do you finish basics first?","Do you communicate delays?"],["List tasks.","Do urgent/safety task first.","Break work into steps.","Inform senior if delay likely."],["prioritise","urgent first","plan","communicate"],["I do everything at once","I panic","No communication"],"When I have many tasks, I first understand which one is urgent or safety related. Then I break the work into small steps and finish the important task first. If I see I may be delayed, I inform the senior early instead of staying silent.",["Give one school example.","What if two tasks feel urgent?"],"Teach me a time management answer for cadet interview.",{openingLine:"Start with: I prioritise by safety and urgency first.",closingLine:"End with: I finish important work first and communicate early.",sayItLike:["30 seconds","Use one example","Sound calm"],practiceDrill:"Practice STAR in one minute: situation, action, result."}),
+  prep("mp-nt-40","Non-technical","Safety","What does safety culture mean to you?","They want daily habit, not poster slogan.",["Is safety daily?","Do you speak up?","Do you follow procedure?"],["Safety is daily habit.","Follow PPE and procedures.","Speak up about risk.","Learn from drills."],["habit","PPE","procedure","speak up","drills"],["Only wearing helmet","Only company rule","Never speaking up"],"Safety culture means safety is a daily habit, not just a rule during inspection. It means using PPE, following procedures, and speaking up calmly if something looks unsafe. It also means learning from drills and near misses so the same mistake does not repeat.",["Give one example of speaking up.","Is safety only officer's job?"],"Explain safety culture in simple words.",{openingLine:"Start with: Safety culture is what we do every day, even when no one is watching.",closingLine:"End with: everyone is responsible for safety.",practiceDrill:"Give definition + one example + one closing line."}),
+  prep("mp-nt-41","Non-technical","Teamwork","How will you handle a senior who is strict?","They test maturity and respect for hierarchy.",["Do you take feedback professionally?","Do you stay calm?","Do you learn from it?"],["Do not take personally.","Listen carefully.","Improve the mistake.","Ask for clarity politely."],["respect","feedback","improve","calm","professional"],["Complaining","Arguing back","Taking it personally"],"If a senior is strict, I will not take it personally. I will listen carefully, understand what needs to improve, and correct my work. If something is unclear, I will ask politely at the right time. Strictness can help me become disciplined.",["What if tone is harsh?","What if instruction is unsafe?"],"Give a mature answer about strict seniors.",{openingLine:"Start with: I will treat strictness as feedback, not personal attack.",closingLine:"End with: I will focus on improving my work.",practiceDrill:"Say this calmly and slowly; do not sound defensive."}),
+  prep("mp-nt-42","Non-technical","Communication","How would you explain a problem to a senior officer?","They want clear, factual reporting.",["Are facts clear?","Is sequence simple?","Do you avoid blame drama?"],["State what happened.","Where and when.","What you saw/did.","Ask for instruction."],["clear","facts","time","location","action taken"],["Long confusing story","Blaming others first","Hiding key detail"],"I would explain the problem clearly and factually. I would say what happened, where it happened, when I noticed it, and what action I have already taken. Then I would ask for the next instruction. I would avoid guesses and unnecessary blame.",["Give an example.","What if you do not know the cause?"],"Practice a clear problem-reporting answer.",{openingLine:"Use this order: what, where, when, impact, action taken.",closingLine:"End with: Please guide me on the next step.",sayItLike:["20-30 seconds","Facts only","No drama"],practiceDrill:"Report an imaginary leak using what/where/when/action."}),
+  prep("mp-nt-43","Non-technical","Conflict","Two teammates are arguing during work. What will you do?","They want calm de-escalation and focus on task.",["Do you stay neutral?","Do you focus on safety/task?","Do you escalate if needed?"],["Stay calm.","Bring focus back to task.","Suggest discuss after duty.","Inform senior if safety affected."],["calm","neutral","task first","escalate if needed"],["Joining argument","Taking sides blindly","Ignoring safety impact"],"I will stay calm and not add to the argument. I will remind them that the task and safety come first right now. If needed, I will suggest discussing the issue after duty. If the argument is affecting safety or work, I will inform the senior.",["What if they ignore you?","What if you are junior?"],"Give a conflict handling answer for ship teamwork.",{openingLine:"Start with: I will calm the situation and bring focus back to work.",closingLine:"End with: task and safety come before ego.",practiceDrill:"Practice saying it in a firm but respectful tone."}),
+  prep("mp-nt-44","Non-technical","Documentation","What will you do if you find a mistake in a log entry?","They want honesty and correct reporting.",["Do you hide it?","Do you report it?","Do you correct properly?"],["Do not hide.","Inform senior.","Correct as per procedure.","Learn to double-check."],["honesty","report","procedure","correct record"],["Erasing secretly","Ignoring","Blaming someone else"],"If I find a mistake in a log entry, I will not hide it. I will inform the senior and correct it as per the proper procedure. Records are important for safety and handover, so accuracy matters. I will also double-check entries next time.",["Why not just erase it?","What can wrong logs cause?"],"Explain log correction honestly.",{openingLine:"Start with: I will not hide a wrong entry.",closingLine:"End with: correct record is more important than looking perfect.",sayItLike:["Short and honest","Procedure focused"],practiceDrill:"Say: inform, correct by procedure, prevent repeat."}),
+  prep("mp-nt-45","Non-technical","Scenario handling","You are given a task you do not understand. What will you do?","They want safe learning behavior.",["Will you ask?","Will you repeat instructions?","Will you avoid guessing?"],["Admit you need clarity.","Ask senior to explain.","Repeat back understanding.","Do task under guidance."],["ask","clarify","repeat back","no guessing"],["Pretending to understand","Guessing","Doing wrong work silently"],"If I do not understand a task, I will politely ask for clarification. I will repeat the instruction back in my own words to confirm. I will not guess, especially if safety is involved. I would rather ask once than make a wrong move.",["What if senior is busy?","How will you repeat back?"],"Teach me how to ask doubts safely in interview.",{openingLine:"Start with: I will ask for clarity; I will not guess.",closingLine:"End with: confirming once prevents bigger mistakes.",practiceDrill:"Practice: Sir, I understood this as... Is that correct?"}),
+  prep("mp-nt-46","Non-technical","Life at sea","How will you handle loneliness onboard?","They want coping plan and emotional maturity.",["Do you have routine?","Do you stay connected healthily?","Do you keep busy?"],["Accept it is normal.","Follow routine/work/study.","Exercise and talk in free time.","Seek support if needed."],["routine","fitness","stay busy","support","normal feeling"],["Saying never feel lonely","Only complaining","Isolation"],"Loneliness can happen onboard, so I will treat it as normal. I will keep a routine with work, study, and light exercise. In free time I will talk to family when possible and spend time with crew in a healthy way. If I feel very low, I will speak to a trusted senior.",["What routine will you keep?","Will loneliness affect duty?"],"Give a balanced answer for homesickness/loneliness.",{openingLine:"Start with: missing home is normal, but duty still comes first.",closingLine:"End with: routine and healthy habits will keep me steady.",practiceDrill:"Give 3 coping actions: routine, connect, ask support."}),
+  prep("mp-nt-47","Non-technical","Current affairs","Name one challenge facing shipping industry today.","They check awareness and simple reasoning.",["Do you know one issue?","Can you explain simply?","Is answer balanced?"],["Pick one issue like safety, pollution, piracy, fuel costs, or crew welfare.","Explain impact in one line.","Say learning more."],["awareness","impact","shipping","learning"],["Fake facts","Too political speech","No explanation"],"One challenge is reducing pollution while keeping shipping efficient. Ships move most world trade, but they also need to follow environmental rules and use cleaner practices. I am still learning details, but I understand why safety and environment rules are becoming stricter.",["How does it affect seafarers?","Where do you read updates?"],"Give a simple current-affairs answer about shipping.",{openingLine:"Pick one issue only: pollution, safety, or seafarer welfare.",closingLine:"End honestly: I am learning and I follow reliable updates.",sayItLike:["20-30 seconds","No fake numbers","Simple impact"],practiceDrill:"Use: issue + why it matters + honest learning attitude."}),
+  prep("mp-nt-48","Non-technical","Scenario handling","What if your phone falls and breaks before joining?","They want practical problem solving.",["Do you panic?","Do you arrange backup?","Do you keep documents safe?"],["Stay calm.","Use backup device/email.","Keep documents in cloud/print.","Inform concerned office if needed."],["calm","backup","documents safe","solution"],["Panic","Miss joining","No backup plan"],"I will stay calm and solve it practically. My important documents should already be saved in email or cloud and I would also keep print copies. I can use another phone or computer to access email and contact the office if needed. The main thing is not to miss instructions or documents.",["How do you keep documents safe?","What backup will you keep?"],"Answer this scenario with practical thinking.",{openingLine:"Start with: I will stay calm and use my backup plan.",closingLine:"End with: documents and communication matter more than the phone.",practiceDrill:"Give 3 steps: calm, backup access, inform if needed."}),
+  prep("mp-nt-49","Non-technical","Self intro","What motivates you when work becomes hard?","They want inner drive and stability.",["Is motivation stable?","Is it more than money?","Can you handle hard days?"],["Mention goal and responsibility.","Mention family/pride/learning.","Mention small habits in hard days."],["goal","responsibility","consistency","learning"],["Only money","I never feel low","No coping habit"],"When work becomes hard, I remind myself why I chose this path: to build a responsible career and support my family. I also focus on small next steps instead of thinking about the whole problem. That helps me stay steady and finish the work.",["What do you do on a bad day?","Who supports you?"],"Give a real motivation answer for interview.",{openingLine:"Start with your real reason: responsibility, family, or learning.",closingLine:"End with: I focus on the next small step.",practiceDrill:"Keep it personal but professional; one reason, one habit."}),
+  prep("mp-nt-50","Non-technical","Why Merchant Navy","Do your parents support your decision?","They check family readiness and maturity.",["Is family informed?","Do they support?","Have you discussed risks?"],["Answer honestly.","Say you discussed time away/safety.","Say support or how you convinced them."],["family support","discussed","honest","prepared"],["Hiding decision","Blaming parents","No discussion"],"Yes, I have discussed this decision with my parents. I told them about the time away, the discipline, and the safety risks, not only the good parts. They support me because they see I am serious and preparing properly.",["What if they are worried?","Who will manage home responsibilities?"],"Answer family support question honestly.",{openingLine:"Answer honestly in one line: yes/no/partly.",closingLine:"End with: we discussed both benefits and risks.",practiceDrill:"Do not over-dramatise; keep it respectful and clear."}),
+
+  prep("mp-t-36","Technical","Navigation","What is latitude and longitude?","They want basic position concept.",["Latitude is north-south.","Longitude is east-west.","Used to locate position.","Measured in degrees."],["Define latitude.","Define longitude.","Say together give position."],["latitude","longitude","degrees","position"],["Mixing them up","No position use"],"Latitude tells how far north or south a place is from the equator. Longitude tells how far east or west it is from the Prime Meridian. Together they give a ship's position on Earth.",["Which one is horizontal line?","What is equator?"],"Explain latitude and longitude simply.",{openingLine:"Start with: both are imaginary lines used to find position.",closingLine:"End with: together they make a location point on map/chart.",sayItLike:["20 seconds","Use north-south/east-west","Simple"],practiceDrill:"Draw mentally: latitude flat, longitude long."}),
+  prep("mp-t-37","Technical","COLREG","What is the meaning of a red and green light on a vessel?","They want basic side recognition.",["Red is port.","Green is starboard.","Helps know direction.","Used at night."],["State red port.","State green starboard.","Say helps avoid collision."],["port","starboard","red","green","side lights"],["Swapping sides","No practical use"],"A red light shows the port side and a green light shows the starboard side of a vessel. Seeing which light is visible helps another vessel understand the direction it is moving and take safe action.",["Which side is starboard?","What if you see both?"],"Teach side lights in easy words.",{openingLine:"Remember: Red = Port, Green = Starboard.",closingLine:"End with: this helps judge vessel direction at night.",sayItLike:["15-20 seconds","Give memory trick"],practiceDrill:"Use memory trick: port wine is red."}),
+  prep("mp-t-38","Technical","Stability","What is ballast water?","They want purpose and basic awareness.",["Used for stability/trim.","Taken in or pumped out.","Needs safe handling.","Environmental care matters."],["Define ballast water.","Why used.","When adjusted."],["stability","trim","weight","balance"],["Thinking drinking water","No stability link"],"Ballast water is water taken into special tanks to improve a ship's stability, trim, and balance. It is added or removed depending on cargo and sea condition. It must be handled carefully because ballast operations also have environmental rules.",["Why not keep same ballast always?","Is ballast same as cargo?"],"Explain ballast water for beginner interview.",{openingLine:"Start with: ballast water is used for balance, not for drinking.",closingLine:"End with: it helps stability and trim when cargo changes.",practiceDrill:"Say: no cargo or uneven load, ballast helps keep ship safe."}),
+  prep("mp-t-39","Technical","Cargo work","What is a cargo plan?","They want planning and safety understanding.",["Plan for loading/discharging.","Shows quantity and position.","Protects stability and safety.","Avoids damage."],["What it is.","What it includes.","Why important."],["loading plan","position","weight","stability","sequence"],["Only paperwork","No safety value"],"A cargo plan is a plan for how cargo will be loaded, placed, and discharged. It shows quantity, position, and sequence so the ship stays stable and safe. It also helps avoid cargo damage and confusion during operations.",["Who prepares it?","What happens without plan?"],"Give a simple cargo plan answer.",{openingLine:"Start with: cargo plan tells what goes where and in what order.",closingLine:"End with: it protects stability, safety, and smooth work.",practiceDrill:"Use 3 words: quantity, position, sequence."}),
+  prep("mp-t-40","Technical","Fire","What are common causes of fire on ship?","They want hazard awareness.",["Oil leaks/fuel.","Electrical faults.","Hot work.","Smoking/careless handling."],["Give 3-4 causes.","Link to prevention mindset."],["oil leak","electrical fault","hot work","careless smoking"],["Only one cause","No prevention thought"],"Common causes include oil or fuel leaks, electrical faults, hot work like welding, and careless smoking or poor housekeeping. Good maintenance, clean spaces, and following procedures reduce these risks.",["How to prevent electrical fire?","What is hot work?"],"Answer fire causes simply.",{openingLine:"Give 3 causes quickly: fuel/oil, electrical, hot work.",closingLine:"End with prevention: maintenance and procedures.",sayItLike:["20-30 seconds","List then prevent"],practiceDrill:"Remember: fuel, spark/heat, careless work."}),
+  prep("mp-t-41","Technical","Enclosed spaces","What checks are needed before entering an enclosed space?","They want permit and gas testing awareness.",["Permit to work.","Ventilation.","Gas/oxygen test.","Standby person and PPE."],["Name checks in order.","Stress no entry without clearance."],["permit","gas test","oxygen","ventilation","standby"],["Just enter quickly","Only mask is enough"],"Before entering an enclosed space, there should be a permit, proper ventilation, and atmosphere testing for oxygen and harmful gases. A standby person and rescue arrangement should be ready, and proper PPE must be used. No one should enter without clearance.",["Why standby person?","Can oxygen be low?"],"Give enclosed-space entry answer in steps.",{openingLine:"Start with: never enter without permit and gas test.",closingLine:"End with: test, ventilate, standby, then enter.",sayItLike:["Step order","Safety first"],practiceDrill:"Memorise 4 words: permit, test, ventilate, standby."}),
+  prep("mp-t-42","Technical","Life saving","What is a life jacket and when is it used?","They want basic life-saving knowledge.",["Personal flotation device.","Keeps person afloat.","Used in emergency/abandon ship/drills.","Wear properly."],["What it is.","What it does.","When used."],["float","buoyancy","emergency","PPE"],["Toy-like answer","No emergency context"],"A life jacket is a personal lifesaving device that helps a person stay afloat in water. It is used during emergencies, abandon-ship situations, and drills as instructed. It should be worn properly and checked for condition.",["Difference from lifebuoy?","Why drills matter?"],"Explain life jacket clearly.",{openingLine:"Start with: life jacket is personal flotation equipment.",closingLine:"End with: it must be worn correctly, not just carried.",practiceDrill:"Say: what it is, what it does, when to use."}),
+  prep("mp-t-43","Technical","Marine engineering basics","What is the purpose of main engine?","They want simple function.",["Provides propulsion.","Turns propeller.","Moves ship.","Needs fuel/air/lube/cooling systems."],["Main function.","How in simple words.","Support systems."],["propulsion","propeller","power","move ship"],["Only generates electricity","Too vague"],"The main engine provides power to move the ship. In simple words, it turns the propeller so the ship can go ahead or astern as required. It works with support systems like fuel, cooling, lubrication, and air.",["What moves when engine runs?","Main engine vs generator?"],"Give simple main engine answer.",{openingLine:"Start with: main engine is for propulsion.",closingLine:"End with: generator gives electricity, main engine moves ship.",practiceDrill:"One-line difference: main engine moves, generator powers."}),
+  prep("mp-t-44","Technical","Electrical","What is the difference between AC and DC?","They want basic school-level answer.",["AC changes direction.","DC flows one direction.","Ship uses both.","Give simple example."],["Define AC.","Define DC.","Where used generally."],["alternating current","direct current","direction","battery"],["Very confused definition","No example"],"AC means alternating current, where current changes direction periodically. DC means direct current, where current flows in one direction. A battery gives DC, while many ship machines and supply systems use AC.",["Battery is AC or DC?","Can ship have both?"],"Explain AC/DC in very simple words.",{openingLine:"Start with the key difference: direction changes or not.",closingLine:"End with examples: battery DC, many supplies AC.",practiceDrill:"Remember: AC alternates, DC direct."}),
+  prep("mp-t-45","Technical","Diesel engine","What are the four strokes in a 4-stroke engine?","They want names in order.",["Suction/intake.","Compression.","Power.","Exhaust."],["Name in order.","One-line meaning if possible."],["intake","compression","power","exhaust"],["Wrong order","Missing one stroke"],"The four strokes are intake, compression, power, and exhaust. First air is taken in, then compressed, then fuel burns to produce power, and finally burnt gases go out.",["Which stroke gives power?","Which comes after compression?"],"Teach 4-stroke order.",{openingLine:"Say the order first: intake, compression, power, exhaust.",closingLine:"End by naming which stroke gives useful power.",practiceDrill:"Memory line: I Can Push Exhaust."}),
+  prep("mp-t-46","Technical","Bunkering","What is SOPEP/SMPEP in simple terms?","They want pollution emergency plan awareness.",["Plan for spill response.","Steps, reporting, equipment.","Crew must know duties.","Prevents bigger damage."],["What it is.","Why needed.","What it contains."],["oil spill","emergency plan","reporting","equipment","duties"],["No idea and guessing","Saying not important"],"SOPEP or SMPEP is a ship plan for dealing with oil or marine pollution emergencies. It gives steps to follow, whom to report to, and what equipment to use. The aim is to control the spill quickly and reduce damage.",["Who should know the plan?","What is first step in emergency?"],"Explain SOPEP simply.",{openingLine:"Start with: it is an emergency plan for pollution/spill.",closingLine:"End with: act fast, report, use correct equipment.",practiceDrill:"Say: plan + people + equipment + reporting."}),
+  prep("mp-t-47","Technical","Maintenance","What is PMS on ship?","They want planned maintenance system basics.",["Planned maintenance system.","Schedules jobs.","Tracks history/spares.","Prevents breakdown."],["Expand/full meaning.","What it does.","Why useful."],["planned maintenance","schedule","records","breakdown prevention"],["Calling it random repair","No record keeping"],"PMS means Planned Maintenance System. It helps plan and track maintenance jobs on time, keep records, and manage spares. This reduces sudden breakdowns and keeps equipment safe and reliable.",["Why not repair only after failure?","What records are kept?"],"Explain PMS for cadet interview.",{openingLine:"Start with full form: Planned Maintenance System.",closingLine:"End with benefit: planned work prevents sudden breakdown.",practiceDrill:"Use: schedule, do, record, review."}),
+  prep("mp-t-48","Technical","Environmental rules","Why is garbage segregation important on ship?","They want MARPOL awareness and practical habit.",["Different disposal rules.","Prevents pollution.","Avoids fines/trouble.","Keeps ship clean."],["Give reason.","Give example categories.","Link to rules."],["segregation","MARPOL","plastic","food waste","pollution"],["Throw everything together","No rule awareness"],"Garbage segregation is important because different types of waste have different disposal rules under MARPOL. Separating plastic, food waste, and other garbage prevents sea pollution and avoids legal trouble. It also keeps the ship clean and organized.",["Can plastic be thrown at sea?","Give one example."],"Answer garbage segregation question.",{openingLine:"Start with: different garbage types have different rules.",closingLine:"End with: segregation protects sea and keeps ship compliant.",practiceDrill:"Give 2 examples: plastic separate, food waste handled by rule."}),
+  prep("mp-t-49","Technical","Freeboard/draft","What is load line?","They want basic safety mark meaning.",["Mark on ship side.","Shows safe loading limit.","Related to freeboard.","Changes by zone/season."],["Define load line.","Why important.","Simple safety meaning."],["safe loading","freeboard","mark","overloading"],["Decoration mark","No safety meaning"],"A load line is a mark on the ship's side that shows the maximum safe loading limit. It helps ensure the ship keeps enough freeboard for safety. Loading beyond it can make the ship unsafe, especially in bad weather.",["What happens if overloaded?","Who checks it?"],"Explain load line simply.",{openingLine:"Start with: load line shows how much ship can be safely loaded.",closingLine:"End with: overloading reduces safety margin.",practiceDrill:"Connect it to freeboard in one sentence."}),
+  prep("mp-t-50","Technical","Navigation","What will you do if GPS fails during navigation?","They want backup thinking and calm action.",["Inform officer.","Use other means: radar, charts, visual bearings.","Do not panic.","Follow procedures."],["Stay calm/report.","Use backup navigation.","Increase caution."],["backup","radar","charts","visual fix","inform officer"],["Panic","Guess position","Do nothing"],"If GPS fails, I will inform the officer immediately and use backup methods like radar, charts, visual bearings, and other available navigation aids. I will avoid guessing and follow procedures with extra caution until position is reliable again.",["What backups can be used?","Why inform officer quickly?"],"Give a calm GPS-failure response.",{openingLine:"Start with: I will inform the officer and switch to backups.",closingLine:"End with: never guess position; verify by other means.",sayItLike:["Calm","Action steps","No panic"],practiceDrill:"Say 3 backups: radar, chart, visual bearing."}),
 ];
+
+const coreMerchantNavyPrepQuestions: MerchantNavyPrepQuestion[] = [
+  ...coreMerchantNavyPrepQuestionList,
+  ...merchantNavyInterviewBank,
+];
+
+export const merchantNavyCompanyPrepQuestions: MerchantNavyPrepQuestion[] =
+  buildMerchantNavyCompanyPrepQuestions(coreMerchantNavyPrepQuestions);
+
+export const merchantNavyPrepQuestions: MerchantNavyPrepQuestion[] = [
+  ...coreMerchantNavyPrepQuestions,
+  ...merchantNavyCompanyPrepQuestions,
+];
+
+export const merchantNavyInterviewQuestions: MerchantNavyInterviewQuestion[] = [
+  ...coreMerchantNavyInterviewQuestions,
+  ...buildMerchantNavyCompanyInterviewQuestions(merchantNavyCompanyPrepQuestions),
+];
+
 
 export function merchantNavyPrepQuestionsByTrack(track: MerchantNavyInterviewTrack): MerchantNavyPrepQuestion[] {
   return merchantNavyPrepQuestions.filter((q) => q.track === track);
@@ -1322,6 +1460,36 @@ export function clearMerchantNavyPrepDraft(id: string): MerchantNavyPrepDrafts {
   if (safeId) delete drafts[safeId];
   safeSetMerchantNavyItem(merchantNavyPrepDraftKey, drafts);
   return drafts;
+}
+
+export const merchantNavyPrepMasteryKey = "padhle:merchant-navy-prep-mastery";
+
+export type MerchantNavyPrepMastery = Record<string, number>;
+
+export function loadMerchantNavyPrepMastery(): MerchantNavyPrepMastery {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(merchantNavyPrepMasteryKey);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const out: MerchantNavyPrepMastery = {};
+    for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+      const id = asString(key, 200);
+      if (id && typeof value === "number" && Number.isFinite(value)) out[id] = Math.max(0, Math.min(5, Math.round(value)));
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export function saveMerchantNavyPrepMastery(id: string, level: number): MerchantNavyPrepMastery {
+  const mastery = loadMerchantNavyPrepMastery();
+  const safeId = asString(id, 200);
+  if (safeId) mastery[safeId] = Math.max(0, Math.min(5, Math.round(level)));
+  safeSetMerchantNavyItem(merchantNavyPrepMasteryKey, mastery);
+  return mastery;
 }
 
 
@@ -1442,6 +1610,7 @@ export function merchantNavyDetailedEligibility(input: MerchantNavyDetailedEligi
 export type MerchantNavyOwnerDetail = {
   id: string;
   name: string;
+  shortName?: string;
   kind: "company" | "college";
   tagline: string;
   overview: string;
@@ -1462,13 +1631,19 @@ export const merchantNavyCompanyDetails: Record<string, MerchantNavyOwnerDetail>
   acc[c.id] = {
     id: c.id,
     name: c.name,
+    shortName: c.shortName,
     kind: "company",
     tagline: c.category + " route for " + c.routes.join(", "),
-    overview: c.note + " Use this page as preparation guidance and always confirm current intake, fees, and rules on official sources before applying.",
+    overview: (c.overview ? c.overview + " " : "") + c.note + " Use this page as preparation guidance and always confirm current intake, fees, and rules on official sources before applying.",
     quickFacts: [
       { label: "Category", value: c.category, tone: "sky" },
       { label: "Routes", value: c.routes.join(", "), tone: "lime" },
       { label: "Form status", value: c.formStatus, tone: "tangerine" },
+      ...Object.entries(c.overviewFacts ?? {}).slice(0, 6).map(([label, value]) => ({
+        label,
+        value,
+        tone: "mint" as const,
+      })),
     ],
     checkpoints: [
       "Read the official page linked here before applying.",
@@ -1488,7 +1663,7 @@ export const merchantNavyCompanyDetails: Record<string, MerchantNavyOwnerDetail>
     feeNote: "Confirm the current amount on the official notification or company website before paying anything.",
     officialUrl: c.url,
     applyUrl: c.applyUrl,
-    badges: [c.category, c.formStatus],
+    badges: [c.category, c.formStatus, ...(c.interviewQuestionCount ? [`${c.interviewQuestionCount} interview Qs`] : []), ...(c.writtenQuestionCount ? [`${c.writtenQuestionCount} written Qs`] : [])],
   };
   return acc;
 }, {} as Record<string, MerchantNavyOwnerDetail>);

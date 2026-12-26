@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Anchor, BadgeCheck, BookOpen, Brain, Building2, CalendarDays, ClipboardCheck, GraduationCap, HelpCircle, Mic, Target } from "lucide-react";
+import { Anchor, BadgeCheck, BookOpen, Brain, Building2, CalendarDays, ClipboardCheck, GraduationCap, HelpCircle, Mic, NotebookPen, Target } from "lucide-react";
 import {
   MerchantNavyHeader,
   MerchantNavyLaneCard,
@@ -24,6 +24,7 @@ import {
   merchantNavyWrittenQuestions,
   type MerchantNavyInterviewRecord,
 } from "@/lib/merchant-navy";
+import { merchantNavyStudySyllabus } from "@/lib/merchant-navy-study-guide";
 import { useStore } from "@/lib/store";
 import { useMounted } from "@/lib/use-mounted";
 
@@ -58,7 +59,15 @@ const lanes = [
     body: "Physics, chemistry, maths, English, aptitude and maritime basics in one timed lane.",
     icon: ClipboardCheck,
     tone: "tangerine" as const,
-    meta: "16 drills",
+    meta: `${merchantNavyWrittenQuestions.length} MCQs`,
+  },
+  {
+    href: "/app/merchant-navy/study",
+    title: "Study guide",
+    body: "Subject priorities, a 10-month roadmap, maritime quick facts and essay prompts — built from your prep material.",
+    icon: NotebookPen,
+    tone: "sky" as const,
+    meta: `${merchantNavyStudySyllabus.length} topics`,
   },
   {
     href: "/app/merchant-navy/companies",

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight, CheckCircle2, CircleAlert, RotateCcw, Send, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, CircleAlert, RotateCcw, Send, Shuffle, Sparkles } from "lucide-react";
 import {
   MerchantNavyHeader,
   MerchantNavyPetGuide,
@@ -30,6 +30,18 @@ function scoreTone(score: number): Tone {
   return "berry";
 }
 
+function pickSession<T>(items: T[], size: number, seed: number) {
+  if (items.length <= size) return items;
+  const out = [...items];
+  let s = seed || 1;
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    s = (s * 9301 + 49297) % 233280;
+    const j = Math.floor((s / 233280) * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out.slice(0, size);
+}
+
 export function MerchantNavyInterviewCoach() {
   const searchParams = useSearchParams();
   const companyParam = searchParams.get("company")?.trim() ?? "";
@@ -42,17 +54,19 @@ export function MerchantNavyInterviewCoach() {
   const [source, setSource] = useState<"ai" | "local" | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [seed, setSeed] = useState(1);
   const [historyState, setHistoryState] = useState<MerchantNavyInterviewRecord[] | null>(null);
   const history = historyState ?? (mounted ? loadMerchantNavyInterviewHistory() : []);
 
   const byCompany = useMemo(() => merchantNavyInterviewQuestionsFor(company), [company]);
   const types = useMemo(() => ["All", ...Array.from(new Set(byCompany.map((item) => item.type)))], [byCompany]);
-  const questions = useMemo(
+  const pool = useMemo(
     () => (type === "All" ? byCompany : byCompany.filter((item) => item.type === type)),
     [byCompany, type],
   );
+  const questions = useMemo(() => pickSession(pool, 25, seed), [pool, seed]);
   const active: MerchantNavyInterviewQuestion | undefined =
-    questions.find((item) => item.id === selectedId) ?? questions[0] ?? merchantNavyInterviewQuestionsFor(company)[0];
+    questions.find((item) => item.id === selectedId) ?? questions[0] ?? byCompany[0];
   const companyOptions = useMemo(() => ["All companies", ...merchantNavyCompanies.map((item) => item.shortName)], []);
 
   function resetAnswer() {
@@ -114,6 +128,12 @@ export function MerchantNavyInterviewCoach() {
     resetAnswer();
   }
 
+  function newSession() {
+    setSeed((value) => value + 1);
+    setSelectedId("");
+    resetAnswer();
+  }
+
   return (
     <div className="mx-auto max-w-6xl">
       <MerchantNavyHeader
@@ -123,7 +143,7 @@ export function MerchantNavyInterviewCoach() {
             Say it before <span className="serif italic">the panel asks.</span>
           </>
         }
-        body="Pick a company, answer out loud or type, then let PET rate the answer. Preparation builds the answer. This is where you test it under pressure."
+        body="Pick a company, answer out loud or type, then let PET rate the answer. You get a 25-question round from a much bigger bank so it stays focused."
         actions={
           <>
             <ButtonLink className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" href="/app/merchant-navy/interview-prep" variant="outline" size="md">
@@ -157,6 +177,7 @@ export function MerchantNavyInterviewCoach() {
               onChange={(event) => {
                 setCompany(event.target.value);
                 setType("All");
+                setSelectedId("");
                 resetAnswer();
               }}
               className="mt-2 h-11 w-full rounded-xl border border-line bg-ink-2 px-3 text-sm text-paper outline-none focus:border-lime focus-visible:ring-2 focus-visible:ring-lime"
@@ -175,6 +196,7 @@ export function MerchantNavyInterviewCoach() {
                 type="button"
                 onClick={() => {
                   setType(item);
+                  setSelectedId("");
                   resetAnswer();
                 }}
                 aria-pressed={type === item}
@@ -189,6 +211,12 @@ export function MerchantNavyInterviewCoach() {
               </button>
             ))}
           </div>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+          <p className="text-xs text-paper/45">Round: <span className="font-semibold text-paper/70">{questions.length}</span> questions from <span className="font-semibold text-paper/70">{pool.length}</span> matching this lane.</p>
+          <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" onClick={newSession} variant="outline" size="sm">
+            <Shuffle className="h-3.5 w-3.5" /> New round
+          </Button>
         </div>
       </section>
 

@@ -1,7 +1,24 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowRight, Brain, CheckCircle2, Eye, EyeOff, Lightbulb, Mic, RotateCcw, Save, Ship, Sparkles, Target, TriangleAlert } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import {
+  ArrowRight,
+  BookOpen,
+  Brain,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Lightbulb,
+  Mic,
+  RotateCcw,
+  Save,
+  Search,
+  Ship,
+  Sparkles,
+  Target,
+  TriangleAlert,
+} from "lucide-react";
 import {
   MerchantNavyHeader,
   MerchantNavyPetGuide,
@@ -14,10 +31,12 @@ import { toneStyles, type Tone } from "@/lib/accents";
 import {
   clearMerchantNavyPrepDraft,
   loadMerchantNavyPrepDrafts,
+  loadMerchantNavyPrepMastery,
   merchantNavyInterviewTracks,
   merchantNavyPrepQuestions,
   merchantNavyPrepQuestionsByTrack,
   saveMerchantNavyPrepDraft,
+  saveMerchantNavyPrepMastery,
   type MerchantNavyInterviewTrack,
   type MerchantNavyPrepQuestion,
 } from "@/lib/merchant-navy";
@@ -29,12 +48,28 @@ const trackTone: Record<MerchantNavyInterviewTrack, Tone> = {
   Technical: "sky",
 };
 
+const PAGE_SIZE = 12;
+const STEPS = ["Intent", "Frame", "Your turn", "Compare"] as const;
+
+type SourceFilter = "All" | "Curated" | "Company pack";
+
 export function MerchantNavyInterviewPrep() {
   const mounted = useMounted();
-  const [track, setTrack] = useState<MerchantNavyInterviewTrack | null>(null);
+  const searchParams = useSearchParams();
+  const initialCompany = searchParams.get("company") ?? "All companies";
+  const [track, setTrack] = useState<MerchantNavyInterviewTrack | null>(
+    initialCompany !== "All companies" ? "Non-technical" : null,
+  );
   const [topic, setTopic] = useState("All");
+  const [company, setCompany] = useState(initialCompany);
+  const [source, setSource] = useState<SourceFilter>("All");
+  const [query, setQuery] = useState("");
+  const [unpractisedOnly, setUnpractisedOnly] = useState(false);
+  const [page, setPage] = useState(0);
   const [selectedId, setSelectedId] = useState("");
+  const [step, setStep] = useState(0);
   const [drafts, setDrafts] = useState(() => loadMerchantNavyPrepDrafts());
+  const [mastery, setMastery] = useState(() => loadMerchantNavyPrepMastery());
   const [draft, setDraft] = useState<{ id: string; value: string }>({ id: "", value: "" });
   const [showModel, setShowModel] = useState(false);
 
@@ -46,30 +81,81 @@ export function MerchantNavyInterviewPrep() {
     () => (track ? merchantNavyPrepQuestionsByTrack(track) : []),
     [track],
   );
-  const topics = useMemo(() => trackInfo?.topics.map((item) => item.name) ?? [], [trackInfo]);
-  const questions = useMemo(
-    () => (topic === "All" ? trackQuestions : trackQuestions.filter((item) => item.topic === topic)),
-    [trackQuestions, topic],
-  );
+  const companyOptions = useMemo(() => {
+    const seen = new Set<string>();
+    for (const item of trackQuestions) {
+      for (const name of item.companies ?? []) seen.add(name);
+    }
+    return Array.from(seen).sort();
+  }, [trackQuestions]);
+  const topics = useMemo(() => {
+    const base = trackInfo?.topics.map((item) => item.name) ?? [];
+    const extras = Array.from(new Set(trackQuestions.map((item) => item.topic)));
+    return Array.from(new Set([...base, ...extras])).filter((name) =>
+      trackQuestions.some((item) => item.topic === name),
+    ).sort();
+  }, [trackInfo, trackQuestions]);
+  const questions = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return trackQuestions.filter((item) => {
+      if (topic !== "All" && item.topic !== topic) return false;
+      if (company !== "All companies" && !(item.companies ?? []).includes(company)) return false;
+      if (source !== "All" && (item.sourceKind ?? "Curated") !== source) return false;
+      if (unpractisedOnly && (mastery[item.id] ?? 0) > 0) return false;
+      if (q && !item.question.toLowerCase().includes(q) && !item.topic.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [company, mastery, query, source, topic, trackQuestions, unpractisedOnly]);
+  const totalPages = Math.max(1, Math.ceil(questions.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages - 1);
+  const pageQuestions = questions.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE);
   const active: MerchantNavyPrepQuestion | undefined =
     questions.find((item) => item.id === selectedId) ?? questions[0];
   const answer = draft.id === active?.id ? draft.value : active?.id ? drafts[active.id] ?? "" : "";
+  const masteryLevel = active ? mastery[active.id] ?? 0 : 0;
+  const practisedCount = useMemo(
+    () => trackQuestions.filter((item) => (mastery[item.id] ?? 0) > 0).length,
+    [mastery, trackQuestions],
+  );
 
-  function chooseTrack(next: MerchantNavyInterviewTrack) {
-    setTrack(next);
+  const openingLine =
+    active?.openingLine ??
+    (active?.track === "Technical"
+      ? "Start with one simple definition, then explain why it matters on ship."
+      : "Start with one clear sentence. No long story, no memorised speech.");
+  const closingLine =
+    active?.closingLine ??
+    (active?.track === "Technical"
+      ? "Close by linking it to safety, correct procedure, or good watchkeeping."
+      : "Close with what you learned or what you will do in that situation.");
+  const deliveryTips =
+    active?.sayItLike ?? ["30-45 seconds", "Slow and clear voice", "Simple words", "Honest tone, steady posture"];
+  const practiceDrill =
+    active?.practiceDrill ?? "Say it aloud twice: first with points in front of you, second without notes. Keep it under 45 seconds.";
+  const shortVersion = active
+    ? `${openingLine.replace(/^(Start with|Remember|Use this order|Pick one issue only|Answer honestly in one line|Give your day in 3 blocks|Say the order first|Give 3 causes quickly):\s*/i, "")} ${active.keyPoints.slice(0, 2).join(", ")}. ${closingLine.replace(/^(End with|End by naming which stroke gives useful power|Close with|End honestly):\s*/i, "")}`
+    : "";
+
+  function resetFilters() {
     setTopic("All");
+    setCompany("All companies");
+    setSource("All");
+    setQuery("");
+    setUnpractisedOnly(false);
+    setPage(0);
     setSelectedId("");
+    setStep(0);
     setShowModel(false);
   }
 
-  function chooseTopic(next: string) {
-    setTopic(next);
-    setSelectedId("");
-    setShowModel(false);
+  function chooseTrack(next: MerchantNavyInterviewTrack) {
+    setTrack(next);
+    resetFilters();
   }
 
   function chooseQuestion(question: MerchantNavyPrepQuestion) {
     setSelectedId(question.id);
+    setStep(0);
     setShowModel(false);
   }
 
@@ -78,29 +164,31 @@ export function MerchantNavyInterviewPrep() {
     const clean = value.slice(0, 4000);
     setDraft({ id: active.id, value: clean });
     if (clean) {
-      const next = { ...drafts, [active.id]: clean };
-      setDrafts(next);
-      saveMerchantNavyPrepDraft(active.id, clean);
+      setDrafts(saveMerchantNavyPrepDraft(active.id, clean));
       return;
     }
     setDrafts(clearMerchantNavyPrepDraft(active.id));
   }
 
+  function markPractised(level: number) {
+    if (!active) return;
+    setMastery(saveMerchantNavyPrepMastery(active.id, level));
+  }
+
   function nextQuestion() {
     if (!questions.length) return;
     const index = questions.findIndex((item) => item.id === active?.id);
-    chooseQuestion(questions[(index + 1) % questions.length]);
-  }
-
-  function clearAnswer() {
-    if (!active) return;
-    updateAnswer("");
+    const nextIndex = (index + 1) % questions.length;
+    chooseQuestion(questions[nextIndex]);
+    setPage(Math.floor(nextIndex / PAGE_SIZE));
   }
 
   if (!mounted) return <PageLoader label="Interview prep khul rahi hai" />;
 
   const nonTechCount = merchantNavyPrepQuestions.filter((item) => item.track === "Non-technical").length;
   const techCount = merchantNavyPrepQuestions.length - nonTechCount;
+  const curatedCount = trackQuestions.filter((item) => item.sourceKind !== "Company pack").length;
+  const packCount = trackQuestions.length - curatedCount;
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -111,7 +199,7 @@ export function MerchantNavyInterviewPrep() {
             Build the answer <span className="serif italic">before the panel.</span>
           </>
         }
-        body="Two lanes: non-tech and technical. Pick one, learn what the interviewer is actually checking, frame your answer, then write it in your own words."
+        body="Non-tech and technical questions from curated frames plus 47 company packs. Learn the intent, build a short frame, say it aloud, then check it with PET."
         actions={
           <>
             <ButtonLink className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" href="/app/merchant-navy/interview/mock" variant="outline" size="md">
@@ -131,7 +219,7 @@ export function MerchantNavyInterviewPrep() {
             <p className="mono-label text-lime">First question</p>
             <h2 className="display mt-2 text-3xl sm:text-4xl">Panel ka andaaza kis tarah ka hai?</h2>
             <p className="mt-2 text-sm leading-relaxed text-paper/45">
-              Choose one lane. You can switch anytime. Start with the lane that scares you more.
+              {merchantNavyPrepQuestions.length} questions ready: {nonTechCount} non-tech and {techCount} technical. Choose one lane. You can switch anytime.
             </p>
             <div className="mt-5 grid gap-3 md:grid-cols-2">
               {merchantNavyInterviewTracks.map((item) => {
@@ -166,9 +254,9 @@ export function MerchantNavyInterviewPrep() {
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             {[
-              { icon: Target, title: "Read the intent", body: "Know why the panel asks, not just what to say." },
-              { icon: Sparkles, title: "Frame in points", body: "One line answer, three clean points, honest close." },
-              { icon: Save, title: "Keep your draft", body: "Your answer stays on this device as you type." },
+              { icon: Target, title: "1. Read the intent", body: "Know what the panel is actually testing, not just the words." },
+              { icon: BookOpen, title: "2. Build a 3-point frame", body: "One direct line, one real example, one safety or duty link." },
+              { icon: Save, title: "3. Say it and track it", body: "Write it in your own voice, mark it practised, and come back." },
             ].map((item) => (
               <div key={item.title} className="ink-card p-4">
                 <item.icon className="h-5 w-5 text-lime" />
@@ -183,19 +271,62 @@ export function MerchantNavyInterviewPrep() {
           <section className="ink-card mt-6 p-4 sm:p-5">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <p className="mono-label text-lime">{track} lane</p>
+                <p className="mono-label text-lime">{track} lane • {curatedCount} curated + {packCount} company pack</p>
                 <h2 className="display mt-1 text-2xl">{questions.length} questions in this view</h2>
+                <p className="mt-1 text-xs text-paper/40">{practisedCount}/{trackQuestions.length} marked practised in this lane</p>
               </div>
               <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" variant="outline" size="sm" onClick={() => setTrack(null)}>
                 <RotateCcw className="h-3.5 w-3.5" /> Change lane
               </Button>
             </div>
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-4 grid gap-3 md:grid-cols-[1fr_210px_170px]">
+              <label className="relative block">
+                <span className="sr-only">Search interview questions</span>
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-paper/35" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => { setQuery(event.target.value); setPage(0); setSelectedId(""); }}
+                  placeholder="Search any question or topic..."
+                  className="min-h-11 w-full rounded-xl border border-line bg-ink-2 pl-10 pr-4 text-sm text-paper placeholder:text-paper/30 focus:border-lime focus:outline-none focus-visible:ring-2 focus-visible:ring-lime"
+                />
+              </label>
+              <label className="block">
+                <span className="sr-only">Filter by company</span>
+                <select
+                  value={company}
+                  onChange={(event) => { setCompany(event.target.value); setPage(0); setSelectedId(""); }}
+                  className="min-h-11 w-full rounded-xl border border-line bg-ink-2 px-3 text-sm text-paper focus:border-lime focus:outline-none focus-visible:ring-2 focus-visible:ring-lime"
+                >
+                  <option value="All companies">All companies</option>
+                  {companyOptions.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </label>
+              <div className="flex gap-2">
+                {(["All", "Curated", "Company pack"] as SourceFilter[]).map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => { setSource(item); setPage(0); setSelectedId(""); }}
+                    aria-pressed={source === item}
+                    className={cn(
+                      "min-h-11 flex-1 rounded-xl border px-2 text-[10px] font-bold uppercase tracking-wider transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime",
+                      source === item
+                        ? "border-lime bg-lime text-ink"
+                        : "border-line text-paper/45 hover:border-lime/50 hover:text-paper",
+                    )}
+                  >
+                    {item === "Company pack" ? "Packs" : item}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               {["All", ...topics].map((item) => (
                 <button
                   key={item}
                   type="button"
-                  onClick={() => chooseTopic(item)}
+                  onClick={() => { setTopic(item); setPage(0); setSelectedId(""); }}
                   aria-pressed={topic === item}
                   className={cn(
                     "min-h-10 rounded-full border px-3.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime",
@@ -207,175 +338,331 @@ export function MerchantNavyInterviewPrep() {
                   {item}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => { setUnpractisedOnly((v) => !v); setPage(0); setSelectedId(""); }}
+                aria-pressed={unpractisedOnly}
+                className={cn(
+                  "min-h-10 rounded-full border px-3.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime",
+                  unpractisedOnly
+                    ? "border-butter bg-butter text-ink"
+                    : "border-line text-paper/50 hover:border-butter/50 hover:text-paper",
+                )}
+              >
+                Unpractised first
+              </button>
             </div>
           </section>
 
           <div className="mt-6 grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
-            <section className="ink-card max-h-[720px] overflow-y-auto p-3 sm:p-4" aria-label="Question list">
-              <p className="mono-label px-2 text-paper/30">Question bank</p>
+            <section className="ink-card flex flex-col p-3 sm:p-4" aria-label="Question list">
+              <div className="flex items-center justify-between gap-3 px-2">
+                <p className="mono-label text-paper/30">Question bank</p>
+                <p className="text-[11px] text-paper/30">Page {safePage + 1}/{totalPages}</p>
+              </div>
               <div className="mt-3 space-y-2">
-                {questions.map((question, index) => (
-                  <button
-                    key={question.id}
-                    type="button"
-                    onClick={() => chooseQuestion(question)}
-                    aria-pressed={active?.id === question.id}
-                    className={cn(
-                      "flex min-h-14 w-full items-start gap-3 rounded-xl border px-3 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime",
-                      active?.id === question.id
-                        ? "border-lime bg-lime/10 text-paper"
-                        : "border-line text-paper/55 hover:border-lime/40 hover:text-paper",
-                    )}
-                  >
-                    <span className="mono-label shrink-0 text-paper/25">{String(index + 1).padStart(2, "0")}</span>
-                    <span className="text-xs font-semibold leading-relaxed">{question.question}</span>
-                  </button>
-                ))}
+                {pageQuestions.map((question, offset) => {
+                  const itemIndex = safePage * PAGE_SIZE + offset;
+                  const level = mastery[question.id] ?? 0;
+                  return (
+                    <button
+                      key={question.id}
+                      type="button"
+                      onClick={() => chooseQuestion(question)}
+                      aria-pressed={active?.id === question.id}
+                      className={cn(
+                        "flex min-h-14 w-full items-start gap-3 rounded-xl border px-3 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime",
+                        active?.id === question.id
+                          ? "border-lime bg-lime/10 text-paper"
+                          : "border-line text-paper/55 hover:border-lime/40 hover:text-paper",
+                      )}
+                    >
+                      <span className="mono-label shrink-0 text-paper/25">{String(itemIndex + 1).padStart(2, "0")}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-xs font-semibold leading-relaxed">{question.question}</span>
+                        <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-paper/35">
+                          <span>{question.topic}</span>
+                          {question.sourceKind === "Company pack" ? <span className="rounded-full border border-sky/30 px-1.5 text-sky/70">Pack</span> : null}
+                          {level > 0 ? <span className="text-lime">{level}/3 done</span> : null}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
               {!questions.length ? (
                 <div className="p-6 text-center">
-                  <p className="text-sm font-semibold text-paper/70">No questions in this topic.</p>
-                  <p className="mt-1 text-xs text-paper/40">Pick another topic above.</p>
+                  <p className="text-sm font-semibold text-paper/70">No questions in this view.</p>
+                  <p className="mt-1 text-xs text-paper/40">Clear the search or switch filters.</p>
                 </div>
               ) : null}
+              <div className="mt-auto flex items-center justify-between gap-2 pt-4">
+                <Button size="sm" variant="outline" onClick={() => setPage(Math.max(0, safePage - 1))} disabled={safePage === 0}>
+                  Previous
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setPage(Math.min(totalPages - 1, safePage + 1))} disabled={safePage >= totalPages - 1}>
+                  Next page <ArrowRight className="h-3.5 w-3.5" />
+                </Button>
+              </div>
             </section>
 
             {active ? (
               <div className="space-y-4">
                 <section className="ink-card p-4 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="rounded-full border border-lime/40 bg-lime/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-lime">
-                      {active.topic}
-                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      <span className="rounded-full border border-lime/40 bg-lime/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-lime">
+                        {active.topic}
+                      </span>
+                      <span className="rounded-full border border-line px-3 py-1 text-[10px] text-paper/45">
+                        {active.sourceKind ?? "Curated"}
+                      </span>
+                      {(active.companies ?? []).slice(0, 3).map((c) => (
+                        <span key={c} className="rounded-full border border-sky/30 px-2.5 py-1 text-[10px] text-sky/70">{c}</span>
+                      ))}
+                      {(active.companies ?? []).length > 3 ? (
+                        <span className="rounded-full border border-line px-2 py-1 text-[10px] text-paper/35">+{active.companies!.length - 3}</span>
+                      ) : null}
+                    </div>
                     <span className="text-[11px] text-paper/30">{track} · {active.id}</span>
                   </div>
                   <h2 className="display mt-4 text-2xl leading-snug sm:text-3xl">{active.question}</h2>
                   <p className="mt-3 text-xs leading-relaxed text-paper/45">{active.whyAsked}</p>
 
-                  <div className="mt-5 rounded-[1.25rem] border-2 border-ink p-4" style={{ backgroundColor: "rgba(244,211,94,0.08)" }}>
-                    <p className="mono-label flex items-center gap-1.5 text-butter">
-                      <Eye className="h-3.5 w-3.5" /> Interviewer mindset
-                    </p>
-                    <ul className="mt-2 space-y-1.5">
-                      {active.interviewerMindset.map((item) => (
-                        <li key={item} className="flex items-start gap-2 text-xs leading-relaxed text-paper/60">
-                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-butter" />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
+                  <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Teaching steps">
+                    {STEPS.map((name, index) => (
+                      <button
+                        key={name}
+                        type="button"
+                        role="tab"
+                        aria-selected={step === index}
+                        onClick={() => setStep(index)}
+                        className={cn(
+                          "min-h-10 rounded-full border px-3.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime",
+                          step === index
+                            ? "border-lime bg-lime text-ink"
+                            : "border-line text-paper/50 hover:border-lime/50 hover:text-paper",
+                        )}
+                      >
+                        {index + 1}. {name}
+                      </button>
+                    ))}
                   </div>
 
-                  <div className="mt-5 grid gap-4 md:grid-cols-2">
-                    <div>
-                      <p className="mono-label text-lime">How to create the answer</p>
-                      <ol className="mt-2 space-y-2">
-                        {active.answerShape.map((item, index) => (
-                          <li key={item} className="flex items-start gap-2 text-xs leading-relaxed text-paper/60">
-                            <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-lime text-[10px] font-bold text-ink">
-                              {index + 1}
-                            </span>
-                            {item}
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
-                    <div>
-                      <p className="mono-label text-sky">Points to hit</p>
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {active.keyPoints.map((item) => (
-                          <span key={item} className="rounded-full border border-sky/30 bg-sky/10 px-2.5 py-1 text-[10px] text-sky">
-                            {item}
-                          </span>
-                        ))}
-                      </div>
-                      <p className="mono-label mt-4 text-berry">Avoid this</p>
+                  {step === 0 ? (
+                    <div className="mt-4 rounded-[1.25rem] border-2 border-ink p-4" style={{ backgroundColor: "rgba(244,211,94,0.08)" }}>
+                      <p className="mono-label flex items-center gap-1.5 text-butter">
+                        <Eye className="h-3.5 w-3.5" /> Interviewer mindset
+                      </p>
                       <ul className="mt-2 space-y-1.5">
-                        {active.commonMistakes.map((item) => (
-                          <li key={item} className="flex items-start gap-2 text-[11px] leading-relaxed text-paper/45">
-                            <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-berry" />
+                        {active.interviewerMindset.map((item) => (
+                          <li key={item} className="flex items-start gap-2 text-xs leading-relaxed text-paper/60">
+                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-butter" />
                             {item}
                           </li>
                         ))}
                       </ul>
                     </div>
-                  </div>
-                </section>
+                  ) : null}
 
-                <section className="ink-card p-4 sm:p-6">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="mono-label text-lime">Answer workspace</p>
-                      <h3 className="display mt-1 text-xl">Write it like you would say it.</h3>
+                  {step === 1 ? (
+                    <div className="mt-4 space-y-3">
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div className="rounded-2xl border border-lime/30 bg-lime/[0.06] p-4">
+                          <p className="mono-label text-lime">Start with</p>
+                          <p className="mt-2 text-sm leading-relaxed text-paper/70">{openingLine}</p>
+                        </div>
+                        <div className="rounded-2xl border border-sky/30 bg-sky/[0.06] p-4">
+                          <p className="mono-label text-sky">End with</p>
+                          <p className="mt-2 text-sm leading-relaxed text-paper/70">{closingLine}</p>
+                        </div>
+                      </div>
+                      <div className="grid gap-4 md:grid-cols-2">
+                        <div>
+                          <p className="mono-label text-lime">How to create the answer</p>
+                          <ol className="mt-2 space-y-2">
+                            {active.answerShape.map((item, index) => (
+                              <li key={item} className="flex items-start gap-2 text-xs leading-relaxed text-paper/60">
+                                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-lime text-[10px] font-bold text-ink">
+                                  {index + 1}
+                                </span>
+                                {item}
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                        <div>
+                          <p className="mono-label text-sky">Points to hit</p>
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {active.keyPoints.map((item) => (
+                              <span key={item} className="rounded-full border border-sky/30 bg-sky/10 px-2.5 py-1 text-[10px] text-sky">
+                                {item}
+                              </span>
+                            ))}
+                          </div>
+                          <p className="mono-label mt-4 text-berry">Avoid this</p>
+                          <ul className="mt-2 space-y-1.5">
+                            {active.commonMistakes.map((item) => (
+                              <li key={item} className="flex items-start gap-2 text-[11px] leading-relaxed text-paper/45">
+                                <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-berry" />
+                                {item}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                      <div className="rounded-2xl border border-butter/20 bg-butter/[0.05] p-4">
+                        <p className="mono-label text-butter">How to say it</p>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {deliveryTips.map((item) => (
+                            <span key={item} className="rounded-full border border-line px-2.5 py-1 text-[10px] text-paper/60">
+                              {item}
+                            </span>
+                          ))}
+                        </div>
+                        <p className="mt-3 text-xs leading-relaxed text-paper/50">
+                          <span className="font-semibold text-paper/70">Practice drill:</span> {practiceDrill}
+                        </p>
+                        <div className="mt-3 rounded-xl border border-butter/20 bg-butter/[0.05] p-3">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-butter/80">20-second version</p>
+                          <p className="mt-1 text-xs leading-relaxed text-paper/65">{shortVersion}</p>
+                        </div>
+                      </div>
                     </div>
-                    <span className="mono-label text-paper/25" aria-live="polite">Saved on this device</span>
-                  </div>
-                  <label className="sr-only" htmlFor="prep-answer">Your answer</label>
-                  <textarea
-                    id="prep-answer"
-                    value={answer}
-                    onChange={(event) => updateAnswer(event.target.value)}
-                    placeholder="Start with one line. Then add 2-3 points. Keep it honest."
-                    className="mt-4 min-h-40 w-full rounded-2xl border border-line bg-ink-2 p-4 text-sm leading-relaxed text-paper outline-none focus:border-lime focus-visible:ring-2 focus-visible:ring-lime"
-                  />
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                    <span className="text-[11px] text-paper/30">{answer.length}/4000 characters</span>
-                    <div className="flex flex-wrap gap-2">
-                      <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" variant="ghost" size="sm" onClick={clearAnswer} disabled={!answer}>
-                        <RotateCcw className="h-3.5 w-3.5" /> Clear
-                      </Button>
-                      <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime"
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          askPet({
-                            prompt: `Polish this Merchant Navy ${track} interview answer without making it fake. Question: ${active.question}. My answer: ${answer.slice(0, 1200)}`,
-                            subject: "Merchant Navy",
-                            topic: active.topic,
-                          })
-                        }
-                        disabled={answer.trim().length < 10}
-                      >
-                        <Sparkles className="h-3.5 w-3.5" /> PET polish
-                      </Button>
+                  ) : null}
+
+                  {step === 2 ? (
+                    <div className="mt-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <p className="mono-label text-lime">Answer workspace</p>
+                          <h3 className="display mt-1 text-xl">Write it like you would say it.</h3>
+                        </div>
+                        <span className="mono-label text-paper/25" aria-live="polite">Saved on this device</span>
+                      </div>
+                      <label className="sr-only" htmlFor="prep-answer">Your answer</label>
+                      <textarea
+                        id="prep-answer"
+                        value={answer}
+                        onChange={(event) => updateAnswer(event.target.value)}
+                        placeholder="Start with one line. Then add 2-3 points. Keep it honest."
+                        className="mt-4 min-h-40 w-full rounded-2xl border border-line bg-ink-2 p-4 text-sm leading-relaxed text-paper outline-none focus:border-lime focus-visible:ring-2 focus-visible:ring-lime"
+                      />
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                        <span className="text-[11px] text-paper/30">{answer.length}/4000 characters</span>
+                        <div className="flex flex-wrap gap-2">
+                          <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" variant="ghost" size="sm" onClick={() => updateAnswer("")} disabled={!answer}>
+                            <RotateCcw className="h-3.5 w-3.5" /> Clear
+                          </Button>
+                          <Button
+                            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime"
+                            variant="outline"
+                            size="sm"
+                            onClick={() =>
+                              askPet({
+                                prompt: `Polish this Merchant Navy ${track} interview answer without making it fake. Question: ${active.question}. My answer: ${answer.slice(0, 1200)}`,
+                                subject: "Merchant Navy",
+                                topic: active.topic,
+                              })
+                            }
+                            disabled={answer.trim().length < 10}
+                          >
+                            <Sparkles className="h-3.5 w-3.5" /> PET polish
+                          </Button>
+                          <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" size="sm" onClick={() => { markPractised(Math.max(1, masteryLevel)); setStep(3); }}>
+                            <CheckCircle2 className="h-3.5 w-3.5" /> Done, check frame
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {step === 3 ? (
+                    <div className="mt-4 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <p className="mono-label text-tangerine">Reference frame</p>
+                          <h3 className="display mt-1 text-xl">Use it to compare, not to memorise.</h3>
+                        </div>
+                        <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" variant="outline" size="sm" onClick={() => setShowModel((value) => !value)}>
+                          {showModel ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                          {showModel ? "Hide" : "Show model answer"}
+                        </Button>
+                      </div>
+                      {showModel ? (
+                        <div className="rounded-2xl border border-line bg-paper/[0.03] p-4">
+                          <p className="text-sm leading-relaxed text-paper/70">{active.modelAnswer}</p>
+                          <div className="mt-4 border-t border-line pt-3">
+                            <p className="mono-label flex items-center gap-1.5 text-sky">
+                              <Lightbulb className="h-3.5 w-3.5" /> If they push further
+                            </p>
+                            <ul className="mt-2 space-y-1.5">
+                              {active.followUps.map((item) => (
+                                <li key={item} className="text-xs leading-relaxed text-paper/50">• {item}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-xs leading-relaxed text-paper/35">
+                          Try your own answer first. Reveal the model only to find missing points.
+                        </p>
+                      )}
+                      <div className="rounded-2xl border border-lime/20 bg-paper/[0.03] p-4">
+                        <p className="mono-label text-lime">Mark your practice level</p>
+                        <p className="mt-1 text-xs text-paper/45">Come back to level 0 questions first next time.</p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {[
+                            { level: 0, label: "Reset" },
+                            { level: 1, label: "Heard it" },
+                            { level: 2, label: "Said it" },
+                            { level: 3, label: "Ready for panel" },
+                          ].map((item) => (
+                            <button
+                              key={item.level}
+                              type="button"
+                              onClick={() => markPractised(item.level)}
+                              aria-pressed={masteryLevel === item.level}
+                              className={cn(
+                                "min-h-10 rounded-full border px-3.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime",
+                                masteryLevel === item.level
+                                  ? "border-lime bg-lime text-ink"
+                                  : "border-line text-paper/50 hover:border-lime/50 hover:text-paper",
+                              )}
+                            >
+                              {item.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
                       <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" size="sm" onClick={nextQuestion}>
                         Next question <ArrowRight className="h-3.5 w-3.5" />
                       </Button>
                     </div>
-                  </div>
+                  ) : null}
                 </section>
 
-                <section className="ink-card p-4 sm:p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
+                  <MerchantNavyPetGuide
+                    title="Turn notes into your voice."
+                    body="PET can simplify a question, quiz you on follow-ups, or challenge a weak answer. Keep asking until the points stick."
+                    prompt={active.petPrompt}
+                    actions={active.followUps.slice(0, 2).map((item) => ({ label: item.slice(0, 34), prompt: item }))}
+                    tone={trackTone[track]}
+                  />
+                  <section className="ink-card flex flex-col justify-between p-5">
                     <div>
-                      <p className="mono-label text-tangerine">Reference answer</p>
-                      <h3 className="display mt-1 text-xl">Use it to compare, not to memorise.</h3>
+                      <p className="mono-label text-lime">Ready to test it?</p>
+                      <h2 className="display mt-1 text-2xl">Mock interview is the next step.</h2>
+                      <p className="mt-2 text-xs leading-relaxed text-paper/45">
+                        Prep teaches the frame. Mock puts you on the spot and PET rates the answer with strengths and gaps.
+                      </p>
                     </div>
-                    <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" variant="outline" size="sm" onClick={() => setShowModel((value) => !value)}>
-                      {showModel ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                      {showModel ? "Hide" : "Show model answer"}
-                    </Button>
-                  </div>
-                  {showModel ? (
-                    <div className="mt-4 rounded-2xl border border-line bg-paper/[0.03] p-4">
-                      <p className="text-sm leading-relaxed text-paper/70">{active.modelAnswer}</p>
-                      <div className="mt-4 border-t border-line pt-3">
-                        <p className="mono-label flex items-center gap-1.5 text-sky">
-                          <Lightbulb className="h-3.5 w-3.5" /> If they push further
-                        </p>
-                        <ul className="mt-2 space-y-1.5">
-                          {active.followUps.map((item) => (
-                            <li key={item} className="text-xs leading-relaxed text-paper/50">· {item}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  ) : (
-                    <p className="mt-4 text-xs leading-relaxed text-paper/35">
-                      Try your own answer first. Reveal the model only to find missing points.
-                    </p>
-                  )}
-                </section>
+                    <ButtonLink href="/app/merchant-navy/interview/mock" size="md" className="mt-5 self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime">
+                      <Mic className="h-4 w-4" /> Start mock
+                    </ButtonLink>
+                  </section>
+                </div>
               </div>
             ) : (
               <section className="ink-card p-8 text-center">
@@ -384,28 +671,6 @@ export function MerchantNavyInterviewPrep() {
                 <p className="mt-2 text-xs text-paper/40">The answer frame will open here.</p>
               </section>
             )}
-          </div>
-
-          <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_1fr]">
-            <MerchantNavyPetGuide
-              title="Turn notes into your voice."
-              body="PET can simplify a question, quiz you on follow-ups, or challenge a weak answer. Keep asking until the points stick."
-              prompt={active ? active.petPrompt : `Teach me how to answer ${track} Merchant Navy interview questions.`}
-              actions={active ? active.followUps.slice(0, 2).map((item) => ({ label: item.slice(0, 34), prompt: item })) : []}
-              tone={trackTone[track]}
-            />
-            <section className="ink-card flex flex-col justify-between p-5">
-              <div>
-                <p className="mono-label text-lime">Ready to test it?</p>
-                <h2 className="display mt-1 text-2xl">Mock interview is the next step.</h2>
-                <p className="mt-2 text-xs leading-relaxed text-paper/45">
-                  Prep teaches the frame. Mock puts you on the spot and PET rates the answer with strengths and gaps.
-                </p>
-              </div>
-              <ButtonLink href="/app/merchant-navy/interview/mock" size="md" className="mt-5 self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime">
-                <Mic className="h-4 w-4" /> Start mock
-              </ButtonLink>
-            </section>
           </div>
         </>
       )}

@@ -158,9 +158,23 @@ export function MerchantNavyOwnerDetailSheet({ detail }: { detail: MerchantNavyO
               Use the prep lane to build answers for these focus areas, then test them in a timed mock interview.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <ButtonLink href="/app/merchant-navy/interview-prep" size="sm">
+              <ButtonLink
+                href={detail.shortName
+                  ? `/app/merchant-navy/interview-prep?company=${encodeURIComponent(detail.shortName)}`
+                  : "/app/merchant-navy/interview-prep"}
+                size="sm"
+              >
                 Build answers
               </ButtonLink>
+              {detail.shortName ? (
+                <ButtonLink
+                  href={`/app/merchant-navy/written?company=${encodeURIComponent(detail.shortName)}`}
+                  variant="outline"
+                  size="sm"
+                >
+                  Written pack
+                </ButtonLink>
+              ) : null}
               <ButtonLink href="/app/merchant-navy/interview/mock" variant="outline" size="sm">
                 <Mic className="h-3.5 w-3.5" /> Mock
               </ButtonLink>

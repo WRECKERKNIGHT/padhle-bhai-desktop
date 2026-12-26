@@ -15,7 +15,7 @@ import { PageLoader } from "@/components/ui/page-loader";
 import { merchantNavyCompanies } from "@/lib/merchant-navy";
 import { useMounted } from "@/lib/use-mounted";
 
-const categories = ["All", "External company", "Company academy", "Entrance authority"];
+const categories = ["All", "External company", "Company academy", "Pre-sea institute", "Entrance authority"];
 const statuses = ["All", "Open", "Not announced", "Check official"] as const;
 
 export default function MerchantNavyCompaniesPage() {
@@ -35,7 +35,7 @@ export default function MerchantNavyCompaniesPage() {
     return merchantNavyCompanies.filter((item) => {
       const matchesQuery =
         !needle ||
-        [item.name, item.shortName, item.category, item.note, ...item.routes, ...item.interviewFocus]
+        [item.name, item.shortName, item.category, item.note, item.overview ?? "", ...item.routes, ...item.interviewFocus]
           .join(" ")
           .toLowerCase()
           .includes(needle);
@@ -159,7 +159,12 @@ export default function MerchantNavyCompaniesPage() {
               <p className="mt-3 flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-paper/35">
                 <ShieldCheck className="h-3.5 w-3.5" /> {company.category}
               </p>
-              <p className="mt-2 flex-1 text-xs leading-relaxed text-paper/45">{company.note}</p>
+              <p className="mt-2 flex-1 text-xs leading-relaxed text-paper/45">{company.overview ?? company.note}</p>
+              {(company.interviewQuestionCount || company.writtenQuestionCount) ? (
+                <p className="mono-label mt-3 text-sky/70">
+                  {company.interviewQuestionCount ?? 0} interview Qs · {company.writtenQuestionCount ?? 0} written Qs
+                </p>
+              ) : null}
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {company.routes.map((item) => (
                   <span key={item} className="rounded-full bg-paper/5 px-2.5 py-1 text-[10px] text-paper/45">{item}</span>
@@ -187,6 +192,12 @@ export default function MerchantNavyCompaniesPage() {
                   className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-sky/35 px-3.5 text-[11px] font-semibold text-sky transition hover:bg-sky/10"
                 >
                   <Mic className="h-3.5 w-3.5" /> Practise
+                </Link>
+                <Link
+                  href={`/app/merchant-navy/interview-prep?company=${encodeURIComponent(company.shortName)}`}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-butter/35 px-3.5 text-[11px] font-semibold text-butter transition hover:bg-butter/10"
+                >
+                  Prep bank
                 </Link>
               </div>
             </article>
