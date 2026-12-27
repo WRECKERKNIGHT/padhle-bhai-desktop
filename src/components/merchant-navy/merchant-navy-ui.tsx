@@ -53,7 +53,7 @@ export function MerchantNavyTabs({ active }: { active?: string }) {
     { href: "/app/merchant-navy/interview-prep", label: "Interview prep" },
     { href: "/app/merchant-navy/interview/etiquette", label: "Etiquettes" },
     { href: "/app/merchant-navy/interview/mock", label: "Mock interview" },
-    { href: "/app/merchant-navy/written", label: "Written" },
+    { href: "/app/merchant-navy/written", label: "Mock Test" },
     { href: "/app/merchant-navy/study", label: "Study guide" },
     { href: "/app/merchant-navy/companies", label: "Companies" },
     { href: "/app/merchant-navy/colleges", label: "Colleges" },

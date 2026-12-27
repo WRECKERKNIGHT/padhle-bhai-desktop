@@ -55,8 +55,8 @@ const lanes = [
   },
   {
     href: "/app/merchant-navy/written",
-    title: "Written drill",
-    body: "Physics, chemistry, maths, English, aptitude and maritime basics in one timed lane.",
+    title: "Mock Test (IMU-CET)",
+    body: "Full syllabus or custom IMU-CET style mock with answer check and end analysis.",
     icon: ClipboardCheck,
     tone: "tangerine" as const,
     meta: `${merchantNavyWrittenQuestions.length} MCQs`,
@@ -157,7 +157,7 @@ export default function MerchantNavyHubPage() {
       <VividStatGrid className="mt-6">
         <VividStat tone="lime" icon={Building2} value={`${merchantNavyCompanies.length}`} label="Company desks" hint="Official links" />
         <VividStat tone="sky" icon={Brain} value={`${merchantNavyPrepQuestions.length}`} label="Prep questions" hint="Tech + non-tech" />
-        <VividStat tone="tangerine" icon={ClipboardCheck} value={`${merchantNavyWrittenQuestions.length}`} label="Written drills" hint="All topics" />
+        <VividStat tone="tangerine" icon={ClipboardCheck} value={`${merchantNavyWrittenQuestions.length}`} label="Mock test bank" hint="All topics" />
         <VividStat tone="mint" icon={Target} value={`${history.length}`} label="Answers practised" hint="On this device" />
         <VividStat tone="butter" icon={Anchor} value={`${merchantNavyColleges.length}`} label="College routes" hint="Compare intake" />
         <VividStat tone="berry" icon={CalendarDays} value="August" label="Form checklist" hint="Fees you enter" />

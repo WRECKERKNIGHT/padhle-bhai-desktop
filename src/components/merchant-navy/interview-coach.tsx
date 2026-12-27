@@ -150,7 +150,7 @@ export function MerchantNavyInterviewCoach() {
               Interview prep
             </ButtonLink>
             <ButtonLink className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" href="/app/merchant-navy/written" size="md">
-              Written drill
+              Mock Test (IMU-CET)
             </ButtonLink>
           </>
         }
