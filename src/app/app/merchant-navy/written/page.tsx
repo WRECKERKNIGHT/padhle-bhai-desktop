@@ -139,7 +139,7 @@ function MerchantNavyWrittenPageContent() {
             Big bank. <span className="serif italic">Calm method.</span>
           </>
         }
-        body="4,300+ MCQs are here, but you never see them at once. Pick a small drill, solve one question at a time, then generate a fresh set."
+        body={`${merchantNavyWrittenQuestions.length.toLocaleString("en-IN")} MCQs are here, but you never see them at once. Pick a small drill, solve one question at a time, then generate a fresh set.`}
         actions={
           <>
             <ButtonLink href="/app/merchant-navy/interview-prep" variant="outline" size="md">

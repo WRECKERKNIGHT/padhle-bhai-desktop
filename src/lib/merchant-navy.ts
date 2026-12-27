@@ -6,6 +6,8 @@ import { merchantNavyCompanyExtra, merchantNavyCompanyPackById } from "./merchan
 import { merchantNavyCompanyWrittenQuestions } from "./merchant-navy-company-written-bank";
 import { merchantNavyExtraWrittenQuestions } from "./merchant-navy-extra-written-bank";
 import { merchantNavyInterviewBank } from "./merchant-navy-interview-bank";
+import { merchantNavyRemainingWrittenQuestions } from "./merchant-navy-remaining-written-bank";
+import { merchantNavySourcePrepQuestions } from "./merchant-navy-source-interview-bank";
 
 export type MerchantNavyBatch = "August" | "February";
 
@@ -870,6 +872,7 @@ export const merchantNavyWrittenQuestions: MerchantNavyWrittenQuestion[] = [
   ...coreMerchantNavyWrittenQuestions,
   ...merchantNavyCompanyWrittenQuestions,
   ...merchantNavyExtraWrittenQuestions,
+  ...merchantNavyRemainingWrittenQuestions,
 ];
 
 export function merchantNavyWrittenQuestionsFor(company?: string): MerchantNavyWrittenQuestion[] {
@@ -1402,6 +1405,7 @@ const coreMerchantNavyPrepQuestionList: MerchantNavyPrepQuestion[] = [
 const coreMerchantNavyPrepQuestions: MerchantNavyPrepQuestion[] = [
   ...coreMerchantNavyPrepQuestionList,
   ...merchantNavyInterviewBank,
+  ...merchantNavySourcePrepQuestions,
 ];
 
 export const merchantNavyCompanyPrepQuestions: MerchantNavyPrepQuestion[] =
