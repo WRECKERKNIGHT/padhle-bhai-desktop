@@ -199,7 +199,7 @@ export function MerchantNavyInterviewPrep() {
             Build the answer <span className="serif italic">before the panel.</span>
           </>
         }
-        body="Non-tech and technical questions from curated frames plus 47 company packs. Learn the intent, build a short frame, say it aloud, then check it with PET."
+        body="Company-wise sponsorship interview questions, chapter-wise technical basics, and HR rounds. Learn intent, frame your answer, say it aloud, then polish with PET."
         actions={
           <>
             <ButtonLink className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" href="/app/merchant-navy/interview/mock" variant="outline" size="md">
