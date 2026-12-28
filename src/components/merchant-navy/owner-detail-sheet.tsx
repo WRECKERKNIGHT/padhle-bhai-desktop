@@ -42,8 +42,11 @@ export function MerchantNavyOwnerDetailSheet({ detail }: { detail: MerchantNavyO
 
       <section className="mt-6 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="ink-card p-4 sm:p-6">
-          <span className="grid h-11 w-11 place-items-center rounded-xl border-2 border-ink bg-lime text-ink">
+          <span className="relative grid h-11 w-11 place-items-center overflow-hidden rounded-xl border-2 border-ink bg-lime text-ink">
             <Icon className="h-5 w-5" strokeWidth={2.4} />
+            {detail.logoUrl ? (
+              <img src={detail.logoUrl} alt="" width={28} height={28} className="absolute inset-0 m-auto h-7 w-7 object-contain" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+            ) : null}
           </span>
           <p className="display mt-5 text-3xl leading-snug">Official link first. Opinion later.</p>
           <p className="mt-3 text-sm leading-relaxed text-paper/55">{detail.overview}</p>

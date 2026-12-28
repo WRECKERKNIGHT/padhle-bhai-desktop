@@ -27,6 +27,8 @@ export type MerchantNavyCompany = {
   selectionProcess: string[];
   url?: string;
   applyUrl?: string;
+  logoDomain?: string;
+  logoUrl?: string;
   note: string;
   interviewFocus: string[];
   packKey?: string;
@@ -46,6 +48,8 @@ export type MerchantNavyCollege = {
   formStatus: "Open" | "Not announced" | "Check official";
   selectionProcess: string[];
   url?: string;
+  logoDomain?: string;
+  logoUrl?: string;
   note: string;
 };
 
@@ -110,6 +114,7 @@ const coreMerchantNavyCompanies: MerchantNavyCompany[] = [
     formStatus: "Check official",
     selectionProcess: ["Check official notice", "Submit Class 10/12 and medical details", "Entrance or merit shortlist", "Interview and document verification"],
     url: "https://www.aema.edu.in/admissions-dns",
+    logoDomain: "aema.edu.in",
     note: "Company-linked academy route for DNS. Intake and eligibility change by cycle.",
     interviewFocus: ["Why DNS?", "Why Anglo-Eastern?", "Safety awareness", "Readiness for sea service"],
   },
@@ -123,6 +128,8 @@ const coreMerchantNavyCompanies: MerchantNavyCompany[] = [
     formStatus: "Check official",
     selectionProcess: ["Company application", "Academic and medical screening", "Written or online test", "Technical and HR interview"],
     url: "https://mscshipmanagement.com/crewing-services/msccs-india/msccs-india-cadet-care",
+    logoDomain: "mscshipmanagement.com",
+    logoUrl: "https://icons.duckduckgo.com/ip3/mscshipmanagement.com.ico",
     applyUrl: "https://www.mscshipmanagement.com/apply-for-deck-cadet-b-tech-marine",
     note: "Official MSC cadet-care desk. Confirm the active application window on the company site.",
     interviewFocus: ["Why MSC?", "Fleet scale", "Safety culture", "Teamwork at sea"],
@@ -137,6 +144,8 @@ const coreMerchantNavyCompanies: MerchantNavyCompany[] = [
     formStatus: "Check official",
     selectionProcess: ["Common entrance exam", "Merit list", "Medical fitness", "Company interview"],
     url: "https://www.synergymarinegroup.com/synergy-maritime-entrance-exam/",
+    logoDomain: "synergymarinegroup.com",
+    logoUrl: "https://www.google.com/s2/favicons?domain=synergymarinegroup.com&sz=64",
     applyUrl: "https://www.synergymarinegroup.com/synergy-common-entrance-exam/",
     note: "Synergy runs its own common entrance route in addition to other accepted routes.",
     interviewFocus: ["Why Synergy?", "Common entrance preparation", "Technical basics", "Adaptability"],
@@ -151,6 +160,8 @@ const coreMerchantNavyCompanies: MerchantNavyCompany[] = [
     formStatus: "Check official",
     selectionProcess: ["Official notice", "Application with marksheets", "Entrance or shortlist", "Interview"],
     url: "https://training.fleetship.com/notices/dns-cadet",
+    logoDomain: "training.fleetship.com",
+    logoUrl: "https://icons.duckduckgo.com/ip3/training.fleetship.com.ico",
     note: "Company training notice route for DNS cadets.",
     interviewFocus: ["Why Fleet?", "DNS fundamentals", "Discipline", "Medical readiness"],
   },
@@ -164,6 +175,8 @@ const coreMerchantNavyCompanies: MerchantNavyCompany[] = [
     formStatus: "Check official",
     selectionProcess: ["Course page check", "Application", "Entrance or merit", "Interview"],
     url: "https://www.geinstitute.com/course-overview/diploma-in-nautical-science",
+    logoDomain: "geinstitute.com",
+    logoUrl: "https://icons.duckduckgo.com/ip3/geinstitute.com.ico",
     note: "Shipping-group academy route for Diploma in Nautical Science.",
     interviewFocus: ["Why Great Eastern?", "Indian shipping", "Safety", "Long-term career plan"],
   },
@@ -177,6 +190,8 @@ const coreMerchantNavyCompanies: MerchantNavyCompany[] = [
     formStatus: "Check official",
     selectionProcess: ["Official notification", "Application screening", "Written test or merit", "Interview and medical"],
     url: "https://mti.shipindia.com/courses/dns-leading-to-b-scns",
+    logoDomain: "mti.shipindia.com",
+    logoUrl: "https://icons.duckduckgo.com/ip3/mti.shipindia.com.ico",
     note: "PSU-linked maritime training route. Notifications decide the current intake.",
     interviewFocus: ["Why SCI?", "PSU exposure", "Indian shipping industry", "Service mindset"],
   },
@@ -190,6 +205,8 @@ const coreMerchantNavyCompanies: MerchantNavyCompany[] = [
     formStatus: "Check official",
     selectionProcess: ["Careers portal application", "Role fit screening", "Technical discussion", "HR interview"],
     url: "https://www.maersk.com/careers/our-teams/seafarers",
+    logoDomain: "maersk.com",
+    logoUrl: "https://icons.duckduckgo.com/ip3/maersk.com.ico",
     note: "Global seafarer careers desk. Country and hiring cycle matter.",
     interviewFocus: ["Why Maersk?", "Global operations", "Safety and sustainability", "Communication"],
   },
@@ -202,6 +219,8 @@ const coreMerchantNavyCompanies: MerchantNavyCompany[] = [
     formStatus: "Check official",
     selectionProcess: ["Programme application", "Screening", "Technical and behavioural interview", "Offer and medical"],
     url: "https://www.teekay.com/futureleaders",
+    logoDomain: "teekay.com",
+    logoUrl: "https://www.google.com/s2/favicons?domain=teekay.com&sz=64",
     note: "Official Future Leaders cadet development programme page. The listed Future Leaders scholarship intake is for eligible Filipino youths; confirm India-relevant routes separately on official Teekay careers channels.",
     interviewFocus: ["Why Teekay?", "Future Leaders programme", "Leadership", "Technical curiosity"],
   },
@@ -215,6 +234,8 @@ const coreMerchantNavyCompanies: MerchantNavyCompany[] = [
     formStatus: "Check official",
     selectionProcess: ["Careers application", "Screening", "Technical interview", "Medical and onboarding"],
     url: "https://www.torm.com/careers/careers-at-sea/programs-at-sea/default.aspx",
+    logoDomain: "torm.com",
+    logoUrl: "https://icons.duckduckgo.com/ip3/torm.com.ico",
     note: "Official programmes page for cadet and officer pathways.",
     interviewFocus: ["Why TORM?", "Tanker operations", "Safety discipline", "Team fit"],
   },
@@ -228,6 +249,8 @@ const coreMerchantNavyCompanies: MerchantNavyCompany[] = [
     formStatus: "Check official",
     selectionProcess: ["Careers application", "Academic review", "Technical test or discussion", "HR interview"],
     url: "https://www.bs-shipmanagement.com/careers-at-sea/",
+    logoDomain: "bs-shipmanagement.com",
+    logoUrl: "https://icons.duckduckgo.com/ip3/bs-shipmanagement.com.ico",
     note: "Official seafarer desk. Partner institutes and intake windows change by cycle.",
     interviewFocus: ["Why BSM?", "Shipmanagement exposure", "Technical basics", "Reliability"],
   },
@@ -241,6 +264,8 @@ const coreMerchantNavyCompanies: MerchantNavyCompany[] = [
     formStatus: "Check official",
     selectionProcess: ["Cadet programme application", "Screening", "Interview", "Medical and onboarding"],
     url: "https://vgrouplimited.com/join-our-group/v-global-cadet-program",
+    logoDomain: "vgrouplimited.com",
+    logoUrl: "https://icons.duckduckgo.com/ip3/vgrouplimited.com.ico",
     note: "Official global cadet programme page with partner-institute routes.",
     interviewFocus: ["Why V.Group?", "Global cadet programme", "Technical basics", "Mobility"],
   },
@@ -254,6 +279,8 @@ const coreMerchantNavyCompanies: MerchantNavyCompany[] = [
     formStatus: "Check official",
     selectionProcess: ["Careers application", "Recruiter screen", "Technical and HR interview", "Medical"],
     url: "https://www.wallem.com/careers",
+    logoDomain: "wallem.com",
+    logoUrl: "https://www.google.com/s2/favicons?domain=wallem.com&sz=64",
     note: "Official careers desk. Confirm the current recruitment campaign before applying.",
     interviewFocus: ["Why Wallem?", "Onboard readiness", "Safety", "Communication"],
   },
@@ -266,141 +293,91 @@ const coreMerchantNavyCompanies: MerchantNavyCompany[] = [
     formStatus: "Check official",
     selectionProcess: ["Official notification", "Online application", "Entrance test", "Rank, counselling and seat confirmation"],
     url: "https://www.imu.edu.in/imunew/admissions-2026-27",
+    logoDomain: "imu.edu.in",
     note: "Central entrance route for IMU courses and a common starting point for many sponsor routes.",
     interviewFocus: ["Why Merchant Navy?", "IMU-CET preparation", "Course choice", "Counselling plan"],
   },
 ];
 
+const companyNameAliases: Record<string, string[]> = {
+  "V.Ships": ["V.Ships", "VSHIPS", "V Ships"],
+  "Maersk B.Tech.": ["Maersk B.Tech.", "MEARSK B TECH", "Maersk B.Tech"],
+};
+
+function namesForCompany(company: MerchantNavyCompany) {
+  return new Set([company.shortName, company.name, ...(companyNameAliases[company.shortName] ?? []), ...(companyNameAliases[company.name] ?? [])]);
+}
+
 export const merchantNavyCompanies: MerchantNavyCompany[] = [...coreMerchantNavyCompanies, ...merchantNavyCompanyExtra].map((company) => {
   const pack = merchantNavyCompanyPackById[company.packKey ?? ""];
-  if (!pack) return company;
-  return {
+  const names = namesForCompany(company);
+  const writtenQuestionCount = merchantNavyCompanyWrittenQuestions.filter((q) => q.companies?.some((c) => names.has(c))).length || pack?.writtenCount || 0;
+  const merged: MerchantNavyCompany = {
     ...company,
-    overview: pack.overview,
-    overviewFacts: pack.facts,
-    interviewQuestionCount: pack.interviewCount,
-    writtenQuestionCount: pack.writtenCount,
+    overview: company.overview ?? pack?.overview,
+    overviewFacts: company.overviewFacts ?? pack?.facts,
   };
+  const interviewQuestionCount = pack?.interviewCount || 0;
+  if (interviewQuestionCount) merged.interviewQuestionCount = interviewQuestionCount;
+  if (writtenQuestionCount) merged.writtenQuestionCount = writtenQuestionCount;
+  return merged;
 });
 
 export const merchantNavyColleges: MerchantNavyCollege[] = [
-  {
-    id: "imu-mumbai",
-    name: "Indian Maritime University, Mumbai",
-    shortName: "IMU Mumbai",
-    location: "Mumbai",
-    courses: ["B.Tech Marine Engineering", "B.Sc Nautical Science", "Diploma in Nautical Science"],
-    batches: ["August", "February"],
-    formStatus: "Check official",
-    selectionProcess: ["IMU-CET", "Counselling", "Document verification", "Fee payment"],
-    url: "https://www.imu.edu.in/",
-    note: "IMU campus route. Confirm course-specific intake and campus rules on the official IMU site.",
-  },
-  {
-    id: "imu-chennai",
-    name: "Indian Maritime University, Chennai",
-    shortName: "IMU Chennai",
-    location: "Chennai",
-    courses: ["B.Tech Marine Engineering", "B.Sc Nautical Science", "Diploma in Nautical Science"],
-    batches: ["August", "February"],
-    formStatus: "Check official",
-    selectionProcess: ["IMU-CET", "Counselling", "Document verification", "Fee payment"],
-    url: "https://www.imu.edu.in/",
-    note: "IMU campus route. Confirm course-specific intake and campus rules on the official IMU site.",
-  },
-  {
-    id: "aema",
-    name: "Anglo-Eastern Maritime Academy",
-    shortName: "AEMA",
-    location: "Maharashtra",
-    courses: ["Diploma in Nautical Science"],
-    batches: ["August", "February"],
-    formStatus: "Check official",
-    selectionProcess: ["Academy application", "Entrance or merit", "Medical", "Interview"],
-    url: "https://www.aema.edu.in/admissions-dns",
-    note: "Company-linked academy. Intake depends on the official admissions notice.",
-  },
-  {
-    id: "geims",
-    name: "Great Eastern Institute of Maritime Studies",
-    shortName: "GEIMS",
-    location: "Maharashtra",
-    courses: ["Diploma in Nautical Science", "B.Sc Nautical Science"],
-    batches: ["August", "February"],
-    formStatus: "Check official",
-    selectionProcess: ["Course application", "Academic screening", "Interview", "Medical"],
-    url: "https://www.geinstitute.com/course-overview/diploma-in-nautical-science",
-    note: "Shipping-group institute. Confirm current course and sponsorship windows officially.",
-  },
-  {
-    id: "fmti",
-    name: "Fleet Management Training India",
-    shortName: "FMTI",
-    location: "Maharashtra",
-    courses: ["Diploma in Nautical Science"],
-    batches: ["August", "February"],
-    formStatus: "Check official",
-    selectionProcess: ["Notice check", "Application", "Shortlist", "Interview"],
-    url: "https://training.fleetship.com/notices/dns-cadet",
-    note: "Fleet-linked DNS route. Read the official notice for batch and documents.",
-  },
-  {
-    id: "scilal-mti",
-    name: "SCILAL Maritime Training Institute",
-    shortName: "SCILAL MTI",
-    location: "Maharashtra",
-    courses: ["DNS leading to B.Sc Nautical Science"],
-    batches: ["August", "February"],
-    formStatus: "Check official",
-    selectionProcess: ["Notification", "Application", "Merit or test", "Medical and interview"],
-    url: "https://mti.shipindia.com/courses/dns-leading-to-b-scns",
-    note: "PSU-linked training institute. Confirm notification before applying.",
-  },
-  {
-    id: "meri-kolkata",
-    name: "Marine Engineering and Research Institute, Kolkata",
-    shortName: "MERI Kolkata",
-    location: "Kolkata",
-    courses: ["B.Tech Marine Engineering", "B.Sc Nautical Science"],
-    batches: ["August"],
-    formStatus: "Check official",
-    selectionProcess: ["IMU-CET", "Counselling", "Documentation", "Admission"],
-    note: "Maritime institute under the IMU system. Verify current intake officially.",
-  },
-  {
-    id: "manet",
-    name: "Maharashtra Academy of Naval Education and Training",
-    shortName: "MANET",
-    location: "Pune",
-    courses: ["B.Tech Marine Engineering"],
-    batches: ["August", "February"],
-    formStatus: "Check official",
-    selectionProcess: ["Application", "Academic screening", "Entrance or merit", "Medical"],
-    note: "Marine engineering institute. Confirm batch, eligibility and fees on official sources.",
-  },
-  {
-    id: "lbs-mumbai",
-    name: "Lal Bahadur Shastri Institute of Maritime Studies",
-    shortName: "LBS Mumbai",
-    location: "Mumbai",
-    courses: ["Diploma in Nautical Science", "B.Sc Nautical Science"],
-    batches: ["August", "February"],
-    formStatus: "Check official",
-    selectionProcess: ["Application", "Entrance or merit", "Interview", "Medical"],
-    note: "Maharashtra maritime institute. Confirm current admission notice officially.",
-  },
-  {
-    id: "synergy-academy",
-    name: "Synergy Institute of Maritime Studies",
-    shortName: "Synergy Academy",
-    location: "Odisha",
-    courses: ["Diploma in Nautical Science", "B.Tech Marine Engineering"],
-    batches: ["August", "February"],
-    formStatus: "Check official",
-    selectionProcess: ["Common entrance", "Merit list", "Medical", "Interview"],
-    url: "https://www.synergymarinegroup.com/synergy-maritime-entrance-exam/",
-    note: "Institute linked to Synergy Marine cadet routes. Verify official entrance details.",
-  },
+  { id: "imu-mumbai", name: "Indian Maritime University, Mumbai", shortName: "IMU Mumbai", location: "Mumbai, Maharashtra", courses: ["B.Sc. Nautical Science", "DNS-linked pathway", "PGDME"], batches: ["August", "February"], formStatus: "Check official", selectionProcess: ["Watch IMU-CET counselling notices", "Check campus eligibility and medical", "Report for verification as instructed"], url: "https://www.imu.edu.in/",
+    logoDomain: "imu.edu.in",
+    note: "Campus offerings and batch labels can change; use the official IMU notice for your course." },
+  { id: "imu-chennai", name: "Indian Maritime University, Chennai", shortName: "IMU Chennai", location: "Chennai, Tamil Nadu", courses: ["B.Tech Marine Engineering", "B.Sc. Nautical Science", "DNS"], batches: ["August", "February"], formStatus: "Check official", selectionProcess: ["Track IMU-CET and counselling", "Confirm campus-specific course list", "Carry originals for verification"], url: "https://www.imu.edu.in/",
+    logoDomain: "imu.edu.in",
+    note: "Treat as an IMU campus route; the course list must be checked on the live notice." },
+  { id: "imu-kolkata", name: "Indian Maritime University, Kolkata Campus", shortName: "IMU Kolkata", location: "Kolkata, West Bengal", courses: ["B.Tech Marine Engineering", "DNS"], batches: ["August"], formStatus: "Check official", selectionProcess: ["IMU-CET counselling route", "Campus/course allotment as notified", "Medical fitness and document verification"], url: "https://www.imu.edu.in/imunew/imu-kolkata-campus",
+    logoDomain: "imu.edu.in",
+    note: "Confirm active course list and batch on the official campus page before applying." },
+  { id: "imu-navi-mumbai", name: "Indian Maritime University, Navi Mumbai Campus (TS Chanakya)", shortName: "TS Chanakya", location: "Navi Mumbai, Maharashtra", courses: ["B.Sc. Nautical Science", "DNS"], batches: ["August"], formStatus: "Check official", selectionProcess: ["IMU-CET counselling route", "Seat allotment and verification", "Medical fitness as per DG Shipping norms"], url: "https://www.imu.edu.in/imunew/navi-mumbai-campus",
+    logoDomain: "imu.edu.in",
+    note: "Use the official IMU campus notice for current intake, counselling and reporting dates." },
+  { id: "aema", name: "Anglo-Eastern Maritime Academy", shortName: "AEMA", location: "Karjat, Maharashtra", courses: ["DNS", "GME", "ETO"], batches: ["August", "February"], formStatus: "Check official", selectionProcess: ["Apply through official admissions page", "Screening and interview", "Medical and documentation"], url: "https://www.aema.edu.in/admissions-dns",
+    logoDomain: "aema.edu.in",
+    note: "Good to compare as a company-linked academy with clear admission steps." },
+  { id: "geims", name: "Great Eastern Institute of Maritime Studies", shortName: "GEIMS", location: "Lonavala, Maharashtra", courses: ["DNS", "GME", "ETO"], batches: ["August", "February"], formStatus: "Check official", selectionProcess: ["Check GEIMS/Great Eastern notice", "Shortlisting", "Interview and medical checks"], url: "https://www.geinstitute.com/",
+    logoDomain: "geinstitute.com",
+    logoUrl: "https://icons.duckduckgo.com/ip3/geinstitute.com.ico", note: "Verify fees, refund rules and batch calendar on official pages only." },
+  { id: "tolani", name: "Tolani Maritime Institute", shortName: "TMI", location: "Induri, Pune, Maharashtra", courses: ["B.Sc. Nautical Science", "B.Tech Marine Engineering", "DNS"], batches: ["August", "February"], formStatus: "Check official", selectionProcess: ["Check official admissions notice", "TMISAT/IMU-CET or notified route", "Interview, medical and document checks"], url: "https://tmi.tolani.edu/",
+    logoDomain: "tolani.edu",
+    logoUrl: "https://icons.duckduckgo.com/ip3/tmi.tolani.edu.ico", note: "High-demand private maritime institute. Verify current intake route and fees on the official site." },
+  { id: "amet", name: "Academy of Maritime Education and Training (AMET)", shortName: "AMET", location: "Kanathur, Chennai, Tamil Nadu", courses: ["B.Sc. Nautical Science", "B.Tech Marine Engineering", "DNS", "GME", "ETO"], batches: ["August", "February"], formStatus: "Check official", selectionProcess: ["Check official admissions page", "Entrance/merit and interview as notified", "Medical fitness and document verification"], url: "https://www.ametuniv.ac.in/",
+    logoDomain: "ametuniv.ac.in",
+    logoUrl: "https://icons.duckduckgo.com/ip3/ametuniv.ac.in.ico", note: "University offers multiple marine courses; confirm the exact course eligibility and batch dates officially." },
+  { id: "himt", name: "Hindustan Institute of Maritime Training (HIMT)", shortName: "HIMT", location: "Chennai / Kalpakkam, Tamil Nadu", courses: ["B.Sc. Nautical Science", "B.Tech Marine Engineering", "DNS", "GME", "ETO"], batches: ["August", "February"], formStatus: "Check official", selectionProcess: ["Check official HIMT notice", "Screening/interview as notified", "Medical and joining formalities"], url: "https://himtcollege.com/",
+    logoDomain: "himtcollege.com",
+    logoUrl: "https://icons.duckduckgo.com/ip3/himtcollege.com.ico", note: "HIMT has multiple course routes; verify the exact campus/course page before paying fees." },
+  { id: "ts-rahman", name: "Training Ship Rahaman (TS Rahaman)", shortName: "TS Rahaman", location: "Navi Mumbai, Maharashtra", courses: ["DNS", "B.Sc. Nautical Science", "Pre-sea courses"], batches: ["August", "February"], formStatus: "Check official", selectionProcess: ["Check official admissions notice", "Entrance/interview as notified", "Medical fitness and document checks"], url: "https://www.tsrahaman.org/",
+    logoDomain: "tsrahaman.org",
+    logoUrl: "https://icons.duckduckgo.com/ip3/tsrahaman.org.ico", note: "Historic maritime training campus. Confirm current course list and batch calendar on the official site." },
+  { id: "samundra", name: "Samundra Institute of Maritime Studies", shortName: "SIMS Lonavala", location: "Lonavala, Maharashtra", courses: ["DNS", "B.Tech Marine Engineering", "GME", "ETO"], batches: ["August", "February"], formStatus: "Check official", selectionProcess: ["Check official admissions notice", "Sponsorship/selection route as notified", "Interview, medical and verification"], url: "https://www.samundra.com/",
+    logoDomain: "samundra.com",
+    logoUrl: "https://icons.duckduckgo.com/ip3/www.samundra.com.ico", note: "Major training institute; confirm whether your target route needs company sponsorship." },
+  { id: "imi-noida", name: "International Maritime Institute", shortName: "IMI Noida", location: "Greater Noida, Uttar Pradesh", courses: ["DNS", "B.Tech Marine Engineering", "GME", "ETO"], batches: ["August", "February"], formStatus: "Check official", selectionProcess: ["Check official admissions notice", "IMU-CET/merit route as applicable", "Interview, medical and verification"], url: "https://www.imi.edu.in/",
+    logoDomain: "imi.edu.in",
+    logoUrl: "https://icons.duckduckgo.com/ip3/imi.edu.in.ico", note: "Check which courses are open for your batch and whether sponsorship is required." },
+  { id: "ari-delhi", name: "Applied Research International (ARI)", shortName: "ARI Delhi", location: "New Delhi, Delhi", courses: ["DNS", "GME", "ETO"], batches: ["August", "February"], formStatus: "Check official", selectionProcess: ["Check official admissions notice", "Screening and interview", "Medical fitness and document checks"], url: "https://ariworld.com/",
+    logoDomain: "ariworld.com",
+    note: "Verify the exact pre-sea course and current batch calendar on the official site." },
+  { id: "fmti", name: "Fleet Management Training Institute", shortName: "FMTI", location: "Greater Noida, Uttar Pradesh", courses: ["DNS", "Pre-sea training"], batches: ["August", "February"], formStatus: "Check official", selectionProcess: ["Watch institute application notice", "Screening and interview", "Medical and joining formalities"], url: "https://www.fmti.in/",
+    logoDomain: "fmti.in",
+    note: "Cross-check which route is active for your batch before planning travel." },
+  { id: "scilal-mti", name: "SCI Maritime Training Institute", shortName: "SCI MTI", location: "Mumbai / Tuticorin (route-specific)", courses: ["DNS", "GME", "ETO"], batches: ["August", "February"], formStatus: "Check official", selectionProcess: ["Track SCI notice", "Check route and location", "Written/interview/medical as notified"], url: "https://www.shipindia.com/",
+    logoDomain: "shipindia.com",
+    logoUrl: "https://www.google.com/s2/favicons?domain=shipindia.com&sz=64", note: "Location and course route can differ by programme and batch." },
+  { id: "meri-kolkata", name: "Marine Engineering and Research Institute, Kolkata", shortName: "MERI Kolkata", location: "Kolkata, West Bengal", courses: ["B.Tech Marine Engineering"], batches: ["August"], formStatus: "Check official", selectionProcess: ["IMU-CET / official admission route", "Counselling and seat allocation", "Medical fitness and document check"], url: "https://www.imu.edu.in/",
+    logoDomain: "imu.edu.in",
+    note: "A common IMU marine engineering route; confirm current admission path officially." },
+  { id: "manet", name: "Maharashtra Academy of Naval Education and Training", shortName: "MANET", location: "Pune, Maharashtra", courses: ["B.Tech Marine Engineering", "B.Sc. Nautical Science"], batches: ["August", "February"], formStatus: "Check official", selectionProcess: ["Check official admissions notice", "Entrance/merit as notified", "Interview and medical verification"], url: "https://manetpune.edu.in/",
+    logoDomain: "manetpune.edu.in",
+    logoUrl: "https://icons.duckduckgo.com/ip3/manetpune.edu.in.ico", note: "Private institute route; compare total cost and placement claims carefully." },
+  { id: "lbs-mumbai", name: "Lal Bahadur Shastri College of Advanced Maritime Studies & Research", shortName: "LBS CAMSAR", location: "Mumbai, Maharashtra", courses: ["DNS", "GME", "ETO", "Advanced courses"], batches: ["August", "February"], formStatus: "Check official", selectionProcess: ["Use official LBS notice", "Screening/interview as notified", "Medical and document checks"], url: "https://www.lbscamsar.ac.in/",
+    logoDomain: "lbscamsar.ac.in",
+    note: "Use the official institute website for current course notices and application windows." },
 ];
 
 const q = (
@@ -1595,6 +1572,8 @@ export type MerchantNavyOwnerDetail = {
   id: string;
   name: string;
   shortName?: string;
+  logoDomain?: string;
+  logoUrl?: string;
   kind: "company" | "college";
   tagline: string;
   overview: string;
@@ -1616,6 +1595,8 @@ export const merchantNavyCompanyDetails: Record<string, MerchantNavyOwnerDetail>
     id: c.id,
     name: c.name,
     shortName: c.shortName,
+    logoDomain: c.logoDomain,
+    logoUrl: c.logoUrl,
     kind: "company",
     tagline: c.category + " route for " + c.routes.join(", "),
     overview: (c.overview ? c.overview + " " : "") + c.note + " Use this page as preparation guidance and always confirm current intake, fees, and rules on official sources before applying.",
@@ -1656,6 +1637,8 @@ export const merchantNavyCollegeDetails: Record<string, MerchantNavyOwnerDetail>
   acc[cl.id] = {
     id: cl.id,
     name: cl.name,
+    logoDomain: cl.logoDomain,
+    logoUrl: cl.logoUrl,
     kind: "college",
     tagline: cl.location + " institute offering " + cl.courses.join(", "),
     overview: cl.note + " Use this as guidance for preparation and admissions tracking, and verify course, batch, eligibility, and fees on official sources.",

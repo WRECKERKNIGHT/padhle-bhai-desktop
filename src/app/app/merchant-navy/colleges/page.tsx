@@ -160,11 +160,19 @@ export default function MerchantNavyCollegesPage() {
           {colleges.map((college) => (
             <article key={college.id} className="ink-card flex flex-col p-4 sm:p-5">
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="mono-label flex items-center gap-1.5 text-tangerine">
-                    <GraduationCap className="h-3.5 w-3.5" /> {college.location}
-                  </p>
-                  <h3 className="display mt-1 text-xl leading-snug">{college.name}</h3>
+                <div className="flex min-w-0 items-start gap-3">
+                  <span className="relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-paper/5">
+                    <GraduationCap className="h-5 w-5 text-lime" />
+                    {college.logoUrl ? (
+                      <img src={college.logoUrl} alt="" width={28} height={28} className="absolute inset-0 m-auto h-7 w-7 object-contain" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                    ) : null}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="mono-label flex items-center gap-1.5 text-tangerine">
+                      <GraduationCap className="h-3.5 w-3.5" /> {college.location}
+                    </p>
+                    <h3 className="display mt-1 text-xl leading-snug">{college.name}</h3>
+                  </div>
                 </div>
                 <MerchantNavyStatusPill status={college.formStatus} />
               </div>

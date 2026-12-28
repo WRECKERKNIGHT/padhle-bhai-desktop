@@ -83,7 +83,7 @@ const lanes = [
     body: "Compare institutes by course, location, batch and admission route.",
     icon: GraduationCap,
     tone: "lime" as const,
-    meta: "10 routes",
+    meta: `${merchantNavyColleges.length} routes`,
   },
   {
     href: "/app/merchant-navy/forms",
