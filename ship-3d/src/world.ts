@@ -65,7 +65,7 @@ export class ShipWorld {
     this.envTarget = this.pmrem.fromScene(skyScene, 0.04);
     this.scene.environment = this.envTarget.texture;
 
-    const normals = new THREE.TextureLoader().load("textures/waternormals.jpg");
+    const normals = new THREE.TextureLoader().load("/ship-3d/textures/waternormals.jpg");
     normals.wrapS = normals.wrapT = THREE.RepeatWrapping;
     normals.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
 

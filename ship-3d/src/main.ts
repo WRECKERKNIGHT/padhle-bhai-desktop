@@ -51,7 +51,7 @@ const callbacks = {
   },
   onQuality: (q: Quality) => {
     world.setQuality(q);
-    try { localStorage.setItem("mn3d:quality", q); } catch { /* ignore */ }
+    try { localStorage.setItem("mn3d:quality", q); } catch {}
   },
   onInstrument: (inst: BridgeInstrument) => {
     ui.showInstrument(inst);
