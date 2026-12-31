@@ -14,7 +14,7 @@ const csp = [
   "manifest-src 'self'",
   "worker-src 'self' blob:",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
-  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://openrouter.ai https://www.googleapis.com${isDev ? " ws: http://localhost:* https://va.vercel-scripts.com https://vitals.vercel-insights.com" : ""}`,
+  `connect-src 'self' blob: https://*.supabase.co wss://*.supabase.co https://openrouter.ai https://www.googleapis.com${isDev ? " ws: http://localhost:* https://va.vercel-scripts.com https://vitals.vercel-insights.com" : ""}`,
   "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://meet.jit.si",
   ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
