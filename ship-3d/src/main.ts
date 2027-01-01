@@ -1,5 +1,6 @@
 import "./styles.css";
 import * as THREE from "three";
+import { Ambience } from "./audio";
 import { BridgeInterior, type BridgeInstrument } from "./bridge";
 import { Explorer } from "./explorer";
 import { UI } from "./ui";
@@ -13,6 +14,7 @@ const viewport = document.getElementById("viewport")!;
 const uiRoot = document.getElementById("ui")!;
 
 const world = new ShipWorld(viewport);
+const ambience = new Ambience();
 let bridge = new BridgeInterior(vessels[0]);
 world.shipGroup.add(bridge.group);
 bridge.group.visible = false;
@@ -27,6 +29,7 @@ const callbacks = {
       await world.loadVessel(v);
       const newBridge = new BridgeInterior(v);
       world.shipGroup.remove(bridge.group);
+      bridge.dispose();
       bridge = newBridge;
       world.shipGroup.add(bridge.group);
       bridge.group.visible = explorer.mode === "bridge";
@@ -35,7 +38,6 @@ const callbacks = {
       explorer.setMode(explorer.mode);
       ui.setActiveVessel(v);
       ui.setMode(explorer.mode);
-      if (explorer.mode === "bridge") ui.showBridgeOverview();
     } finally {
       ui.setLoading(null);
     }
@@ -48,6 +50,8 @@ const callbacks = {
   onMode: (mode: import("./explorer").Mode) => {
     explorer.setMode(mode);
     ui.setMode(mode);
+    ambience.setInterior(mode === "bridge");
+    if (mode === "bridge") ui.closeDrawer();
   },
   onQuality: (q: Quality) => {
     world.setQuality(q);
@@ -73,7 +77,16 @@ function handleSelect(kind: "part" | "instrument", id: string) {
 }
 
 ui = new UI(uiRoot, vessels, callbacks);
-explorer = new Explorer(world, bridge, handleSelect);
+explorer = new Explorer(world, bridge, {
+  onSelect: handleSelect,
+  onLockChange: (locked) => {
+    ui.setLocked(locked);
+    ambience.start();
+  },
+  onPrompt: (text) => ui.setPrompt(text),
+  onStep: () => ambience.step(),
+  onModeOrbit: () => callbacks.onMode("orbit"),
+});
 
 const savedQ = (() => { try { return localStorage.getItem("mn3d:quality"); } catch { return null; } })();
 if (savedQ === "low" || savedQ === "high") {

@@ -21,6 +21,8 @@ export class ShipWorld {
   private readonly pmrem: THREE.PMREMGenerator;
   private envTarget: THREE.WebGLRenderTarget | null = null;
   private quality: Quality = "medium";
+  private interior = false;
+  private readonly waterOnBeforeRender: THREE.Object3D["onBeforeRender"];
   private elapsed = 0;
 
   constructor(container: HTMLElement) {
@@ -83,6 +85,7 @@ export class ShipWorld {
     this.water.position.y = 0;
     this.water.material.uniforms["size"].value = 2.8;
     this.water.material.uniforms["alpha"].value = 0.98;
+    this.waterOnBeforeRender = this.water.onBeforeRender.bind(this.water);
     this.scene.add(this.water);
 
     const hemi = new THREE.HemisphereLight(0xe8f6ff, 0x234b5e, 1.0);
@@ -117,16 +120,25 @@ export class ShipWorld {
   setQuality(q: Quality) {
     this.quality = q;
     const dpr = window.devicePixelRatio || 1;
-    const cap = q === "low" ? 1 : q === "medium" ? 1.35 : 1.75;
-    this.renderer.setPixelRatio(Math.min(dpr, cap));
-    this.renderer.shadowMap.enabled = q !== "low";
-    this.sunLight.castShadow = q !== "low";
+    const cap = q === "low" ? 1 : q === "medium" ? 1.25 : 1.5;
+    this.renderer.setPixelRatio(Math.min(dpr, this.interior ? Math.min(cap, 1.15) : cap));
+    this.renderer.shadowMap.enabled = !this.interior && q !== "low";
+    this.sunLight.castShadow = !this.interior && q !== "low";
     this.sunLight.shadow.mapSize.set(q === "high" ? 2048 : 1024, q === "high" ? 2048 : 1024);
     this.sunLight.shadow.map?.dispose();
     this.sunLight.shadow.map = null;
     this.water.material.uniforms["distortionScale"].value = q === "low" ? 1.6 : q === "medium" ? 3.0 : 3.8;
     this.water.material.uniforms["size"].value = q === "low" ? 4.8 : 2.8;
     this.resize();
+  }
+
+  setInteriorMode(active: boolean) {
+    if (this.interior === active) return;
+    this.interior = active;
+    this.water.onBeforeRender = active ? () => {} : this.waterOnBeforeRender;
+    this.renderer.toneMappingExposure = active ? 0.66 : 0.74;
+    this.sunLight.intensity = active ? 2.6 : 3.8;
+    this.setQuality(this.quality);
   }
 
   getQuality(): Quality {

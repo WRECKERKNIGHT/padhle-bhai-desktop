@@ -15,6 +15,12 @@
   --color-sky: #63c7ff;
   --color-mint: #5df2c4;
   --color-coral: #ff7a66;
+  --color-navy: #071c2f;
+  --color-navy-2: #0e3252;
+  --color-navy-3: #17496e;
+  --color-gold: #f4c95d;
+  --color-foam: #f2efe6;
+  --color-buoy: #ff7a4d;
   --color-line: rgba(242, 237, 228, 0.13);
   --font-sans: var(--font-geist-sans);
   --font-display: var(--font-bricolage);
@@ -25,13 +31,44 @@
 
 :root {
   color-scheme: dark;
-  --font-geist-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-geist-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-bricolage: "Syne", "Arial Black", ui-sans-serif, sans-serif;
-  --font-instrument: "Newsreader", "Iowan Old Style", Georgia, serif;
-  --font-caveat: "Caveat", "Segoe Print", cursive;
   --shadow-hard: 6px 6px 0 0 var(--color-lime);
   --shadow-hard-ink: 6px 6px 0 0 var(--color-ink);
+}
+
+[data-brand="merchant-navy"] {
+  --color-navy: #0f1c2e;
+  --color-navy-2: #0f1c2e;
+  --color-navy-3: #162b43;
+  --color-ink-2: #111317;
+  --color-ink-3: #191d24;
+  --shadow-hard: none;
+  --shadow-hard-ink: none;
+  background-color: #111317;
+  color: var(--color-foam);
+}
+
+[data-brand="merchant-navy"] .ink-card {
+  background: #111317;
+  border: 1px solid rgba(242, 239, 230, 0.1);
+}
+
+.mn-tabs {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  mask-image: linear-gradient(to right, #000 92%, transparent 100%);
+}
+
+.mn-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+[data-brand="merchant-navy"] ::selection {
+  background: var(--color-gold);
+  color: var(--color-navy);
+}
+
+[data-brand="merchant-navy"] :focus-visible {
+  outline-color: var(--color-gold);
 }
 
 * {
@@ -196,22 +233,6 @@ a,
         rgba(94, 83, 71, 0.09) 31px,
         rgba(94, 83, 71, 0.09) 32px
       );
-  }
-
-  .notebook-margin {
-    position: relative;
-  }
-
-  @media (min-width: 640px) {
-    .notebook-margin::before {
-      content: "";
-      position: absolute;
-      inset-block: 0;
-      left: 2.75rem;
-      width: 2px;
-      background: color-mix(in srgb, var(--color-coral) 50%, transparent);
-      pointer-events: none;
-    }
   }
 
   .vivid-tile {
@@ -379,6 +400,25 @@ a,
       box-shadow 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
+  .text-paper\/20,
+  .text-paper\/25,
+  .text-paper\/30,
+  .text-paper\/35,
+  .text-paper\/40,
+  .text-paper\/45 {
+    color: color-mix(in srgb, var(--color-paper) 52%, transparent);
+  }
+
+  .text-ink\/20,
+  .text-ink\/25,
+  .text-ink\/30,
+  .text-ink\/35,
+  .text-ink\/40,
+  .text-ink\/45,
+  .text-ink\/50 {
+    color: color-mix(in srgb, var(--color-ink) 60%, transparent);
+  }
+
 }
 
 @keyframes marquee {
@@ -429,6 +469,125 @@ a,
 
 .pb-pop {
   animation: pb-pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+@keyframes pb-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(1deg);
+  }
+}
+
+.pb-bob {
+  animation: pb-bob 5.5s ease-in-out infinite;
+}
+
+.pb-bob-fast {
+  animation: pb-bob 0.8s ease-in-out infinite;
+}
+
+@keyframes pb-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.pb-pulse {
+  animation: pb-pulse 5.5s ease-in-out infinite;
+}
+
+@keyframes pb-blink {
+  0%,
+  70%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  78%,
+  86% {
+    transform: scaleY(0.1);
+  }
+}
+
+.pb-blink {
+  animation: pb-blink 7.9s ease-in-out infinite;
+}
+
+@keyframes pb-float-a {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  50% {
+    transform: translateY(-10px) rotate(12deg);
+  }
+}
+
+.pb-float-a {
+  animation: pb-float-a 7s ease-in-out infinite;
+}
+
+@keyframes pb-float-b {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(9px) rotate(2deg);
+  }
+}
+
+.pb-float-b {
+  animation: pb-float-b 8s ease-in-out infinite;
+}
+
+@keyframes pb-float-c {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.pb-float-c {
+  animation: pb-float-c 6s ease-in-out infinite;
+}
+
+@keyframes pb-float-doodle {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-8deg);
+  }
+  50% {
+    transform: translateY(12px) rotate(4deg);
+  }
+}
+
+.pb-float-doodle {
+  animation: pb-float-doodle 9s ease-in-out infinite;
+}
+
+@keyframes pb-float-zap {
+  0%,
+  100% {
+    transform: rotate(0) scale(1);
+  }
+  50% {
+    transform: rotate(18deg) scale(1.08);
+  }
+}
+
+.pb-float-zap {
+  animation: pb-float-zap 6s ease-in-out infinite;
 }
 
 @media (pointer: coarse) {

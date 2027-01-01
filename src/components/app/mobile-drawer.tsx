@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Pet } from "@/components/pet/pet";
-import { navGroups, visibleNavGroups } from "@/lib/nav";
+import { activeNavHref, navGroups, visibleNavGroups } from "@/lib/nav";
 import { useStore } from "@/lib/store";
 import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
@@ -20,6 +20,8 @@ export function MobileDrawer() {
   const reduceMotion = useReducedMotion();
   const [openPath, setOpenPath] = useState<string | null>(null);
   const open = openPath === pathname;
+  const groups = visibleNavGroups(navGroups, profile?.exam, mounted);
+  const activeHref = activeNavHref(pathname, groups.flatMap((group) => group.items.map((item) => item.href)));
 
   useEffect(() => {
     if (!open) return;
@@ -83,13 +85,12 @@ export function MobileDrawer() {
               </div>
 
               <nav className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-5" aria-label="All features">
-                {visibleNavGroups(navGroups, profile?.exam, mounted).map((group) => (
+                {groups.map((group) => (
                   <div key={group.label}>
                     <p className="mono-label px-2 text-paper/25">{group.label}</p>
                     <ul className="mt-2 space-y-0.5">
                       {group.items.map((item) => {
-                        const active =
-                          item.href === "/app" ? pathname === "/app" : pathname.startsWith(item.href);
+                        const active = item.href === activeHref;
                         const Icon = item.icon;
                         return (
                           <li key={item.href}>

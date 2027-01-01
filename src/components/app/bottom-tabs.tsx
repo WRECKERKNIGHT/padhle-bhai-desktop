@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
-import { moreNav, primaryNav, visibleNavItems } from "@/lib/nav";
+import { activeNavHref, moreNav, primaryNav, visibleNavItems } from "@/lib/nav";
 import { useStore } from "@/lib/store";
 import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
@@ -25,10 +25,11 @@ export function BottomTabs() {
   const profile = useStore((state) => state.profile);
   const more = visibleNavItems(moreNav, profile?.exam, mounted);
   const [open, setOpen] = useState(false);
-  const moreActive = more.some((item) => pathname.startsWith(item.href));
+  const activeHref = activeNavHref(pathname, [...primaryNav, ...more].map((item) => item.href));
+  const moreActive = activeHref !== null && more.some((item) => item.href === activeHref);
 
   function isActive(href: string) {
-    return href === "/app" ? pathname === "/app" : pathname.startsWith(href);
+    return href === activeHref;
   }
 
   return (

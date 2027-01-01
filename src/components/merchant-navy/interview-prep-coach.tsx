@@ -27,11 +27,13 @@ import {
 import { askPet } from "@/components/practice/ask-pet";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { PageLoader } from "@/components/ui/page-loader";
-import { toneStyles, type Tone } from "@/lib/accents";
+import { merchantNavyToneStyles, type Tone } from "@/components/merchant-navy/merchant-navy-ui";
 import {
   clearMerchantNavyPrepDraft,
   loadMerchantNavyPrepDrafts,
   loadMerchantNavyPrepMastery,
+  merchantNavyCompanies,
+  merchantNavyCompanyTagsMatch,
   merchantNavyInterviewTracks,
   merchantNavyPrepQuestions,
   merchantNavyPrepQuestionsByTrack,
@@ -83,6 +85,9 @@ export function MerchantNavyInterviewPrep() {
   );
   const companyOptions = useMemo(() => {
     const seen = new Set<string>();
+    for (const company of merchantNavyCompanies) {
+      if (trackQuestions.some((item) => merchantNavyCompanyTagsMatch(item.companies, company.shortName))) seen.add(company.shortName);
+    }
     for (const item of trackQuestions) {
       for (const name of item.companies ?? []) seen.add(name);
     }
@@ -99,7 +104,7 @@ export function MerchantNavyInterviewPrep() {
     const q = query.trim().toLowerCase();
     return trackQuestions.filter((item) => {
       if (topic !== "All" && item.topic !== topic) return false;
-      if (company !== "All companies" && !(item.companies ?? []).includes(company)) return false;
+      if (company !== "All companies" && (item.companies?.length ?? 0) > 0 && !merchantNavyCompanyTagsMatch(item.companies, company)) return false;
       if (source !== "All" && (item.sourceKind ?? "Curated") !== source) return false;
       if (unpractisedOnly && (mastery[item.id] ?? 0) > 0) return false;
       if (q && !item.question.toLowerCase().includes(q) && !item.topic.toLowerCase().includes(q)) return false;
@@ -202,10 +207,10 @@ export function MerchantNavyInterviewPrep() {
         body="Company-wise sponsorship interview questions, chapter-wise technical basics, and HR rounds. Learn intent, frame your answer, say it aloud, then polish with PET."
         actions={
           <>
-            <ButtonLink className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" href="/app/merchant-navy/interview/mock" variant="outline" size="md">
+            <ButtonLink className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold" href="/app/merchant-navy/interview/mock" variant="outline" size="md">
               <Mic className="h-4 w-4" /> Mock interview
             </ButtonLink>
-            <ButtonLink className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" href="/app/merchant-navy/companies" size="md">
+            <ButtonLink className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold" href="/app/merchant-navy/companies" size="md">
               Company desks
             </ButtonLink>
           </>
@@ -216,35 +221,31 @@ export function MerchantNavyInterviewPrep() {
       {!track ? (
         <section className="mt-6">
           <div className="ink-card p-5 sm:p-7">
-            <p className="mono-label text-lime">First question</p>
+            <p className="mono-label text-gold">First question</p>
             <h2 className="display mt-2 text-3xl sm:text-4xl">Panel ka andaaza kis tarah ka hai?</h2>
             <p className="mt-2 text-sm leading-relaxed text-paper/45">
               {merchantNavyPrepQuestions.length} questions ready: {nonTechCount} non-tech and {techCount} technical. Choose one lane. You can switch anytime.
             </p>
             <div className="mt-5 grid gap-3 md:grid-cols-2">
               {merchantNavyInterviewTracks.map((item) => {
-                const style = toneStyles[trackTone[item.track]];
+                const style = merchantNavyToneStyles[trackTone[item.track]];
                 const Icon = item.track === "Non-technical" ? Ship : Brain;
                 return (
                   <button
                     key={item.track}
                     type="button"
                     onClick={() => chooseTrack(item.track)}
-                    className={cn(
-                      "group flex min-h-[210px] flex-col rounded-[1.5rem] border-2 border-ink p-5 text-left text-ink transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper",
-                      style.bg,
-                      style.solidShadow,
-                    )}
+                    className="group flex min-h-[210px] flex-col rounded-[1.5rem] border border-foam/10 bg-[#111317] p-5 text-left text-foam transition hover:border-gold/45 hover:bg-[#0F1C2E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                   >
-                    <span className="grid h-11 w-11 place-items-center rounded-xl border-2 border-ink bg-paper/55">
+                    <span className={cn("grid h-11 w-11 place-items-center rounded-xl border", style.border, style.fainter, style.text)}>
                       <Icon className="h-5 w-5" strokeWidth={2.4} />
                     </span>
-                    <p className="mono-label mt-5 text-ink/55">
+                    <p className="mono-label mt-5 text-gold">
                       {item.track === "Non-technical" ? `${nonTechCount} questions` : `${techCount} questions`}
                     </p>
                     <h3 className="display mt-1 text-3xl">{item.track}</h3>
-                    <p className="mt-2 flex-1 text-xs leading-relaxed text-ink/70">{item.tagline}</p>
-                    <span className="mt-4 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider">
+                    <p className="mt-2 flex-1 text-xs leading-relaxed text-foam/60">{item.tagline}</p>
+                    <span className="mt-4 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-gold">
                       Open lane <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
                     </span>
                   </button>
@@ -259,7 +260,7 @@ export function MerchantNavyInterviewPrep() {
               { icon: Save, title: "3. Say it and track it", body: "Write it in your own voice, mark it practised, and come back." },
             ].map((item) => (
               <div key={item.title} className="ink-card p-4">
-                <item.icon className="h-5 w-5 text-lime" />
+                <item.icon className="h-5 w-5 text-gold" />
                 <p className="display mt-3 text-lg">{item.title}</p>
                 <p className="mt-1 text-xs leading-relaxed text-paper/45">{item.body}</p>
               </div>
@@ -271,11 +272,11 @@ export function MerchantNavyInterviewPrep() {
           <section className="ink-card mt-6 p-4 sm:p-5">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <p className="mono-label text-lime">{track} lane • {curatedCount} curated + {packCount} company pack</p>
+                <p className="mono-label text-gold">{track} lane • {curatedCount} curated + {packCount} company pack</p>
                 <h2 className="display mt-1 text-2xl">{questions.length} questions in this view</h2>
                 <p className="mt-1 text-xs text-paper/40">{practisedCount}/{trackQuestions.length} marked practised in this lane</p>
               </div>
-              <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" variant="outline" size="sm" onClick={() => setTrack(null)}>
+              <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold" variant="outline" size="sm" onClick={() => setTrack(null)}>
                 <RotateCcw className="h-3.5 w-3.5" /> Change lane
               </Button>
             </div>
@@ -288,7 +289,7 @@ export function MerchantNavyInterviewPrep() {
                   value={query}
                   onChange={(event) => { setQuery(event.target.value); setPage(0); setSelectedId(""); }}
                   placeholder="Search any question or topic..."
-                  className="min-h-11 w-full rounded-xl border border-line bg-ink-2 pl-10 pr-4 text-sm text-paper placeholder:text-paper/30 focus:border-lime focus:outline-none focus-visible:ring-2 focus-visible:ring-lime"
+                  className="min-h-11 w-full rounded-xl border border-line bg-ink-2 pl-10 pr-4 text-sm text-paper placeholder:text-paper/30 focus:border-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                 />
               </label>
               <label className="block">
@@ -296,7 +297,7 @@ export function MerchantNavyInterviewPrep() {
                 <select
                   value={company}
                   onChange={(event) => { setCompany(event.target.value); setPage(0); setSelectedId(""); }}
-                  className="min-h-11 w-full rounded-xl border border-line bg-ink-2 px-3 text-sm text-paper focus:border-lime focus:outline-none focus-visible:ring-2 focus-visible:ring-lime"
+                  className="min-h-11 w-full rounded-xl border border-line bg-ink-2 px-3 text-sm text-paper focus:border-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                 >
                   <option value="All companies">All companies</option>
                   {companyOptions.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -310,10 +311,10 @@ export function MerchantNavyInterviewPrep() {
                     onClick={() => { setSource(item); setPage(0); setSelectedId(""); }}
                     aria-pressed={source === item}
                     className={cn(
-                      "min-h-11 flex-1 rounded-xl border px-2 text-[10px] font-bold uppercase tracking-wider transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime",
+                      "min-h-11 flex-1 rounded-xl border px-2 text-[10px] font-bold uppercase tracking-wider transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold",
                       source === item
-                        ? "border-lime bg-lime text-ink"
-                        : "border-line text-paper/45 hover:border-lime/50 hover:text-paper",
+                        ? "border-gold bg-gold text-ink"
+                        : "border-line text-paper/45 hover:border-gold/50 hover:text-paper",
                     )}
                   >
                     {item === "Company pack" ? "Packs" : item}
@@ -329,10 +330,10 @@ export function MerchantNavyInterviewPrep() {
                   onClick={() => { setTopic(item); setPage(0); setSelectedId(""); }}
                   aria-pressed={topic === item}
                   className={cn(
-                    "min-h-10 rounded-full border px-3.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime",
+                    "min-h-10 rounded-full border px-3.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold",
                     topic === item
-                      ? "border-lime bg-lime text-ink"
-                      : "border-line text-paper/50 hover:border-lime/50 hover:text-paper",
+                      ? "border-gold bg-gold text-ink"
+                      : "border-line text-paper/50 hover:border-gold/50 hover:text-paper",
                   )}
                 >
                   {item}
@@ -343,7 +344,7 @@ export function MerchantNavyInterviewPrep() {
                 onClick={() => { setUnpractisedOnly((v) => !v); setPage(0); setSelectedId(""); }}
                 aria-pressed={unpractisedOnly}
                 className={cn(
-                  "min-h-10 rounded-full border px-3.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime",
+                  "min-h-10 rounded-full border px-3.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold",
                   unpractisedOnly
                     ? "border-butter bg-butter text-ink"
                     : "border-line text-paper/50 hover:border-butter/50 hover:text-paper",
@@ -371,10 +372,10 @@ export function MerchantNavyInterviewPrep() {
                       onClick={() => chooseQuestion(question)}
                       aria-pressed={active?.id === question.id}
                       className={cn(
-                        "flex min-h-14 w-full items-start gap-3 rounded-xl border px-3 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime",
+                        "flex min-h-14 w-full items-start gap-3 rounded-xl border px-3 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold",
                         active?.id === question.id
-                          ? "border-lime bg-lime/10 text-paper"
-                          : "border-line text-paper/55 hover:border-lime/40 hover:text-paper",
+                          ? "border-gold/55 bg-[#0F1C2E] text-paper"
+                          : "border-foam/10 text-paper/55 hover:border-gold/40 hover:text-paper",
                       )}
                     >
                       <span className="mono-label shrink-0 text-paper/25">{String(itemIndex + 1).padStart(2, "0")}</span>
@@ -383,7 +384,7 @@ export function MerchantNavyInterviewPrep() {
                         <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-paper/35">
                           <span>{question.topic}</span>
                           {question.sourceKind === "Company pack" ? <span className="rounded-full border border-sky/30 px-1.5 text-sky/70">Pack</span> : null}
-                          {level > 0 ? <span className="text-lime">{level}/3 done</span> : null}
+                          {level > 0 ? <span className="text-gold">{level}/3 done</span> : null}
                         </span>
                       </span>
                     </button>
@@ -408,10 +409,10 @@ export function MerchantNavyInterviewPrep() {
 
             {active ? (
               <div className="space-y-4">
-                <section className="ink-card p-4 sm:p-6">
+                <section className="rounded-[1.5rem] border border-gold/25 bg-[#0F1C2E] p-4 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap gap-1.5">
-                      <span className="rounded-full border border-lime/40 bg-lime/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-lime">
+                      <span className="rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-gold">
                         {active.topic}
                       </span>
                       <span className="rounded-full border border-line px-3 py-1 text-[10px] text-paper/45">
@@ -438,10 +439,10 @@ export function MerchantNavyInterviewPrep() {
                         aria-selected={step === index}
                         onClick={() => setStep(index)}
                         className={cn(
-                          "min-h-10 rounded-full border px-3.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime",
+                          "min-h-10 rounded-full border px-3.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold",
                           step === index
-                            ? "border-lime bg-lime text-ink"
-                            : "border-line text-paper/50 hover:border-lime/50 hover:text-paper",
+                            ? "border-gold bg-gold text-ink"
+                            : "border-line text-paper/50 hover:border-gold/50 hover:text-paper",
                         )}
                       >
                         {index + 1}. {name}
@@ -468,8 +469,8 @@ export function MerchantNavyInterviewPrep() {
                   {step === 1 ? (
                     <div className="mt-4 space-y-3">
                       <div className="grid gap-3 sm:grid-cols-2">
-                        <div className="rounded-2xl border border-lime/30 bg-lime/[0.06] p-4">
-                          <p className="mono-label text-lime">Start with</p>
+                        <div className="rounded-2xl border border-gold/30 bg-gold/[0.06] p-4">
+                          <p className="mono-label text-gold">Start with</p>
                           <p className="mt-2 text-sm leading-relaxed text-paper/70">{openingLine}</p>
                         </div>
                         <div className="rounded-2xl border border-sky/30 bg-sky/[0.06] p-4">
@@ -479,11 +480,11 @@ export function MerchantNavyInterviewPrep() {
                       </div>
                       <div className="grid gap-4 md:grid-cols-2">
                         <div>
-                          <p className="mono-label text-lime">How to create the answer</p>
+                          <p className="mono-label text-gold">How to create the answer</p>
                           <ol className="mt-2 space-y-2">
                             {active.answerShape.map((item, index) => (
                               <li key={item} className="flex items-start gap-2 text-xs leading-relaxed text-paper/60">
-                                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-lime text-[10px] font-bold text-ink">
+                                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold text-[10px] font-bold text-ink">
                                   {index + 1}
                                 </span>
                                 {item}
@@ -535,7 +536,7 @@ export function MerchantNavyInterviewPrep() {
                     <div className="mt-4">
                       <div className="flex items-center justify-between gap-3">
                         <div>
-                          <p className="mono-label text-lime">Answer workspace</p>
+                          <p className="mono-label text-gold">Answer workspace</p>
                           <h3 className="display mt-1 text-xl">Write it like you would say it.</h3>
                         </div>
                         <span className="mono-label text-paper/25" aria-live="polite">Saved on this device</span>
@@ -546,16 +547,16 @@ export function MerchantNavyInterviewPrep() {
                         value={answer}
                         onChange={(event) => updateAnswer(event.target.value)}
                         placeholder="Start with one line. Then add 2-3 points. Keep it honest."
-                        className="mt-4 min-h-40 w-full rounded-2xl border border-line bg-ink-2 p-4 text-sm leading-relaxed text-paper outline-none focus:border-lime focus-visible:ring-2 focus-visible:ring-lime"
+                        className="mt-4 min-h-40 w-full rounded-2xl border border-line bg-ink-2 p-4 text-sm leading-relaxed text-paper outline-none focus:border-gold focus-visible:ring-2 focus-visible:ring-gold"
                       />
                       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                         <span className="text-[11px] text-paper/30">{answer.length}/4000 characters</span>
                         <div className="flex flex-wrap gap-2">
-                          <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" variant="ghost" size="sm" onClick={() => updateAnswer("")} disabled={!answer}>
+                          <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold" variant="ghost" size="sm" onClick={() => updateAnswer("")} disabled={!answer}>
                             <RotateCcw className="h-3.5 w-3.5" /> Clear
                           </Button>
                           <Button
-                            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime"
+                            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                             variant="outline"
                             size="sm"
                             onClick={() =>
@@ -569,7 +570,7 @@ export function MerchantNavyInterviewPrep() {
                           >
                             <Sparkles className="h-3.5 w-3.5" /> PET polish
                           </Button>
-                          <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" size="sm" onClick={() => { markPractised(Math.max(1, masteryLevel)); setStep(3); }}>
+                          <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold" size="sm" onClick={() => { markPractised(Math.max(1, masteryLevel)); setStep(3); }}>
                             <CheckCircle2 className="h-3.5 w-3.5" /> Done, check frame
                           </Button>
                         </div>
@@ -584,7 +585,7 @@ export function MerchantNavyInterviewPrep() {
                           <p className="mono-label text-tangerine">Reference frame</p>
                           <h3 className="display mt-1 text-xl">Use it to compare, not to memorise.</h3>
                         </div>
-                        <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" variant="outline" size="sm" onClick={() => setShowModel((value) => !value)}>
+                        <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold" variant="outline" size="sm" onClick={() => setShowModel((value) => !value)}>
                           {showModel ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                           {showModel ? "Hide" : "Show model answer"}
                         </Button>
@@ -608,8 +609,8 @@ export function MerchantNavyInterviewPrep() {
                           Try your own answer first. Reveal the model only to find missing points.
                         </p>
                       )}
-                      <div className="rounded-2xl border border-lime/20 bg-paper/[0.03] p-4">
-                        <p className="mono-label text-lime">Mark your practice level</p>
+                      <div className="rounded-2xl border border-gold/20 bg-paper/[0.03] p-4">
+                        <p className="mono-label text-gold">Mark your practice level</p>
                         <p className="mt-1 text-xs text-paper/45">Come back to level 0 questions first next time.</p>
                         <div className="mt-3 flex flex-wrap gap-2">
                           {[
@@ -624,10 +625,10 @@ export function MerchantNavyInterviewPrep() {
                               onClick={() => markPractised(item.level)}
                               aria-pressed={masteryLevel === item.level}
                               className={cn(
-                                "min-h-10 rounded-full border px-3.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime",
+                                "min-h-10 rounded-full border px-3.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold",
                                 masteryLevel === item.level
-                                  ? "border-lime bg-lime text-ink"
-                                  : "border-line text-paper/50 hover:border-lime/50 hover:text-paper",
+                                  ? "border-gold bg-gold text-ink"
+                                  : "border-line text-paper/50 hover:border-gold/50 hover:text-paper",
                               )}
                             >
                               {item.label}
@@ -635,14 +636,14 @@ export function MerchantNavyInterviewPrep() {
                           ))}
                         </div>
                       </div>
-                      <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime" size="sm" onClick={nextQuestion}>
+                      <Button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold" size="sm" onClick={nextQuestion}>
                         Next question <ArrowRight className="h-3.5 w-3.5" />
                       </Button>
                     </div>
                   ) : null}
                 </section>
 
-                <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
+                <div className="grid min-w-0 gap-4">
                   <MerchantNavyPetGuide
                     title="Turn notes into your voice."
                     body="PET can simplify a question, quiz you on follow-ups, or challenge a weak answer. Keep asking until the points stick."
@@ -650,15 +651,15 @@ export function MerchantNavyInterviewPrep() {
                     actions={active.followUps.slice(0, 2).map((item) => ({ label: item.slice(0, 34), prompt: item }))}
                     tone={trackTone[track]}
                   />
-                  <section className="ink-card flex flex-col justify-between p-5">
+                  <section className="flex min-w-0 flex-col justify-between gap-4 rounded-[1.5rem] border border-foam/10 bg-[#111317] p-5 sm:p-6">
                     <div>
-                      <p className="mono-label text-lime">Ready to test it?</p>
+                      <p className="mono-label text-gold">Ready to test it?</p>
                       <h2 className="display mt-1 text-2xl">Mock interview is the next step.</h2>
-                      <p className="mt-2 text-xs leading-relaxed text-paper/45">
+                      <p className="mt-2 text-xs leading-relaxed text-foam/60">
                         Prep teaches the frame. Mock puts you on the spot and PET rates the answer with strengths and gaps.
                       </p>
                     </div>
-                    <ButtonLink href="/app/merchant-navy/interview/mock" size="md" className="mt-5 self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime">
+                    <ButtonLink href="/app/merchant-navy/interview/mock" size="md" className="self-start bg-lime text-ink hover:bg-lime/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
                       <Mic className="h-4 w-4" /> Start mock
                     </ButtonLink>
                   </section>
@@ -666,7 +667,7 @@ export function MerchantNavyInterviewPrep() {
               </div>
             ) : (
               <section className="ink-card p-8 text-center">
-                <CheckCircle2 className="mx-auto h-8 w-8 text-lime" />
+                <CheckCircle2 className="mx-auto h-8 w-8 text-gold" />
                 <p className="display mt-3 text-2xl">Pick a question from the bank.</p>
                 <p className="mt-2 text-xs text-paper/40">The answer frame will open here.</p>
               </section>

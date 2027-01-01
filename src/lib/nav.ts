@@ -121,6 +121,15 @@ export function visibleNavGroups(groups: NavGroup[], exam?: string, mounted = tr
     .filter((group) => group.items.length > 0);
 }
 
+export function activeNavHref(pathname: string, hrefs: string[]): string | null {
+  let best: string | null = null;
+  for (const href of hrefs) {
+    const matched = href === "/app" ? pathname === "/app" : pathname === href || pathname.startsWith(`${href}/`);
+    if (matched && (best === null || href.length > best.length)) best = href;
+  }
+  return best;
+}
+
 export const primaryNav: NavItem[] = [
   { href: "/app", label: "The Desk", icon: Home },
   { href: "/app/practice", label: "Practice", icon: Play },
