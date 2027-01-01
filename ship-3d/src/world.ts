@@ -3,6 +3,10 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Water } from "three/addons/objects/Water.js";
 import { Sky } from "three/addons/objects/Sky.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import type { VesselDef } from "./vessels";
 
 export type Quality = "low" | "medium" | "high";
@@ -16,10 +20,16 @@ export class ShipWorld {
   readonly water: Water;
   readonly sky: Sky;
   readonly sunLight: THREE.DirectionalLight;
+  private readonly hemi: THREE.HemisphereLight;
+  private readonly fill: THREE.DirectionalLight;
+  private readonly rim: THREE.DirectionalLight;
+  private readonly composer: EffectComposer;
+  private readonly bloomPass: UnrealBloomPass;
   private readonly loader = new GLTFLoader();
   private readonly cache = new Map<string, THREE.Group>();
   private readonly pmrem: THREE.PMREMGenerator;
-  private envTarget: THREE.WebGLRenderTarget | null = null;
+  private readonly outdoorEnv: THREE.WebGLRenderTarget;
+  private readonly interiorEnv: THREE.WebGLRenderTarget;
   private quality: Quality = "medium";
   private interior = false;
   private readonly waterOnBeforeRender: THREE.Object3D["onBeforeRender"];
@@ -31,7 +41,8 @@ export class ShipWorld {
     this.renderer.toneMappingExposure = 0.74;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.transmissionResolutionScale = 0.2;
     container.appendChild(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
@@ -59,13 +70,27 @@ export class ShipWorld {
     skyU["mieCoefficient"].value = 0.0025;
     skyU["mieDirectionalG"].value = 0.86;
     skyU["sunPosition"].value.copy(sunDir);
-    this.scene.add(this.sky);
+
+    const skyDome = new THREE.Mesh(new THREE.SphereGeometry(8000, 24, 16), new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: {
+        top: { value: new THREE.Color(0x3c5a72) },
+        mid: { value: new THREE.Color(0xa8c2d2) },
+        bottom: { value: new THREE.Color(0xe0c49a) },
+        sunDir: { value: sunDir.clone() },
+      },
+      vertexShader: "varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+      fragmentShader: "varying vec3 vP; uniform vec3 top; uniform vec3 mid; uniform vec3 bottom; uniform vec3 sunDir; void main(){ vec3 d=normalize(vP); float h=d.y; vec3 c=h>0.0?mix(mid,top,pow(h,0.6)):mix(mid,bottom,pow(-h,0.5)); float s=pow(max(dot(d,sunDir),0.0),48.0); c+=vec3(1.0,0.86,0.62)*s*0.65; gl_FragColor=vec4(c,1.0); }",
+    }));
+    this.scene.add(skyDome);
 
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
     const skyScene = new THREE.Scene();
-    skyScene.add(this.sky);
-    this.envTarget = this.pmrem.fromScene(skyScene, 0.04);
-    this.scene.environment = this.envTarget.texture;
+    skyScene.add(this.sky.clone());
+    this.outdoorEnv = this.pmrem.fromScene(skyScene, 0.04);
+    this.interiorEnv = this.pmrem.fromScene(this.makeOvercastEnvScene(), 0.06);
+    this.scene.environment = this.outdoorEnv.texture;
 
     const normals = new THREE.TextureLoader().load("/ship-3d/textures/waternormals.jpg");
     normals.wrapS = normals.wrapT = THREE.RepeatWrapping;
@@ -88,8 +113,8 @@ export class ShipWorld {
     this.waterOnBeforeRender = this.water.onBeforeRender.bind(this.water);
     this.scene.add(this.water);
 
-    const hemi = new THREE.HemisphereLight(0xe8f6ff, 0x234b5e, 1.0);
-    this.scene.add(hemi);
+    this.hemi = new THREE.HemisphereLight(0xe8f6ff, 0x234b5e, 1.0);
+    this.scene.add(this.hemi);
 
     this.sunLight = new THREE.DirectionalLight(0xfff4dc, 3.8);
     this.sunLight.position.copy(sunDir).multiplyScalar(420);
@@ -104,31 +129,65 @@ export class ShipWorld {
     this.sunLight.shadow.bias = -0.0005;
     this.scene.add(this.sunLight);
 
-    const fill = new THREE.DirectionalLight(0xbfd8ea, 0.75);
-    fill.position.set(180, 90, 140);
-    this.scene.add(fill);
+    this.fill = new THREE.DirectionalLight(0xbfd8ea, 0.75);
+    this.fill.position.set(180, 90, 140);
+    this.scene.add(this.fill);
 
-    const rim = new THREE.DirectionalLight(0x8fb7c8, 0.45);
-    rim.position.set(-220, 70, -180);
-    this.scene.add(rim);
+    this.rim = new THREE.DirectionalLight(0x8fb7c8, 0.45);
+    this.rim.position.set(-220, 70, -180);
+    this.scene.add(this.rim);
 
     this.scene.add(this.shipGroup);
+
+    this.composer = new EffectComposer(this.renderer);
+    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.34, 0.42, 0.88);
+    this.bloomPass.enabled = false;
+    this.composer.addPass(this.bloomPass);
+    this.composer.addPass(new OutputPass());
+
     this.setQuality("medium");
     this.resize();
+  }
+
+  private makeOvercastEnvScene(): THREE.Scene {
+    const envScene = new THREE.Scene();
+    const geo = new THREE.SphereGeometry(200, 24, 16);
+    const mat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      uniforms: {
+        top: { value: new THREE.Color(0x38546b) },
+        mid: { value: new THREE.Color(0x7d9bad) },
+        bottom: { value: new THREE.Color(0x162b38) },
+      },
+      vertexShader: "varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+      fragmentShader: "varying vec3 vP; uniform vec3 top; uniform vec3 mid; uniform vec3 bottom; void main(){ float h=normalize(vP).y; vec3 c=h>0.0?mix(mid,top,pow(h,0.65)):mix(mid,bottom,pow(-h,0.6)); gl_FragColor=vec4(c,1.0); }",
+    });
+    envScene.add(new THREE.Mesh(geo, mat));
+    const glowGeo = new THREE.PlaneGeometry(90, 45);
+    const glowMat = new THREE.MeshBasicMaterial({ color: 0xdcecf4, side: THREE.DoubleSide });
+    const glow = new THREE.Mesh(glowGeo, glowMat);
+    glow.position.set(-40, 25, -120);
+    glow.lookAt(0, 0, 0);
+    envScene.add(glow);
+    return envScene;
   }
 
   setQuality(q: Quality) {
     this.quality = q;
     const dpr = window.devicePixelRatio || 1;
     const cap = q === "low" ? 1 : q === "medium" ? 1.25 : 1.5;
-    this.renderer.setPixelRatio(Math.min(dpr, this.interior ? Math.min(cap, 1.15) : cap));
-    this.renderer.shadowMap.enabled = !this.interior && q !== "low";
+    const pixelRatio = Math.min(dpr, this.interior ? 1 : cap);
+    this.renderer.setPixelRatio(pixelRatio);
+    this.composer.setPixelRatio(pixelRatio);
+    this.renderer.shadowMap.enabled = q !== "low";
     this.sunLight.castShadow = !this.interior && q !== "low";
     this.sunLight.shadow.mapSize.set(q === "high" ? 2048 : 1024, q === "high" ? 2048 : 1024);
     this.sunLight.shadow.map?.dispose();
     this.sunLight.shadow.map = null;
     this.water.material.uniforms["distortionScale"].value = q === "low" ? 1.6 : q === "medium" ? 3.0 : 3.8;
     this.water.material.uniforms["size"].value = q === "low" ? 4.8 : 2.8;
+    this.bloomPass.strength = q === "low" ? 0.22 : 0.34;
     this.resize();
   }
 
@@ -136,8 +195,13 @@ export class ShipWorld {
     if (this.interior === active) return;
     this.interior = active;
     this.water.onBeforeRender = active ? () => {} : this.waterOnBeforeRender;
-    this.renderer.toneMappingExposure = active ? 0.66 : 0.74;
-    this.sunLight.intensity = active ? 2.6 : 3.8;
+    this.scene.environment = active ? this.interiorEnv.texture : this.outdoorEnv.texture;
+    this.renderer.toneMappingExposure = active ? 0.72 : 0.74;
+    this.hemi.intensity = active ? 0.25 : 1.0;
+    this.sunLight.intensity = active ? 1.5 : 3.8;
+    this.fill.intensity = active ? 0.18 : 0.75;
+    this.rim.intensity = active ? 0.12 : 0.45;
+    this.bloomPass.enabled = active && this.quality !== "low";
     this.setQuality(this.quality);
   }
 
@@ -153,6 +217,8 @@ export class ShipWorld {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
+    this.composer.setSize(w, h);
+    this.bloomPass.setSize(w * 0.25, h * 0.25);
   }
 
   localToWorld(vessel: VesselDef, local: [number, number, number]): THREE.Vector3 {
@@ -227,7 +293,8 @@ export class ShipWorld {
   }
 
   render() {
-    this.renderer.render(this.scene, this.camera);
+    if (this.bloomPass.enabled) this.composer.render();
+    else this.renderer.render(this.scene, this.camera);
   }
 
   focusCamera(vessel: VesselDef, local: [number, number, number], distance = 45) {
@@ -246,7 +313,9 @@ export class ShipWorld {
   }
 
   dispose() {
-    this.envTarget?.dispose();
+    this.outdoorEnv.dispose();
+    this.interiorEnv.dispose();
+    this.composer.dispose();
     this.pmrem.dispose();
     this.renderer.dispose();
   }
