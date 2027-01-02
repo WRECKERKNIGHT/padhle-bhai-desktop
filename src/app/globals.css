@@ -35,23 +35,6 @@
   --shadow-hard-ink: 6px 6px 0 0 var(--color-ink);
 }
 
-[data-brand="merchant-navy"] {
-  --color-navy: #0f1c2e;
-  --color-navy-2: #0f1c2e;
-  --color-navy-3: #162b43;
-  --color-ink-2: #111317;
-  --color-ink-3: #191d24;
-  --shadow-hard: none;
-  --shadow-hard-ink: none;
-  background-color: #111317;
-  color: var(--color-foam);
-}
-
-[data-brand="merchant-navy"] .ink-card {
-  background: #111317;
-  border: 1px solid rgba(242, 239, 230, 0.1);
-}
-
 .mn-tabs {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -60,15 +43,6 @@
 
 .mn-tabs::-webkit-scrollbar {
   display: none;
-}
-
-[data-brand="merchant-navy"] ::selection {
-  background: var(--color-gold);
-  color: var(--color-navy);
-}
-
-[data-brand="merchant-navy"] :focus-visible {
-  outline-color: var(--color-gold);
 }
 
 * {

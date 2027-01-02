@@ -117,7 +117,7 @@ export function MerchantNavySetupCard({ compact = false }: { compact?: boolean }
   }
 
   return (
-    <section className="rounded-[1.5rem] border border-foam/10 bg-[#111317] p-4 sm:p-5">
+    <section className="ink-card p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="mono-label text-gold">Your target</p>
@@ -188,27 +188,32 @@ export function MerchantNavyPetGuide({
 }) {
   const style = merchantNavyToneStyles[tone];
   return (
-    <section className="relative flex min-w-0 flex-col justify-between gap-4 overflow-hidden rounded-[1.5rem] border border-foam/10 bg-[#111317] p-5 text-foam sm:p-6">
-      <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start">
-        <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-foam/15 bg-[#0F1C2E]">
-          <Pet mood="focus" color="lime" kind="blob" accessory="headphones" size={52} float={false} name="PET" />
+    <section className={cn("relative overflow-hidden rounded-[1.5rem] border-2 border-navy p-5 text-ink shadow-[5px_5px_0_0_#F4C95D] sm:p-6", style.bg)}>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-paper/60">
+          <Pet mood="focus" color="lime" kind="blob" accessory="headphones" size={62} float={false} name="PET" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="mono-label flex items-center gap-1.5 text-gold">
+          <p className="mono-label flex items-center gap-1.5 text-ink/55">
             <Sparkles className="h-3.5 w-3.5" /> PET is your mentor here
           </p>
-          <h2 className="display mt-1 text-2xl text-foam">{title}</h2>
-          <p className="mt-2 text-sm leading-relaxed text-foam/60">{body}</p>
+          <h2 className="display mt-1 text-2xl">{title}</h2>
+          <p className="mt-1 text-sm leading-relaxed text-ink/70">{body}</p>
         </div>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <ButtonLink href="/app/pet" size="md" className="min-w-[140px] bg-lime text-ink hover:bg-lime/90">
+        <ButtonLink
+          href="/app/pet"
+          variant="paper"
+          size="md"
+          className="shrink-0 border-2 border-ink bg-ink text-paper hover:bg-ink-3"
+        >
           Open PET <ArrowRight className="h-4 w-4" />
         </ButtonLink>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => askPet({ prompt, subject: "Merchant Navy", topic: "Merchant Navy" })}
-          className={cn("min-h-11 rounded-full border px-4 text-xs font-semibold text-foam transition hover:brightness-125", style.border, style.fainter)}
+          className="min-h-11 rounded-full border-2 border-ink bg-paper/70 px-4 text-xs font-bold text-ink transition hover:bg-paper"
         >
           Ask PET this now
         </button>
@@ -217,7 +222,7 @@ export function MerchantNavyPetGuide({
             key={action.label}
             type="button"
             onClick={() => askPet({ prompt: action.prompt, subject: "Merchant Navy", topic: "Merchant Navy" })}
-            className="min-h-11 rounded-full border border-foam/15 px-4 text-xs font-semibold text-foam/70 transition hover:border-gold/50 hover:text-gold"
+            className="min-h-11 rounded-full border border-ink/30 bg-paper/25 px-4 text-xs font-semibold text-ink transition hover:bg-paper/60"
           >
             {action.label}
           </button>
@@ -246,21 +251,24 @@ export function MerchantNavyLaneCard({
   return (
     <Link
       href={href}
-      className="group relative flex min-h-[168px] flex-col overflow-hidden rounded-[1.35rem] border border-foam/10 bg-[#111317] p-4 text-foam transition hover:border-gold/45 hover:bg-[#0F1C2E] motion-reduce:transition-none sm:p-5"
+      className={cn(
+        "group relative flex min-h-[168px] flex-col overflow-hidden rounded-[1.35rem] border-2 border-navy p-4 text-ink shadow-[5px_5px_0_0_#F4C95D] transition hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-5",
+        style.bg,
+      )}
     >
       <div className="flex items-start justify-between gap-3">
-        <span className={cn("grid h-10 w-10 place-items-center rounded-xl border", style.border, style.fainter, style.text)}>
+        <span className="grid h-10 w-10 place-items-center rounded-xl border-2 border-navy/25 bg-foam/60">
           <Icon className="h-5 w-5" strokeWidth={2.4} />
         </span>
         {meta ? (
-          <span className="rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-gold">
+          <span className="rounded-full border border-navy/20 bg-foam/40 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider">
             {meta}
           </span>
         ) : null}
       </div>
       <h3 className="display mt-5 text-2xl leading-none">{title}</h3>
-      <p className="mt-2 flex-1 text-xs leading-relaxed text-foam/60">{body}</p>
-      <span className="mt-4 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-gold">
+      <p className="mt-2 flex-1 text-xs leading-relaxed text-ink/70">{body}</p>
+      <span className="mt-4 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider">
         Open lane <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" />
       </span>
     </Link>
@@ -270,7 +278,7 @@ export function MerchantNavyLaneCard({
 export function MerchantNavyStatusPill({ status }: { status: "Open" | "Not announced" | "Check official" }) {
   const tone: Tone = status === "Open" ? "lime" : status === "Not announced" ? "berry" : "butter";
   return (
-    <span className={cn("rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider", toneStyles[tone].border, toneStyles[tone].fainter, toneStyles[tone].text)}>
+    <span className={cn("rounded-full border-2 border-navy px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider", toneStyles[tone].bg)}>
       {status}
     </span>
   );
@@ -282,9 +290,9 @@ export function MerchantNavyTipStrip({ tips }: { tips: MerchantNavyTip[] }) {
       {tips.map((tip) => {
         const style = toneStyles[tip.tone];
         return (
-          <article key={tip.title} className="rounded-[1.25rem] border border-foam/10 bg-[#111317] p-4 text-foam">
-            <p className={cn("display text-lg", style.text)}>{tip.title}</p>
-            <p className="mt-1.5 text-xs leading-relaxed text-foam/60">{tip.body}</p>
+          <article key={tip.title} className={cn("rounded-[1.25rem] border-2 border-navy p-4 text-ink shadow-[5px_5px_0_0_#F4C95D]", style.bg)}>
+            <p className="display text-lg">{tip.title}</p>
+            <p className="mt-1.5 text-xs leading-relaxed text-ink/70">{tip.body}</p>
           </article>
         );
       })}

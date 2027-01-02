@@ -129,7 +129,7 @@ export default function MerchantNavyHubPage() {
   const wrongExam = profile && profile.exam !== "imucet";
 
   return (
-    <div className="mx-auto max-w-6xl bg-navy text-foam">
+    <div className="mx-auto max-w-6xl text-foam">
       <MerchantNavyHeader
         kicker="Merchant Mittar · Merchant Navy"
         title={
@@ -152,7 +152,7 @@ export default function MerchantNavyHubPage() {
       <MerchantNavyTabs active="/app/merchant-navy" />
 
       {wrongExam ? (
-        <div className="mt-4 flex flex-col gap-3 rounded-[1.25rem] border-2 border-gold/40 bg-navy-2 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-4 flex flex-col gap-3 rounded-[1.25rem] border border-gold/40 bg-ink-2 p-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs leading-relaxed text-foam/60">
             Your profile is on {profile.exam}. Switch to Merchant Navy in onboarding to see this lane in your nav.
           </p>
@@ -202,7 +202,7 @@ export default function MerchantNavyHubPage() {
       </section>
 
       <section className="mt-8 grid gap-4 lg:grid-cols-[1fr_1fr]">
-        <div className="rounded-[1.5rem] border-2 border-gold/30 bg-navy-2 p-4 sm:p-5">
+        <div className="rounded-[1.5rem] border border-gold/25 bg-ink-2 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="mono-label text-gold">Latest practice</p>
@@ -215,7 +215,7 @@ export default function MerchantNavyHubPage() {
           {history.length ? (
             <div className="mt-4 space-y-2">
               {history.slice(0, 4).map((record) => (
-                <div key={record.id} className="rounded-xl border border-gold/20 bg-navy/60 p-3">
+                <div key={record.id} className="rounded-xl border border-gold/20 bg-ink-3/60 p-3">
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-xs font-semibold leading-snug text-foam/80">{record.question}</p>
                     <span className="rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-navy">{record.score}/10</span>
@@ -234,7 +234,7 @@ export default function MerchantNavyHubPage() {
           )}
         </div>
 
-        <div className="rounded-[1.5rem] border-2 border-gold/30 bg-navy-2 p-4 sm:p-5">
+        <div className="rounded-[1.5rem] border border-gold/25 bg-ink-2 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="mono-label text-gold">Official desks</p>
@@ -246,7 +246,7 @@ export default function MerchantNavyHubPage() {
           </div>
           <div className="mt-4 space-y-2">
             {merchantNavyCompanies.slice(0, 6).map((company) => (
-              <div key={company.id} className="flex items-center justify-between gap-3 rounded-xl border border-gold/20 bg-navy/60 px-3 py-2.5">
+              <div key={company.id} className="flex items-center justify-between gap-3 rounded-xl border border-gold/20 bg-ink-3/60 px-3 py-2.5">
                 <div className="min-w-0">
                   <p className="truncate text-xs font-semibold text-foam/80">{company.shortName}</p>
                   <p className="truncate text-[10px] text-foam/40">{company.category}</p>

@@ -235,17 +235,21 @@ export function MerchantNavyInterviewPrep() {
                     key={item.track}
                     type="button"
                     onClick={() => chooseTrack(item.track)}
-                    className="group flex min-h-[210px] flex-col rounded-[1.5rem] border border-foam/10 bg-[#111317] p-5 text-left text-foam transition hover:border-gold/45 hover:bg-[#0F1C2E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                    className={cn(
+                      "group flex min-h-[210px] flex-col rounded-[1.5rem] border-2 border-ink p-5 text-left text-ink transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper",
+                      style.bg,
+                      style.solidShadow,
+                    )}
                   >
-                    <span className={cn("grid h-11 w-11 place-items-center rounded-xl border", style.border, style.fainter, style.text)}>
+                    <span className="grid h-11 w-11 place-items-center rounded-xl border-2 border-ink bg-paper/55">
                       <Icon className="h-5 w-5" strokeWidth={2.4} />
                     </span>
-                    <p className="mono-label mt-5 text-gold">
+                    <p className="mono-label mt-5 text-ink/55">
                       {item.track === "Non-technical" ? `${nonTechCount} questions` : `${techCount} questions`}
                     </p>
                     <h3 className="display mt-1 text-3xl">{item.track}</h3>
-                    <p className="mt-2 flex-1 text-xs leading-relaxed text-foam/60">{item.tagline}</p>
-                    <span className="mt-4 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-gold">
+                    <p className="mt-2 flex-1 text-xs leading-relaxed text-ink/70">{item.tagline}</p>
+                    <span className="mt-4 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider">
                       Open lane <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
                     </span>
                   </button>
@@ -374,8 +378,8 @@ export function MerchantNavyInterviewPrep() {
                       className={cn(
                         "flex min-h-14 w-full items-start gap-3 rounded-xl border px-3 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold",
                         active?.id === question.id
-                          ? "border-gold/55 bg-[#0F1C2E] text-paper"
-                          : "border-foam/10 text-paper/55 hover:border-gold/40 hover:text-paper",
+                          ? "border-gold/55 bg-gold/10 text-paper"
+                          : "border-line text-paper/55 hover:border-gold/40 hover:text-paper",
                       )}
                     >
                       <span className="mono-label shrink-0 text-paper/25">{String(itemIndex + 1).padStart(2, "0")}</span>
@@ -409,7 +413,7 @@ export function MerchantNavyInterviewPrep() {
 
             {active ? (
               <div className="space-y-4">
-                <section className="rounded-[1.5rem] border border-gold/25 bg-[#0F1C2E] p-4 sm:p-6">
+                <section className="ink-card p-4 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap gap-1.5">
                       <span className="rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-gold">
@@ -651,15 +655,15 @@ export function MerchantNavyInterviewPrep() {
                     actions={active.followUps.slice(0, 2).map((item) => ({ label: item.slice(0, 34), prompt: item }))}
                     tone={trackTone[track]}
                   />
-                  <section className="flex min-w-0 flex-col justify-between gap-4 rounded-[1.5rem] border border-foam/10 bg-[#111317] p-5 sm:p-6">
+                  <section className="ink-card flex min-w-0 flex-col justify-between gap-4 p-5 sm:p-6">
                     <div>
                       <p className="mono-label text-gold">Ready to test it?</p>
                       <h2 className="display mt-1 text-2xl">Mock interview is the next step.</h2>
-                      <p className="mt-2 text-xs leading-relaxed text-foam/60">
+                      <p className="mt-2 text-xs leading-relaxed text-paper/45">
                         Prep teaches the frame. Mock puts you on the spot and PET rates the answer with strengths and gaps.
                       </p>
                     </div>
-                    <ButtonLink href="/app/merchant-navy/interview/mock" size="md" className="self-start bg-lime text-ink hover:bg-lime/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+                    <ButtonLink href="/app/merchant-navy/interview/mock" size="md" className="self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
                       <Mic className="h-4 w-4" /> Start mock
                     </ButtonLink>
                   </section>
